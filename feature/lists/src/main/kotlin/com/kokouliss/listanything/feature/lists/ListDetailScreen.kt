@@ -1612,6 +1612,7 @@ private fun ListMenu(
                 leadingIcon = { AppIcon(AppIcons.Add, null) },
                 onClick = { select(ListDialog.AddSection) },
             )
+            HorizontalDivider()
             if (isMyWishList != null) {
                 DropdownMenuItem(
                     text = {
@@ -1650,6 +1651,7 @@ private fun ListMenu(
                 enabled = hasCheckedItems,
                 onClick = { select(ListDialog.ClearChecked) },
             )
+            HorizontalDivider()
             if (onPinToHome != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.feature_lists_add_to_home)) },
@@ -1665,6 +1667,7 @@ private fun ListMenu(
                 leadingIcon = { AppIcon(AppIcons.Settings, null) },
                 onClick = { select(ListDialog.Settings) },
             )
+            HorizontalDivider()
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.feature_lists_delete_list)) },
                 leadingIcon = { AppIcon(AppIcons.Delete, null) },

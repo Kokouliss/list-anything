@@ -89,6 +89,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.rememberTimePickerState
@@ -97,6 +98,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -361,6 +363,40 @@ internal fun ListDetailRoute(
     val otherSpaces by viewModel.otherSpaces.collectAsStateWithLifecycle()
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
 
+    // Paper mode: a photo of ticked strips, read into what each box says. The list itself is
+    // looked up when the answer is shown, because the screen may have started over meanwhile.
+    // shortcut: what was read is lost if the phone turns while the answer is open; keep it saveable if people hit that.
+    var stripReads by remember { mutableStateOf<List<StripRead>?>(null) }
+    val stripUri = remember { captureUri(context, "strip.jpg") }
+    val stripCamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+        if (saved) {
+            scope.launch {
+                val reads = withContext(Dispatchers.Default) { readStripPhoto(context, stripUri) }
+                if (reads.isEmpty()) toast(R.string.feature_lists_scan_failed) else stripReads = reads
+            }
+        }
+    }
+    stripReads?.let { reads ->
+        val ready = uiState as? ListDetailUiState.Ready ?: return@let
+        val found = remember(reads) { reads.openItems(ready.list.id, ready.items) }
+        LaunchedEffect(found) {
+            if (found.isEmpty()) {
+                stripReads = null
+                toast(if (reads.none { it.listId == ready.list.id }) R.string.feature_lists_scan_other_list else R.string.feature_lists_scan_nothing_new)
+            }
+        }
+        if (found.isNotEmpty()) {
+            PaperTicksDialog(
+                found = found,
+                onConfirm = { ids ->
+                    stripReads = null
+                    ids.forEach { viewModel.onAction(ListDetailAction.SetChecked(it, true)) }
+                },
+                onDismiss = { stripReads = null },
+            )
+        }
+    }
+
     // Android 13 and newer show reminders only after this question, so it comes with the first due
     // date rather than at the first start. Asking again after an answer shows nothing.
     val askForNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -421,6 +457,105 @@ internal fun ListDetailRoute(
                 }
             }
         },
+        onPrintStrip = {
+            (uiState as? ListDetailUiState.Ready)?.let { ready ->
+                val strips = stripRows(ready.items)
+                if (strips.isEmpty()) {
+                    toast(R.string.feature_lists_strip_nothing_open)
+                    return@let
+                }
+                val page = StripPage(
+                    title = "${ready.list.emoji} ${ready.list.name}",
+                    listId = ready.list.id,
+                    hint = resources.getString(R.string.feature_lists_strip_hint),
+                    allItems = ready.items + ready.deletedItems,
+                    strips = strips,
+                )
+                scope.launch {
+                    val file = withContext(Dispatchers.IO) { writeStripPdf(context, ready.list.name, page) }
+                    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+                    share(
+                        Intent(Intent.ACTION_SEND)
+                            .setType("application/pdf")
+                            .putExtra(Intent.EXTRA_STREAM, uri)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                    )
+                }
+            }
+        },
+        onScanStrip = {
+            try {
+                stripCamera.launch(stripUri)
+            } catch (e: ActivityNotFoundException) {
+                toast(R.string.feature_lists_no_app)
+            }
+        },
+    )
+}
+
+/**
+ * Reads the strips in a photo. The photo is shrunk to a size that keeps every box some pixels
+ * wide, and each pixel counts as dark as its darkest colour, so that ink of any colour shows.
+ */
+private fun readStripPhoto(context: Context, uri: Uri): List<StripRead> {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > MAX_STRIP_PHOTO_SIDE) sample *= 2
+    val bitmap = context.contentResolver.openInputStream(uri)?.use {
+        BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+    } ?: return emptyList()
+    val width = bitmap.width
+    val height = bitmap.height
+    val dark = ByteArray(width * height)
+    val row = IntArray(width)
+    for (y in 0 until height) {
+        bitmap.getPixels(row, 0, width, 0, y, width, 1)
+        for (x in 0 until width) {
+            val pixel = row[x]
+            dark[y * width + x] = minOf(pixel shr 16 and 0xFF, pixel shr 8 and 0xFF, pixel and 0xFF).toByte()
+        }
+    }
+    bitmap.recycle()
+    return readStrips(width, height, dark)
+}
+
+/** Long enough for a full strip across the photo to keep about two and a half pixels for each point of it. */
+private const val MAX_STRIP_PHOTO_SIDE = 3000
+
+/**
+ * What the paper says, to look over before anything changes: every open item of the strips,
+ * ticked where the paper is. A wrong guess is one tap away from right.
+ */
+@Composable
+internal fun PaperTicksDialog(found: List<Pair<ListItem, Boolean>>, onConfirm: (List<String>) -> Unit, onDismiss: () -> Unit) {
+    val picked = remember(found) { mutableStateListOf(*found.filter { it.second }.map { it.first.id }.toTypedArray()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.feature_lists_scan_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.feature_lists_scan_text), style = MaterialTheme.typography.bodyMedium)
+                found.forEach { (item, _) ->
+                    val checked = item.id in picked
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .toggleable(checked, role = Role.Checkbox) { if (it) picked += item.id else picked -= item.id },
+                    ) {
+                        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.minimumInteractiveComponentSize())
+                        Text(item.text, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(picked.toList()) }, enabled = picked.isNotEmpty()) {
+                Text(pluralStringResource(R.plurals.feature_lists_scan_confirm, picked.size, picked.size))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
     )
 }
 
@@ -441,8 +576,8 @@ private fun Resources.describe(removal: Removal): String = when (removal) {
 }
 
 /** Where the camera app writes a new picture. One file is enough: it is shrunk and stored right away. */
-private fun captureUri(context: Context): Uri {
-    val file = File(context.cacheDir, "photos/capture.jpg").apply { parentFile?.mkdirs() }
+private fun captureUri(context: Context, name: String = "capture.jpg"): Uri {
+    val file = File(context.cacheDir, "photos/$name").apply { parentFile?.mkdirs() }
     return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 }
 
@@ -462,6 +597,9 @@ internal fun ListDetailScreen(
     suggestions: List<String> = emptyList(),
     onShareText: () -> Unit = {},
     onSharePdf: () -> Unit = {},
+    /** Paper mode: print the open items as strips with boxes, and read the ticked boxes back from a photo. */
+    onPrintStrip: () -> Unit = {},
+    onScanStrip: () -> Unit = {},
     /** True when the plus of the home-screen widget opened the list: the add bar starts out. */
     startAdding: Boolean = false,
     /** "Add to home screen" in the menu. Null hides it. */
@@ -609,6 +747,8 @@ internal fun ListDetailScreen(
                                 showButton = shareInBar,
                                 onShareText = onShareText,
                                 onSharePdf = onSharePdf,
+                                onPrintStrip = onPrintStrip,
+                                onScanStrip = onScanStrip,
                                 onCopyTo = { dialog = ListDialog.CopyTo },
                             )
                             ListMenu(
@@ -1557,6 +1697,8 @@ private fun ShareMenu(
     showButton: Boolean,
     onShareText: () -> Unit,
     onSharePdf: () -> Unit,
+    onPrintStrip: () -> Unit,
+    onScanStrip: () -> Unit,
     onCopyTo: () -> Unit,
 ) {
     Box {
@@ -1570,7 +1712,12 @@ private fun ShareMenu(
                 Triple(R.string.feature_lists_share_text, AppIcons.Notes, onShareText),
                 Triple(R.string.feature_lists_share_pdf, AppIcons.PictureAsPdf, onSharePdf),
                 Triple(R.string.feature_lists_copy_to, AppIcons.ContentCopy, onCopyTo),
-            ).forEach { (label, icon, onClick) ->
+                null,
+                Triple(R.string.feature_lists_print_strip, AppIcons.Print, onPrintStrip),
+                Triple(R.string.feature_lists_scan_strip, AppIcons.QrCodeScanner, onScanStrip),
+            ).forEach { entry ->
+                // Paper mode is set apart by a line: it is a round trip, not a way to send the list.
+                val (label, icon, onClick) = entry ?: return@forEach HorizontalDivider()
                 DropdownMenuItem(
                     text = { Text(stringResource(label)) },
                     leadingIcon = { AppIcon(icon, null) },

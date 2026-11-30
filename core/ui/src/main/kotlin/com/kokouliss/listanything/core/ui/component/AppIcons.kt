@@ -58,6 +58,7 @@ object AppIcons {
     val Settings = R.drawable.core_ui_ic_settings
     val Widgets = R.drawable.core_ui_ic_widgets
     val PictureAsPdf = R.drawable.core_ui_ic_picture_as_pdf
+    val Print = R.drawable.core_ui_ic_print
     val Share = R.drawable.core_ui_ic_share
     val ShoppingCart = R.drawable.core_ui_ic_shopping_cart
     val Stop = R.drawable.core_ui_ic_stop

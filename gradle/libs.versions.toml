@@ -90,7 +90,7 @@ maplibre-android = { group = "org.maplibre.gl", name = "android-sdk-opengl", ver
 # Drag to reorder inside a LazyColumn, which Compose does not offer itself.
 reorderable = { group = "sh.calvin.reorderable", name = "reorderable", version.ref = "reorderable" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
-# Draws the invite QR code. Only the encoder is used.
+# Draws the invite QR code and the codes of a paper strip, and reads a strip back from a photo.
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 
 [bundles]

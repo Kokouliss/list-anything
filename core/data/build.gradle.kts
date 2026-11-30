@@ -5,6 +5,9 @@ plugins {
 
 android {
     namespace = "com.kokouliss.listanything.core.data"
+    defaultConfig {
+        consumerProguardFiles("consumer-rules.pro")
+    }
 }
 
 dependencies {
@@ -16,6 +19,7 @@ dependencies {
     implementation(libs.firebase.messaging)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.tesseract4android)
 
     testImplementation(libs.bundles.unit.test)
 }

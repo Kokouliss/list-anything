@@ -17,6 +17,7 @@ import com.kokouliss.listanything.core.domain.repository.AuthRepository
 import com.kokouliss.listanything.core.domain.repository.EmailAuthResult
 import com.kokouliss.listanything.core.domain.repository.ItemRepository
 import com.kokouliss.listanything.core.domain.repository.ListRepository
+import com.kokouliss.listanything.core.domain.repository.ReceiptReader
 import com.kokouliss.listanything.core.domain.model.Repeat
 import com.kokouliss.listanything.core.domain.repository.ReminderScheduler
 import com.kokouliss.listanything.core.domain.repository.SpaceRepository
@@ -38,8 +39,9 @@ class ListDetailViewModelTest {
     private val lists = FakeListRepository()
     private val items = FakeItemRepository()
     private val reminders = FakeReminderScheduler()
+    private val receipts = FakeReceiptReader()
     private val viewModel by lazy {
-        ListDetailViewModel(ListDetailKey("s1", "l1"), lists, items, FakeAuthRepository(), FakeSpaceRepository(), reminders)
+        ListDetailViewModel(ListDetailKey("s1", "l1"), lists, items, FakeAuthRepository(), FakeSpaceRepository(), reminders, receipts)
     }
 
     @Before
@@ -405,6 +407,59 @@ class ListDetailViewModelTest {
         assertThat(items.quiet).containsExactly("old")
     }
 
+    @Test
+    fun `a receipt checks the confirmed items with their price and remembers a pairing made by hand`() = runTest {
+        items.items.value = listOf(item("Γάλα"), item("Yogurt"), item("Λεμόνια"))
+        receipts.text = "ΓΑΛΑ ΦΡΕΣΚΟ 1L 1,45 B\nΓΙΑΟΥΡΤΙ ΦΑΓΕ 2% 3,89 B\nΣΥΝΟΛΟ 5,34"
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+            viewModel.onAction(ListDetailAction.ReadReceipt("content://receipt"))
+            val review = (expectMostRecentItem() as ListDetailUiState.Ready).receipt as ReceiptCheck.Review
+            // Yogurt is printed in Greek, so nothing guesses it; the user pairs it by hand.
+            assertThat(review.matches.map { it.item?.id }).containsExactly("Γάλα", null).inOrder()
+
+            viewModel.onAction(ListDetailAction.ApplyReceipt(mapOf(0 to "Γάλα", 1 to "Yogurt")))
+            assertThat((expectMostRecentItem() as ListDetailUiState.Ready).receipt).isNull()
+        }
+
+        viewModel.events.test { assertThat(awaitItem()).isEqualTo(ListDetailEvent.ReceiptApplied(2)) }
+        assertThat(items.checks).containsExactly("Γάλα" to true, "Yogurt" to true)
+        assertThat(items.prices).containsExactly("Γάλα" to 145L, "Yogurt" to 389L)
+        // Lemons were not on the receipt: they stay open. Only the pairing the guess missed is learned.
+        assertThat(receipts.remembered).containsExactly("γιαουρτι φαγε", "yogurt")
+    }
+
+    @Test
+    fun `a list without prices gets its items checked and no prices`() = runTest {
+        lists.list.value = SharedList("l1", "s1", "Supermarket", "🛒", features = setOf(ListFeature.QUANTITY))
+        items.items.value = listOf(item("Γάλα"))
+        receipts.text = "ΓΑΛΑ 1,45"
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+            viewModel.onAction(ListDetailAction.ReadReceipt("content://receipt"))
+            viewModel.onAction(ListDetailAction.ApplyReceipt(mapOf(0 to "Γάλα")))
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        assertThat(items.checks).containsExactly("Γάλα" to true)
+        assertThat(items.prices).isEmpty()
+    }
+
+    @Test
+    fun `a receipt that cannot be read closes the check and says so`() = runTest {
+        receipts.text = null
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+            viewModel.onAction(ListDetailAction.ReadReceipt("content://receipt"))
+            assertThat((expectMostRecentItem() as ListDetailUiState.Ready).receipt).isNull()
+        }
+
+        viewModel.events.test { assertThat(awaitItem()).isEqualTo(ListDetailEvent.ReceiptUnreadable) }
+    }
+
     private fun item(
         id: String,
         isChecked: Boolean = false,
@@ -462,6 +517,7 @@ private class FakeItemRepository : ItemRepository {
     val remindAt = mutableListOf<Pair<String, Long?>>()
     val checks = mutableListOf<Pair<String, Boolean>>()
     val voiceNotesRemoved = mutableListOf<String>()
+    val prices = mutableListOf<Pair<String, Long?>>()
     var failPhoto = false
 
     override fun observeItems(list: ListRef): Flow<List<ListItem>> = items
@@ -507,7 +563,9 @@ private class FakeItemRepository : ItemRepository {
     override suspend fun uncheckForNextRound(list: ListRef, item: ListItem, dueDay: Long) {
         broughtBack += item.id to dueDay
     }
-    override suspend fun setPrice(list: ListRef, itemId: String, priceCents: Long?) = Unit
+    override suspend fun setPrice(list: ListRef, itemId: String, priceCents: Long?) {
+        prices += itemId to priceCents
+    }
     override suspend fun setDueDay(list: ListRef, itemId: String, dueDay: Long?) = Unit
     override suspend fun setRemindAt(list: ListRef, itemId: String, remindAtMillis: Long?) {
         remindAt += itemId to remindAtMillis
@@ -577,4 +635,16 @@ private class FakeAuthRepository : AuthRepository {
     override suspend fun setName(name: String) = true
     override fun keepName() = Unit
     override suspend fun setPhoto(photoUri: String?) = true
+}
+
+private class FakeReceiptReader : ReceiptReader {
+    /** What the photo reads as. Null makes reading fail. */
+    var text: String? = ""
+    val remembered = mutableMapOf<String, String>()
+
+    override suspend fun read(photoUri: String): String = text ?: throw IOException("blurred")
+    override fun corrections(): Map<String, String> = remembered.toMap()
+    override fun remember(corrections: Map<String, String>) {
+        remembered += corrections
+    }
 }

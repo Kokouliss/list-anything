@@ -10,12 +10,14 @@ import com.kokouliss.listanything.core.data.firebase.FirestoreDrawingRepository
 import com.kokouliss.listanything.core.data.firebase.FirestoreItemRepository
 import com.kokouliss.listanything.core.data.firebase.FirestoreListRepository
 import com.kokouliss.listanything.core.data.firebase.FirestoreSpaceRepository
+import com.kokouliss.listanything.core.data.receipt.TesseractReceiptReader
 import com.kokouliss.listanything.core.domain.repository.ActivityRepository
 import com.kokouliss.listanything.core.domain.repository.AuthRepository
 import com.kokouliss.listanything.core.domain.repository.ChatRepository
 import com.kokouliss.listanything.core.domain.repository.DrawingRepository
 import com.kokouliss.listanything.core.domain.repository.ItemRepository
 import com.kokouliss.listanything.core.domain.repository.ListRepository
+import com.kokouliss.listanything.core.domain.repository.ReceiptReader
 import com.kokouliss.listanything.core.domain.repository.SpaceRepository
 import dagger.Binds
 import dagger.Module
@@ -62,6 +64,10 @@ internal abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindChatRepository(impl: FirestoreChatRepository): ChatRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindReceiptReader(impl: TesseractReceiptReader): ReceiptReader
 
     companion object {
         @Provides

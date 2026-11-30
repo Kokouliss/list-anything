@@ -7,15 +7,20 @@ import com.kokouliss.listanything.core.domain.model.ItemLocation
 import com.kokouliss.listanything.core.domain.model.ListFeature
 import com.kokouliss.listanything.core.domain.model.ListItem
 import com.kokouliss.listanything.core.domain.model.ListRef
+import com.kokouliss.listanything.core.domain.model.ReceiptMatch
 import com.kokouliss.listanything.core.domain.model.Repeat
 import com.kokouliss.listanything.core.domain.model.SHOPPING_QUIET_MILLIS
 import com.kokouliss.listanything.core.domain.model.SharedList
 import com.kokouliss.listanything.core.domain.model.Space
 import com.kokouliss.listanything.core.domain.model.expiredDeleted
+import com.kokouliss.listanything.core.domain.model.folded
+import com.kokouliss.listanything.core.domain.model.matchReceipt
 import com.kokouliss.listanything.core.domain.model.moveReminder
 import com.kokouliss.listanything.core.domain.model.staleChecked
 import com.kokouliss.listanything.core.domain.model.orderAtEndOfSection
 import com.kokouliss.listanything.core.domain.model.parseQuantity
+import com.kokouliss.listanything.core.domain.model.parseReceipt
+import com.kokouliss.listanything.core.domain.model.receiptKey
 import com.kokouliss.listanything.core.domain.model.returning
 import com.kokouliss.listanything.core.domain.model.sameAs
 import com.kokouliss.listanything.core.domain.model.sortedForDisplay
@@ -24,6 +29,7 @@ import com.kokouliss.listanything.core.domain.model.withNames
 import com.kokouliss.listanything.core.domain.repository.AuthRepository
 import com.kokouliss.listanything.core.domain.repository.ItemRepository
 import com.kokouliss.listanything.core.domain.repository.ListRepository
+import com.kokouliss.listanything.core.domain.repository.ReceiptReader
 import com.kokouliss.listanything.core.domain.repository.ReminderScheduler
 import com.kokouliss.listanything.core.domain.repository.SpaceRepository
 import com.kokouliss.listanything.core.ui.component.Undoable
@@ -52,6 +58,15 @@ internal data class PhotoViewer(val itemId: String, val image: ImageData?, val i
 /** The voice note of one item, playing or about to. [audio] stays null while it loads. */
 internal data class VoicePlayback(val itemId: String, val audio: ByteArray?)
 
+/** A till receipt being checked against the list. */
+internal sealed interface ReceiptCheck {
+    /** The photo is being read; it takes a second or more. */
+    data object Reading : ReceiptCheck
+
+    /** Every thing on the receipt, each with the open item it seems to be, for the user to confirm or fix. */
+    data class Review(val matches: List<ReceiptMatch>) : ReceiptCheck
+}
+
 internal sealed interface ListDetailUiState {
     data object Loading : ListDetailUiState
 
@@ -70,6 +85,7 @@ internal sealed interface ListDetailUiState {
         val deletedItems: List<ListItem> = emptyList(),
         /** The profile photo of each member who has one, by id. */
         val memberPhotos: Map<String, ImageData> = emptyMap(),
+        val receipt: ReceiptCheck? = null,
     ) : ListDetailUiState {
         /** On the user's own wish list the app keeps who takes what a surprise. */
         val hidesClaims: Boolean get() = list.giftForId == currentUserId
@@ -137,6 +153,13 @@ internal sealed interface ListDetailAction {
 
     /** Copies the list into [space], one of [ListDetailViewModel.otherSpaces]. */
     data class CopyTo(val space: Space) : ListDetailAction
+
+    /** Reads the receipt photographed at [photoUri] and pairs its lines with the open items. */
+    data class ReadReceipt(val photoUri: String) : ListDetailAction
+
+    /** Checks the items the user confirmed: the index of a receipt line in the review to the id of its item. */
+    data class ApplyReceipt(val picks: Map<Int, String>) : ListDetailAction
+    data object CloseReceipt : ListDetailAction
 }
 
 internal sealed interface ListDetailEvent {
@@ -160,6 +183,12 @@ internal sealed interface ListDetailEvent {
 
     /** The others in the space were told about the shopping trip. */
     data object ShoppingTold : ListDetailEvent
+
+    /** Nothing bought could be read off the receipt photo. */
+    data object ReceiptUnreadable : ListDetailEvent
+
+    /** [count] items were checked from the receipt. */
+    data class ReceiptApplied(val count: Int) : ListDetailEvent
 }
 
 /** A removal the screen shows at once but that is written only once its Undo snackbar is gone. */
@@ -187,12 +216,14 @@ internal class ListDetailViewModel @AssistedInject constructor(
     authRepository: AuthRepository,
     spaceRepository: SpaceRepository,
     private val reminders: ReminderScheduler,
+    private val receiptReader: ReceiptReader,
 ) : ViewModel() {
 
     private val ref = ListRef(key.spaceId, key.listId)
     private val photoBusy = MutableStateFlow(emptySet<String>())
     private val photoViewer = MutableStateFlow<PhotoViewer?>(null)
     private val voice = MutableStateFlow<VoicePlayback?>(null)
+    private val receipt = MutableStateFlow<ReceiptCheck?>(null)
     private val _events = Channel<ListDetailEvent>(Channel.BUFFERED)
     val events: Flow<ListDetailEvent> = _events.receiveAsFlow()
 
@@ -235,8 +266,8 @@ internal class ListDetailViewModel @AssistedInject constructor(
         list?.copy(giftForName = recipient ?: list.giftForName) to members.photos()
     }
 
-    // What is open on top of the list: the photo viewer and the playing voice note.
-    private val overlays = combine(photoViewer, voice) { viewer, playing -> viewer to playing }
+    // What is open on top of the list: the photo viewer, the playing voice note and the receipt check.
+    private val overlays = combine(photoViewer, voice, receipt) { viewer, playing, check -> Triple(viewer, playing, check) }
 
     val uiState: StateFlow<ListDetailUiState> = combine(
         namedList,
@@ -244,7 +275,7 @@ internal class ListDetailViewModel @AssistedInject constructor(
         photoBusy,
         overlays,
         authRepository.currentUser,
-    ) { (list, photos), items, busy, (viewer, playing), user ->
+    ) { (list, photos), items, busy, (viewer, playing, check), user ->
         if (list == null) {
             ListDetailUiState.Gone
         } else {
@@ -275,6 +306,7 @@ internal class ListDetailViewModel @AssistedInject constructor(
                 playing,
                 deletedItems = (deleted - expired.toSet()).sortedByDescending { it.deletedAtMillis },
                 memberPhotos = photos,
+                receipt = check,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ListDetailUiState.Loading)
@@ -351,6 +383,9 @@ internal class ListDetailViewModel @AssistedInject constructor(
             is ListDetailAction.UpdateSettings -> viewModelScope.launch { listRepository.updateSettings(ref, action.list) }
             is ListDetailAction.SetMuted -> viewModelScope.launch { listRepository.setMuted(ref, action.muted) }
             ListDetailAction.DeleteList -> viewModelScope.launch { listRepository.deleteList(ref) }
+            is ListDetailAction.ReadReceipt -> readReceipt(action.photoUri)
+            is ListDetailAction.ApplyReceipt -> applyReceipt(action.picks)
+            ListDetailAction.CloseReceipt -> receipt.value = null
         }
     }
 
@@ -468,6 +503,56 @@ internal class ListDetailViewModel @AssistedInject constructor(
                 voice.update { if (it?.itemId == itemId) it.copy(audio = audio) else it }
             }
         }
+    }
+
+    private fun readReceipt(photoUri: String) {
+        receipt.value = ReceiptCheck.Reading
+        viewModelScope.launch {
+            val lines = try {
+                parseReceipt(receiptReader.read(photoUri))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The photo comes from the camera app, and text recognition can fail on any picture.
+                emptyList()
+            }
+            // Closed while it was reading.
+            if (receipt.value != ReceiptCheck.Reading) return@launch
+            if (lines.isEmpty()) {
+                receipt.value = null
+                _events.send(ListDetailEvent.ReceiptUnreadable)
+            } else {
+                receipt.value = ReceiptCheck.Review(matchReceipt(lines, items, receiptReader.corrections()))
+            }
+        }
+    }
+
+    /**
+     * Checks each picked item and, on a list with prices, gives it the price of one piece from the
+     * receipt. Where the user paired a line with another item than the guess, that pairing is kept
+     * for the next receipt.
+     */
+    private fun applyReceipt(picks: Map<Int, String>) {
+        val state = uiState.value as? ListDetailUiState.Ready ?: return
+        val review = receipt.value as? ReceiptCheck.Review ?: return
+        receipt.value = null
+        val prices = ListFeature.PRICE in state.list.features
+        val learned = mutableMapOf<String, String>()
+        var checked = 0
+        picks.forEach { (index, itemId) ->
+            val match = review.matches.getOrNull(index) ?: return@forEach
+            // Gone or checked by someone else while the sheet was open.
+            val item = state.items.firstOrNull { it.id == itemId && !it.isChecked } ?: return@forEach
+            checked++
+            launch {
+                setChecked(ref, item.id, true)
+                if (prices) setPrice(ref, item.id, match.line.unitCents)
+            }
+            val key = receiptKey(match.line)
+            if (match.item?.id != item.id && key.isNotEmpty()) learned[key] = item.text.folded()
+        }
+        if (learned.isNotEmpty()) receiptReader.remember(learned)
+        if (checked > 0) _events.trySend(ListDetailEvent.ReceiptApplied(checked))
     }
 
     private fun openPhoto(itemId: String) {

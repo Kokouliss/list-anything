@@ -186,4 +186,23 @@
     <string name="feature_lists_repeat_year">Κάθε χρόνο</string>
     <string name="feature_lists_not_sent">Δεν έχει σταλεί ακόμα</string>
     <string name="feature_lists_offline">Χωρίς σύνδεση. Οι αλλαγές σου είναι ασφαλείς στο κινητό και θα σταλούν μόλις επανέλθει.</string>
+    <!-- Έλεγχος απόδειξης: διαβάζει την απόδειξη του ταμείου και τσεκάρει ό,τι αγοράστηκε. -->
+    <string name="feature_lists_check_receipt">Έλεγχος απόδειξης</string>
+    <string name="feature_lists_receipt_short">Απόδειξη</string>
+    <string name="feature_lists_receipt_title">Έλεγχος απόδειξης</string>
+    <string name="feature_lists_receipt_reading">Διαβάζω την απόδειξη…</string>
+    <string name="feature_lists_receipt_private">Διαβάζεται στο κινητό σου. Η φωτογραφία δεν πάει πουθενά.</string>
+    <string name="feature_lists_receipt_hint">Ξετσέκαρε ό,τι είναι λάθος ή πάτα ένα στοιχείο για να διαλέξεις άλλο.</string>
+    <string name="feature_lists_receipt_pick">Διάλεξε στοιχείο</string>
+    <string name="feature_lists_receipt_none">Κανένα από αυτά</string>
+    <string name="feature_lists_receipt_forgot">Ξέχασες: %1$s</string>
+    <string name="feature_lists_receipt_unreadable">Η απόδειξη δεν διαβάστηκε. Δοκίμασε ξανά με την απόδειξη ίσια, ολόκληρη και σε καλό φως.</string>
+    <plurals name="feature_lists_receipt_apply">
+        <item quantity="one">Τσέκαρε %1$d στοιχείο</item>
+        <item quantity="other">Τσέκαρε %1$d στοιχεία</item>
+    </plurals>
+    <plurals name="feature_lists_receipt_applied">
+        <item quantity="one">%1$d στοιχείο τσεκαρίστηκε από την απόδειξη</item>
+        <item quantity="other">%1$d στοιχεία τσεκαρίστηκαν από την απόδειξη</item>
+    </plurals>
 </resources>

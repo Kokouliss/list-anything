@@ -186,4 +186,23 @@
     <string name="feature_lists_repeat_year">Every year</string>
     <string name="feature_lists_not_sent">Not sent yet</string>
     <string name="feature_lists_offline">No connection. Your changes are safe on this phone and go out when it is back.</string>
+    <!-- Receipt check: reading a till receipt to check off what was bought. -->
+    <string name="feature_lists_check_receipt">Check the receipt</string>
+    <string name="feature_lists_receipt_short">Receipt</string>
+    <string name="feature_lists_receipt_title">Receipt check</string>
+    <string name="feature_lists_receipt_reading">Reading the receipt…</string>
+    <string name="feature_lists_receipt_private">Read on your phone. The photo goes nowhere.</string>
+    <string name="feature_lists_receipt_hint">Untick anything that is wrong, or tap an item to pick another.</string>
+    <string name="feature_lists_receipt_pick">Pick an item</string>
+    <string name="feature_lists_receipt_none">None of these</string>
+    <string name="feature_lists_receipt_forgot">You forgot: %1$s</string>
+    <string name="feature_lists_receipt_unreadable">Couldn\'t read the receipt. Try again with it flat, whole and in good light.</string>
+    <plurals name="feature_lists_receipt_apply">
+        <item quantity="one">Check off %1$d item</item>
+        <item quantity="other">Check off %1$d items</item>
+    </plurals>
+    <plurals name="feature_lists_receipt_applied">
+        <item quantity="one">%1$d item checked off from the receipt</item>
+        <item quantity="other">%1$d items checked off from the receipt</item>
+    </plurals>
 </resources>

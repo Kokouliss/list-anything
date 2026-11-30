@@ -31,6 +31,8 @@ navigation3 = "1.2.0"
 playServicesCodeScanner = "16.1.0"
 reorderable = "3.0.0"
 targetSdk = "37"
+# Reads receipts on the phone in Greek and English (ML Kit has no Greek). Its native code is 16 KB aligned.
+tesseract4android = "4.9.0"
 truth = "1.4.5"
 turbine = "1.2.1"
 work = "2.12.0"
@@ -89,6 +91,7 @@ ksp-gradlePlugin = { group = "com.google.devtools.ksp", name = "com.google.devto
 maplibre-android = { group = "org.maplibre.gl", name = "android-sdk-opengl", version.ref = "maplibre" }
 # Drag to reorder inside a LazyColumn, which Compose does not offer itself.
 reorderable = { group = "sh.calvin.reorderable", name = "reorderable", version.ref = "reorderable" }
+tesseract4android = { group = "cz.adaptech.tesseract4android", name = "tesseract4android", version.ref = "tesseract4android" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 # Draws the invite QR code. Only the encoder is used.
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }

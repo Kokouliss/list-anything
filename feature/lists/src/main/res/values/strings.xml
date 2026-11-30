@@ -135,6 +135,7 @@
     <string name="feature_lists_sort_due">By due date</string>
     <string name="feature_lists_currency">Currency</string>
     <string name="feature_lists_quiet">Quiet list</string>
+    <string name="feature_lists_share">Share</string>
     <string name="feature_lists_share_text">Share as text</string>
     <string name="feature_lists_share_pdf">Share as PDF</string>
     <string name="feature_lists_copy_to">Copy to another space</string>

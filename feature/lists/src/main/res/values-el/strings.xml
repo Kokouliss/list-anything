@@ -135,6 +135,7 @@
     <string name="feature_lists_sort_due">Κατά ημερομηνία</string>
     <string name="feature_lists_currency">Νόμισμα</string>
     <string name="feature_lists_quiet">Ήσυχη λίστα</string>
+    <string name="feature_lists_share">Κοινοποίηση</string>
     <string name="feature_lists_share_text">Κοινοποίηση ως κείμενο</string>
     <string name="feature_lists_share_pdf">Κοινοποίηση ως PDF</string>
     <string name="feature_lists_copy_to">Αντιγραφή σε άλλο χώρο</string>

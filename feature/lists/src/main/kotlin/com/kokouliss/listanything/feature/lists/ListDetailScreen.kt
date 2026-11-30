@@ -599,6 +599,7 @@ internal fun ListDetailScreen(
                             }
                         }
                         if (ready != null) {
+                            ShareMenu(onShareText = onShareText, onSharePdf = onSharePdf, onCopyTo = { dialog = ListDialog.CopyTo })
                             ListMenu(
                                 hasCheckedItems = items.any { it.isChecked },
                                 // Only one person can be the one the gifts are for.
@@ -612,8 +613,6 @@ internal fun ListDetailScreen(
                                     act(ListDetailAction.GoShopping)
                                     shopping = true
                                 },
-                                onShareText = onShareText,
-                                onSharePdf = onSharePdf,
                                 onPinToHome = onPinToHome,
                                 onSelect = { dialog = it },
                             )
@@ -1554,6 +1553,33 @@ private fun AddItemBar(
     }
 }
 
+/** Every way to send the list somewhere else, behind one button. */
+@Composable
+private fun ShareMenu(onShareText: () -> Unit, onSharePdf: () -> Unit, onCopyTo: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            AppIcon(AppIcons.Share, stringResource(R.string.feature_lists_share))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            listOf(
+                Triple(R.string.feature_lists_share_text, AppIcons.Notes, onShareText),
+                Triple(R.string.feature_lists_share_pdf, AppIcons.PictureAsPdf, onSharePdf),
+                Triple(R.string.feature_lists_copy_to, AppIcons.ContentCopy, onCopyTo),
+            ).forEach { (label, icon, onClick) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    leadingIcon = { AppIcon(icon, null) },
+                    onClick = {
+                        expanded = false
+                        onClick()
+                    },
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun ListMenu(
     hasCheckedItems: Boolean,
@@ -1563,8 +1589,6 @@ private fun ListMenu(
     /** False hides the trip: the list counts nothing, or the space was told not long ago. */
     canGoShopping: Boolean,
     onGoShopping: () -> Unit,
-    onShareText: () -> Unit,
-    onSharePdf: () -> Unit,
     onPinToHome: (() -> Unit)?,
     onSelect: (ListDialog) -> Unit,
 ) {
@@ -1625,27 +1649,6 @@ private fun ListMenu(
                 leadingIcon = { AppIcon(AppIcons.DeleteSweep, null) },
                 enabled = hasCheckedItems,
                 onClick = { select(ListDialog.ClearChecked) },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_lists_share_text)) },
-                leadingIcon = { AppIcon(AppIcons.Share, null) },
-                onClick = {
-                    expanded = false
-                    onShareText()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_lists_share_pdf)) },
-                leadingIcon = { AppIcon(AppIcons.PictureAsPdf, null) },
-                onClick = {
-                    expanded = false
-                    onSharePdf()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_lists_copy_to)) },
-                leadingIcon = { AppIcon(AppIcons.ContentCopy, null) },
-                onClick = { select(ListDialog.CopyTo) },
             )
             if (onPinToHome != null) {
                 DropdownMenuItem(

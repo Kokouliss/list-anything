@@ -39,6 +39,7 @@ object AppIcons {
     val Map = R.drawable.core_ui_ic_map
     val Mic = R.drawable.core_ui_ic_mic
     val MoreVert = R.drawable.core_ui_ic_more_vert
+    val Notes = R.drawable.core_ui_ic_notes
     val Notifications = R.drawable.core_ui_ic_notifications
     val NotificationsOff = R.drawable.core_ui_ic_notifications_off
     val OpenInNew = R.drawable.core_ui_ic_open_in_new

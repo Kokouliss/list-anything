@@ -105,6 +105,7 @@
     <string name="feature_lists_move_up">Move up</string>
     <string name="feature_lists_move_down">Move down</string>
 
+    <string name="feature_lists_name_and_icon">Name and icon</string>
     <string name="feature_lists_list_settings">List settings</string>
     <string name="feature_lists_features">This list uses</string>
     <string name="feature_lists_feature_quantity">Quantities</string>

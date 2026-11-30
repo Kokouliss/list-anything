@@ -182,6 +182,7 @@ import com.kokouliss.listanything.core.ui.R as CoreR
 import com.kokouliss.listanything.core.ui.component.AppIcon
 import com.kokouliss.listanything.core.ui.component.AppIcons
 import com.kokouliss.listanything.core.ui.component.ChoiceRow
+import com.kokouliss.listanything.core.ui.component.SettingRow
 import com.kokouliss.listanything.core.ui.component.BackButton
 import com.kokouliss.listanything.core.ui.component.ConfirmDialog
 import com.kokouliss.listanything.core.ui.component.Doodle
@@ -195,7 +196,6 @@ import com.kokouliss.listanything.core.ui.component.rememberBitmap
 import com.kokouliss.listanything.core.ui.component.PlayAudio
 import com.kokouliss.listanything.core.ui.component.ListEditorDialog
 import com.kokouliss.listanything.core.ui.component.label
-import com.kokouliss.listanything.core.ui.component.ListEmojis
 import com.kokouliss.listanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.listanything.core.ui.component.TextInputDialog
 import com.kokouliss.listanything.core.ui.component.UndoSnackbar
@@ -273,7 +273,7 @@ private fun Repeat.label(): Int = when (this) {
     Repeat.YEARLY -> R.string.feature_lists_repeat_year
 }
 
-private enum class ListDialog { None, EditList, AddSection, ClearChecked, UncheckAll, Settings, CopyTo, DeleteList }
+private enum class ListDialog { None, AddSection, ClearChecked, UncheckAll, Settings, CopyTo, DeleteList }
 
 @Composable
 internal fun ListDetailRoute(
@@ -780,17 +780,6 @@ internal fun ListDetailScreen(
 
     when (dialog) {
         ListDialog.None -> Unit
-        ListDialog.EditList -> ListEditorDialog(
-            title = stringResource(R.string.feature_lists_edit_list),
-            confirmLabel = stringResource(CoreR.string.core_ui_save),
-            initialName = ready?.list?.name.orEmpty(),
-            initialEmoji = ready?.list?.emoji ?: ListEmojis.first(),
-            onConfirm = { name, emoji, _ ->
-                act(ListDetailAction.UpdateList(name, emoji))
-                closeDialog()
-            },
-            onDismiss = closeDialog,
-        )
         ListDialog.AddSection -> TextInputDialog(
             title = stringResource(R.string.feature_lists_add_section),
             label = stringResource(R.string.feature_lists_section_label),
@@ -1617,11 +1606,6 @@ private fun ListMenu(
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_lists_edit_list)) },
-                leadingIcon = { AppIcon(AppIcons.Edit, null) },
-                onClick = { select(ListDialog.EditList) },
-            )
-            DropdownMenuItem(
                 text = { Text(stringResource(R.string.feature_lists_add_section)) },
                 leadingIcon = { AppIcon(AppIcons.Add, null) },
                 onClick = { select(ListDialog.AddSection) },
@@ -1744,6 +1728,27 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
             )
+            var renaming by rememberSaveable { mutableStateOf(false) }
+            SettingRow(
+                title = stringResource(R.string.feature_lists_name_and_icon),
+                value = "${list.emoji} ${list.name}",
+                trailingIcon = AppIcons.Edit,
+                onClick = { renaming = true },
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+            )
+            if (renaming) {
+                ListEditorDialog(
+                    title = stringResource(R.string.feature_lists_edit_list),
+                    confirmLabel = stringResource(CoreR.string.core_ui_save),
+                    initialName = list.name,
+                    initialEmoji = list.emoji,
+                    onConfirm = { name, emoji, _ ->
+                        onAction(ListDetailAction.UpdateList(name, emoji))
+                        renaming = false
+                    },
+                    onDismiss = { renaming = false },
+                )
+            }
             SettingTitle(stringResource(CoreR.string.core_ui_list_kind))
             FlowRow(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ListKind.entries.forEach { kind ->

@@ -585,6 +585,23 @@ private fun MembersSheet(
                     .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // Who is here comes first; the ways to bring someone in follow.
+                SectionTitle(stringResource(R.string.feature_spaces_members_title))
+                space.members.forEach { member ->
+                    MemberRow(
+                        member = member,
+                        isYou = member.id == state.currentUserId,
+                        isSpaceOwner = member.id == space.ownerId,
+                        onRemove = if (state.isOwner && member.id != space.ownerId) {
+                            { onRemoveMember(member.id) }
+                        } else {
+                            null
+                        },
+                    )
+                }
+
+                HorizontalDivider()
+                var showQr by rememberSaveable { mutableStateOf(false) }
                 SectionTitle(stringResource(R.string.feature_spaces_invite_code_title))
                 Hint(stringResource(R.string.feature_spaces_invite_code_hint))
                 SelectionContainer {
@@ -595,18 +612,23 @@ private fun MembersSheet(
                         letterSpacing = 4.sp,
                     )
                 }
-                Hint(stringResource(R.string.feature_spaces_qr_hint))
-                QrCode(InviteCode.link(space.inviteCode), Modifier.size(200.dp).align(Alignment.CenterHorizontally))
-                // Wraps, so both buttons fit at a large font.
+                // Wraps, so the buttons fit at a large font.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = onShareCode) {
                         AppIcon(AppIcons.Share, null, Modifier.padding(end = 8.dp))
                         Text(stringResource(R.string.feature_spaces_share_code))
                     }
+                    TextButton(onClick = { showQr = !showQr }) {
+                        Text(stringResource(if (showQr) R.string.feature_spaces_hide_qr else R.string.feature_spaces_show_qr))
+                    }
                     // Only the owner may replace the code (enforced by the security rules as well).
                     if (state.isOwner) {
                         TextButton(onClick = onResetCode) { Text(stringResource(R.string.feature_spaces_reset_code)) }
                     }
+                }
+                if (showQr) {
+                    Hint(stringResource(R.string.feature_spaces_qr_hint))
+                    QrCode(InviteCode.link(space.inviteCode), Modifier.size(200.dp).align(Alignment.CenterHorizontally))
                 }
 
                 HorizontalDivider()
@@ -625,21 +647,6 @@ private fun MembersSheet(
                             AppIcon(AppIcons.Close, stringResource(R.string.feature_spaces_cancel_invite, email))
                         }
                     }
-                }
-
-                HorizontalDivider()
-                SectionTitle(stringResource(R.string.feature_spaces_members_title))
-                space.members.forEach { member ->
-                    MemberRow(
-                        member = member,
-                        isYou = member.id == state.currentUserId,
-                        isSpaceOwner = member.id == space.ownerId,
-                        onRemove = if (state.isOwner && member.id != space.ownerId) {
-                            { onRemoveMember(member.id) }
-                        } else {
-                            null
-                        },
-                    )
                 }
             }
             SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))

@@ -14,6 +14,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -49,8 +50,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -77,7 +76,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -183,6 +181,8 @@ import com.kokouliss.listanything.core.domain.model.totalCents
 import com.kokouliss.listanything.core.ui.R as CoreR
 import com.kokouliss.listanything.core.ui.component.AppIcon
 import com.kokouliss.listanything.core.ui.component.AppIcons
+import com.kokouliss.listanything.core.ui.component.ChoiceRow
+import com.kokouliss.listanything.core.ui.component.SettingRow
 import com.kokouliss.listanything.core.ui.component.BackButton
 import com.kokouliss.listanything.core.ui.component.ConfirmDialog
 import com.kokouliss.listanything.core.ui.component.Doodle
@@ -196,7 +196,6 @@ import com.kokouliss.listanything.core.ui.component.rememberBitmap
 import com.kokouliss.listanything.core.ui.component.PlayAudio
 import com.kokouliss.listanything.core.ui.component.ListEditorDialog
 import com.kokouliss.listanything.core.ui.component.label
-import com.kokouliss.listanything.core.ui.component.ListEmojis
 import com.kokouliss.listanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.listanything.core.ui.component.TextInputDialog
 import com.kokouliss.listanything.core.ui.component.UndoSnackbar
@@ -274,7 +273,7 @@ private fun Repeat.label(): Int = when (this) {
     Repeat.YEARLY -> R.string.feature_lists_repeat_year
 }
 
-private enum class ListDialog { None, EditList, AddSection, ClearChecked, UncheckAll, Settings, CopyTo, DeleteList }
+private enum class ListDialog { None, AddSection, ClearChecked, UncheckAll, Settings, CopyTo, DeleteList }
 
 @Composable
 internal fun ListDetailRoute(
@@ -580,7 +579,12 @@ internal fun ListDetailScreen(
                     },
                     navigationIcon = { BackButton(onBack) },
                     actions = {
-                        if (canShop && !mapVisible) {
+                        val shopButton = canShop && !mapVisible
+                        val mapButton = pinned.isNotEmpty() && !shopping
+                        // Three buttons fit beside the title. With the shop and the map both there, Share moves into the menu.
+                        val shareInBar = !(shopButton && mapButton)
+                        var sharing by remember { mutableStateOf(false) }
+                        if (shopButton) {
                             IconButton(onClick = { shopping = !shopping }) {
                                 if (shopping) {
                                     AppIcon(AppIcons.Checklist, stringResource(R.string.feature_lists_done_shopping))
@@ -589,7 +593,7 @@ internal fun ListDetailScreen(
                                 }
                             }
                         }
-                        if (pinned.isNotEmpty() && !shopping) {
+                        if (mapButton) {
                             IconButton(onClick = { showMap = !mapVisible }) {
                                 if (mapVisible) {
                                     AppIcon(AppIcons.Checklist, stringResource(R.string.feature_lists_show_list))
@@ -599,21 +603,23 @@ internal fun ListDetailScreen(
                             }
                         }
                         if (ready != null) {
+                            ShareMenu(
+                                expanded = sharing,
+                                onExpandedChange = { sharing = it },
+                                showButton = shareInBar,
+                                onShareText = onShareText,
+                                onSharePdf = onSharePdf,
+                                onCopyTo = { dialog = ListDialog.CopyTo },
+                            )
                             ListMenu(
                                 hasCheckedItems = items.any { it.isChecked },
-                                // Only one person can be the one the gifts are for.
-                                isMyWishList = ready.hidesClaims.takeIf {
-                                    it || (ready.list.giftForId == null && ListFeature.CLAIM in ready.list.features)
-                                },
-                                onToggleWishList = { act(ListDetailAction.SetGiftForMe(!ready.hidesClaims)) },
                                 // Everyone is told once per trip; the button says so by staying off.
                                 canGoShopping = canShop && System.currentTimeMillis() - (ready.list.shoppingAtMillis ?: 0) >= SHOPPING_QUIET_MILLIS,
                                 onGoShopping = {
                                     act(ListDetailAction.GoShopping)
                                     shopping = true
                                 },
-                                onShareText = onShareText,
-                                onSharePdf = onSharePdf,
+                                onShare = if (shareInBar) null else ({ sharing = true }),
                                 onPinToHome = onPinToHome,
                                 onSelect = { dialog = it },
                             )
@@ -774,17 +780,6 @@ internal fun ListDetailScreen(
 
     when (dialog) {
         ListDialog.None -> Unit
-        ListDialog.EditList -> ListEditorDialog(
-            title = stringResource(R.string.feature_lists_edit_list),
-            confirmLabel = stringResource(CoreR.string.core_ui_save),
-            initialName = ready?.list?.name.orEmpty(),
-            initialEmoji = ready?.list?.emoji ?: ListEmojis.first(),
-            onConfirm = { name, emoji, _ ->
-                act(ListDetailAction.UpdateList(name, emoji))
-                closeDialog()
-            },
-            onDismiss = closeDialog,
-        )
         ListDialog.AddSection -> TextInputDialog(
             title = stringResource(R.string.feature_lists_add_section),
             label = stringResource(R.string.feature_lists_section_label),
@@ -1554,17 +1549,49 @@ private fun AddItemBar(
     }
 }
 
+/** Every way to send the list somewhere else, behind one button. Without the button, the list menu opens the choices. */
+@Composable
+private fun ShareMenu(
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    showButton: Boolean,
+    onShareText: () -> Unit,
+    onSharePdf: () -> Unit,
+    onCopyTo: () -> Unit,
+) {
+    Box {
+        if (showButton) {
+            IconButton(onClick = { onExpandedChange(true) }) {
+                AppIcon(AppIcons.Share, stringResource(R.string.feature_lists_share))
+            }
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { onExpandedChange(false) }) {
+            listOf(
+                Triple(R.string.feature_lists_share_text, AppIcons.Notes, onShareText),
+                Triple(R.string.feature_lists_share_pdf, AppIcons.PictureAsPdf, onSharePdf),
+                Triple(R.string.feature_lists_copy_to, AppIcons.ContentCopy, onCopyTo),
+            ).forEach { (label, icon, onClick) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    leadingIcon = { AppIcon(icon, null) },
+                    onClick = {
+                        onExpandedChange(false)
+                        onClick()
+                    },
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun ListMenu(
     hasCheckedItems: Boolean,
-    /** Null hides the switch: the list is somebody else's wish list. */
-    isMyWishList: Boolean?,
-    onToggleWishList: () -> Unit,
     /** False hides the trip: the list counts nothing, or the space was told not long ago. */
     canGoShopping: Boolean,
     onGoShopping: () -> Unit,
-    onShareText: () -> Unit,
-    onSharePdf: () -> Unit,
+    /** Null when the top bar has room for the Share button itself. */
+    onShare: (() -> Unit)?,
     onPinToHome: (() -> Unit)?,
     onSelect: (ListDialog) -> Unit,
 ) {
@@ -1579,31 +1606,13 @@ private fun ListMenu(
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_lists_edit_list)) },
-                leadingIcon = { AppIcon(AppIcons.Edit, null) },
-                onClick = { select(ListDialog.EditList) },
-            )
-            DropdownMenuItem(
                 text = { Text(stringResource(R.string.feature_lists_add_section)) },
                 leadingIcon = { AppIcon(AppIcons.Add, null) },
                 onClick = { select(ListDialog.AddSection) },
             )
-            if (isMyWishList != null) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(
-                                if (isMyWishList) R.string.feature_lists_wish_list_off else R.string.feature_lists_wish_list_on,
-                            ),
-                        )
-                    },
-                    leadingIcon = { AppIcon(AppIcons.Gift, null) },
-                    onClick = {
-                        expanded = false
-                        onToggleWishList()
-                    },
-                )
-            }
+            // A line on each side of the middle group, but only while it has something in it.
+            val hasMiddle = canGoShopping || hasCheckedItems
+            if (hasMiddle) HorizontalDivider()
             if (canGoShopping) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.feature_lists_go_shopping)) },
@@ -1614,39 +1623,29 @@ private fun ListMenu(
                     },
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_lists_uncheck_all)) },
-                leadingIcon = { AppIcon(AppIcons.Refresh, null) },
-                enabled = hasCheckedItems,
-                onClick = { select(ListDialog.UncheckAll) },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_lists_clear_checked)) },
-                leadingIcon = { AppIcon(AppIcons.DeleteSweep, null) },
-                enabled = hasCheckedItems,
-                onClick = { select(ListDialog.ClearChecked) },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_lists_share_text)) },
-                leadingIcon = { AppIcon(AppIcons.Share, null) },
-                onClick = {
-                    expanded = false
-                    onShareText()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_lists_share_pdf)) },
-                leadingIcon = { AppIcon(AppIcons.PictureAsPdf, null) },
-                onClick = {
-                    expanded = false
-                    onSharePdf()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_lists_copy_to)) },
-                leadingIcon = { AppIcon(AppIcons.ContentCopy, null) },
-                onClick = { select(ListDialog.CopyTo) },
-            )
+            if (hasCheckedItems) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_lists_uncheck_all)) },
+                    leadingIcon = { AppIcon(AppIcons.Refresh, null) },
+                    onClick = { select(ListDialog.UncheckAll) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_lists_clear_checked)) },
+                    leadingIcon = { AppIcon(AppIcons.DeleteSweep, null) },
+                    onClick = { select(ListDialog.ClearChecked) },
+                )
+            }
+            if (hasMiddle) HorizontalDivider()
+            if (onShare != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_lists_share)) },
+                    leadingIcon = { AppIcon(AppIcons.Share, null) },
+                    onClick = {
+                        expanded = false
+                        onShare()
+                    },
+                )
+            }
             if (onPinToHome != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.feature_lists_add_to_home)) },
@@ -1662,6 +1661,7 @@ private fun ListMenu(
                 leadingIcon = { AppIcon(AppIcons.Settings, null) },
                 onClick = { select(ListDialog.Settings) },
             )
+            HorizontalDivider()
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.feature_lists_delete_list)) },
                 leadingIcon = { AppIcon(AppIcons.Delete, null) },
@@ -1728,6 +1728,27 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
             )
+            var renaming by rememberSaveable { mutableStateOf(false) }
+            SettingRow(
+                title = stringResource(R.string.feature_lists_name_and_icon),
+                value = "${list.emoji} ${list.name}",
+                trailingIcon = AppIcons.Edit,
+                onClick = { renaming = true },
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+            )
+            if (renaming) {
+                ListEditorDialog(
+                    title = stringResource(R.string.feature_lists_edit_list),
+                    confirmLabel = stringResource(CoreR.string.core_ui_save),
+                    initialName = list.name,
+                    initialEmoji = list.emoji,
+                    onConfirm = { name, emoji, _ ->
+                        onAction(ListDetailAction.UpdateList(name, emoji))
+                        renaming = false
+                    },
+                    onDismiss = { renaming = false },
+                )
+            }
             SettingTitle(stringResource(CoreR.string.core_ui_list_kind))
             FlowRow(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ListKind.entries.forEach { kind ->
@@ -1775,21 +1796,35 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
                 list.keepDeletedSeconds,
                 hint = stringResource(R.string.feature_lists_keep_deleted_hint),
             ) { save(list.copy(keepDeletedSeconds = it)) }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .toggleable(value = state.isMuted, role = Role.Switch) { onAction(ListDetailAction.SetMuted(it)) }
-                    .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(stringResource(R.string.feature_lists_quiet), style = MaterialTheme.typography.bodyLarge)
-                    Detail(stringResource(R.string.feature_lists_quiet_hint))
+            // Only one person can be the one the gifts are for, so the others do not get the switch.
+            if (state.hidesClaims || (list.giftForId == null && ListFeature.CLAIM in list.features)) {
+                SwitchRow(R.string.feature_lists_wish_list, R.string.feature_lists_wish_list_hint, state.hidesClaims) {
+                    onAction(ListDetailAction.SetGiftForMe(it))
                 }
-                // The whole row is the control. A second click target inside it would be read out twice.
-                Switch(checked = state.isMuted, onCheckedChange = null)
+            }
+            SwitchRow(R.string.feature_lists_quiet, R.string.feature_lists_quiet_hint, state.isMuted) {
+                onAction(ListDetailAction.SetMuted(it))
             }
         }
+    }
+}
+
+/** A setting that is on or off, for this person only. */
+@Composable
+private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
+            Detail(stringResource(hint))
+        }
+        // The whole row is the control. A second click target inside it would be read out twice.
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -1806,26 +1841,10 @@ private fun SettingTitle(text: String) {
     )
 }
 
-/** One setting with one choice out of a few, as radio rows. */
+/** One setting with one choice out of a few: a row that shows the choice, and a menu with the others. */
 @Composable
 private fun <T> Choices(title: String, options: List<Pair<T, String>>, selected: T, hint: String? = null, onSelect: (T) -> Unit) {
-    SettingTitle(title)
-    hint?.let { Detail(it, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 4.dp)) }
-    Column(Modifier.selectableGroup()) {
-        options.forEach { (value, label) ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .selectable(selected = value == selected, role = Role.RadioButton) { onSelect(value) }
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // The whole row is the control. A second click target inside it would be read out twice.
-                RadioButton(selected = value == selected, onClick = null)
-                Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp))
-            }
-        }
-    }
+    ChoiceRow(title, options, selected, onSelect, hint = hint, contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp))
 }
 
 @Composable

@@ -27,6 +27,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -209,11 +211,30 @@ internal fun SpacesScreen(
                         IconButton(onClick = onOpenSearch) {
                             AppIcon(AppIcons.Search, stringResource(R.string.feature_spaces_search))
                         }
-                        IconButton(onClick = onScanCode) {
-                            AppIcon(AppIcons.QrCodeScanner, stringResource(R.string.feature_spaces_scan_code))
-                        }
-                        IconButton(onClick = { dialog = SpacesDialog.Join }) {
-                            AppIcon(AppIcons.GroupAdd, stringResource(R.string.feature_spaces_join_with_code))
+                        // Both ways into somebody's space, behind one button.
+                        var joinMenu by remember { mutableStateOf(false) }
+                        Box {
+                            IconButton(onClick = { joinMenu = true }) {
+                                AppIcon(AppIcons.GroupAdd, stringResource(R.string.feature_spaces_join_title))
+                            }
+                            DropdownMenu(expanded = joinMenu, onDismissRequest = { joinMenu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.feature_spaces_join_with_code)) },
+                                    leadingIcon = { AppIcon(AppIcons.GroupAdd, null) },
+                                    onClick = {
+                                        joinMenu = false
+                                        dialog = SpacesDialog.Join
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.feature_spaces_scan_code)) },
+                                    leadingIcon = { AppIcon(AppIcons.QrCodeScanner, null) },
+                                    onClick = {
+                                        joinMenu = false
+                                        onScanCode()
+                                    },
+                                )
+                            }
                         }
                         // The avatar itself is decorative, so the button carries the name.
                         val profileLabel = stringResource(R.string.feature_spaces_account)

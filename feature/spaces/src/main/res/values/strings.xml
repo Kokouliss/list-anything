@@ -63,6 +63,8 @@
     <string name="feature_spaces_invite_code_hint">Anyone who has this code can join the space.</string>
     <string name="feature_spaces_share_code">Share code</string>
     <string name="feature_spaces_share_text">Join my space “%1$s” on List Anything: %3$s\nOr open the app, tap “Join with a code” and enter %2$s</string>
+    <string name="feature_spaces_show_qr">Show QR code</string>
+    <string name="feature_spaces_hide_qr">Hide QR code</string>
     <string name="feature_spaces_qr_hint">Or let them scan this with the app or with their phone\'s camera.</string>
     <string name="feature_spaces_qr_description">QR code that joins this space</string>
     <string name="feature_spaces_scan_code">Scan an invite QR code</string>

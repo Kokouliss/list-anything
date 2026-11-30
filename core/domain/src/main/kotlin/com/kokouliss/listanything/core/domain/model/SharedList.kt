@@ -18,7 +18,7 @@ data class SharedList(
      */
     val keepDeletedSeconds: Long = 0,
     /** What the items of this list can have. A grocery list needs no map pin or "I'll take this". */
-    val features: Set<ListFeature> = ListFeature.entries.toSet(),
+    val features: Set<ListFeature> = DEFAULT_FEATURES,
     val checkedPlacement: CheckedPlacement = CheckedPlacement.BOTTOM,
     /** Checked items are removed by themselves this long after they were checked. 0 never removes them. */
     val clearCheckedSeconds: Long = 0,
@@ -50,7 +50,15 @@ enum class ListFeature(val key: String) {
     PHOTO("photo"),
     VOICE("voice"),
     CLAIM("claim"),
+    VOTE("vote"),
 }
+
+/** What a list has when nobody chose: all but the votes, which a list gets only when someone turns them on. */
+val DEFAULT_FEATURES: Set<ListFeature> = ListFeature.entries.toSet() - ListFeature.VOTE
+
+/** This list with [features]. A list that stops using votes cannot stay ordered by them. */
+fun SharedList.withFeatures(features: Set<ListFeature>): SharedList =
+    copy(features = features, sort = if (sort == ListSort.VOTES && ListFeature.VOTE !in features) ListSort.MANUAL else sort)
 
 /** Ready-made feature sets for the kinds of list people make, with the icon a new one starts with. */
 enum class ListKind(val emoji: String, val features: Set<ListFeature>) {
@@ -59,12 +67,12 @@ enum class ListKind(val emoji: String, val features: Set<ListFeature>) {
     WISH_LIST("🎁", setOf(ListFeature.PRICE, ListFeature.LINK, ListFeature.PHOTO, ListFeature.CLAIM)),
     PLACES("✈️", setOf(ListFeature.PLACE, ListFeature.LINK, ListFeature.PHOTO, ListFeature.VOICE)),
     NOTES("💡", emptySet()),
-    EVERYTHING("📝", ListFeature.entries.toSet()),
+    EVERYTHING("📝", DEFAULT_FEATURES),
 }
 
 enum class CheckedPlacement(val key: String) { BOTTOM("bottom"), IN_PLACE("inPlace"), HIDDEN("hidden") }
 
-enum class ListSort(val key: String) { MANUAL("manual"), ALPHABETICAL("alpha"), DUE_DATE("due") }
+enum class ListSort(val key: String) { MANUAL("manual"), ALPHABETICAL("alpha"), DUE_DATE("due"), VOTES("votes") }
 
 /** Address of a list. Items are always reached through their list. */
 data class ListRef(

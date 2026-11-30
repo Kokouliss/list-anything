@@ -155,6 +155,16 @@ internal class FirestoreItemRepository @Inject constructor(
             .logFailure("watch item")
     }
 
+    override suspend fun setVote(list: ListRef, itemId: String, up: Boolean?) {
+        val uid = auth.requireUser().uid
+        item(list, itemId)
+            .update(
+                Fields.VOTES_UP, if (up == true) FieldValue.arrayUnion(uid) else FieldValue.arrayRemove(uid),
+                Fields.VOTES_DOWN, if (up == false) FieldValue.arrayUnion(uid) else FieldValue.arrayRemove(uid),
+            )
+            .logFailure("vote on item")
+    }
+
     override suspend fun setOrder(list: ListRef, itemId: String, order: Double) =
         setField(list, itemId, Fields.ORDER, order)
 

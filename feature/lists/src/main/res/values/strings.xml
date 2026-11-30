@@ -91,6 +91,10 @@
     <string name="feature_lists_take">I\'ll take this</string>
     <string name="feature_lists_untake">I\'m not taking this after all</string>
     <string name="feature_lists_taken_by">%1$s takes this</string>
+    <string name="feature_lists_take_item">I\'ll take this: %1$s</string>
+    <string name="feature_lists_vote_up">Vote for %1$s</string>
+    <string name="feature_lists_vote_down">Vote against %1$s</string>
+    <string name="feature_lists_vote_score">%1$d for, %2$d against</string>
     <string name="feature_lists_hidden_from">%1$s does not see who takes what, but does see which items are checked.</string>
     <string name="feature_lists_wish_list">This is my wish list</string>
     <string name="feature_lists_wish_list_hint">Hide who takes what from me.</string>
@@ -116,6 +120,7 @@
     <string name="feature_lists_feature_photo">Photos</string>
     <string name="feature_lists_feature_voice">Voice notes</string>
     <string name="feature_lists_feature_claim">I\'ll take this</string>
+    <string name="feature_lists_feature_vote">Votes</string>
     <string name="feature_lists_checked_items">Checked items</string>
     <string name="feature_lists_checked_bottom">Drop to the bottom</string>
     <string name="feature_lists_checked_in_place">Stay where they are</string>
@@ -134,6 +139,7 @@
     <string name="feature_lists_sort_manual">The order you give by dragging</string>
     <string name="feature_lists_sort_alpha">A to Z</string>
     <string name="feature_lists_sort_due">By due date</string>
+    <string name="feature_lists_sort_votes">Most votes first</string>
     <string name="feature_lists_currency">Currency</string>
     <string name="feature_lists_quiet">Quiet list</string>
     <string name="feature_lists_share">Share</string>

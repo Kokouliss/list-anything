@@ -14,6 +14,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -612,11 +613,6 @@ internal fun ListDetailScreen(
                             )
                             ListMenu(
                                 hasCheckedItems = items.any { it.isChecked },
-                                // Only one person can be the one the gifts are for.
-                                isMyWishList = ready.hidesClaims.takeIf {
-                                    it || (ready.list.giftForId == null && ListFeature.CLAIM in ready.list.features)
-                                },
-                                onToggleWishList = { act(ListDetailAction.SetGiftForMe(!ready.hidesClaims)) },
                                 // Everyone is told once per trip; the button says so by staying off.
                                 canGoShopping = canShop && System.currentTimeMillis() - (ready.list.shoppingAtMillis ?: 0) >= SHOPPING_QUIET_MILLIS,
                                 onGoShopping = {
@@ -1602,9 +1598,6 @@ private fun ShareMenu(
 @Composable
 private fun ListMenu(
     hasCheckedItems: Boolean,
-    /** Null hides the switch: the list is somebody else's wish list. */
-    isMyWishList: Boolean?,
-    onToggleWishList: () -> Unit,
     /** False hides the trip: the list counts nothing, or the space was told not long ago. */
     canGoShopping: Boolean,
     onGoShopping: () -> Unit,
@@ -1634,22 +1627,6 @@ private fun ListMenu(
                 onClick = { select(ListDialog.AddSection) },
             )
             HorizontalDivider()
-            if (isMyWishList != null) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(
-                                if (isMyWishList) R.string.feature_lists_wish_list_off else R.string.feature_lists_wish_list_on,
-                            ),
-                        )
-                    },
-                    leadingIcon = { AppIcon(AppIcons.Gift, null) },
-                    onClick = {
-                        expanded = false
-                        onToggleWishList()
-                    },
-                )
-            }
             if (canGoShopping) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.feature_lists_go_shopping)) },
@@ -1812,21 +1789,35 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
                 list.keepDeletedSeconds,
                 hint = stringResource(R.string.feature_lists_keep_deleted_hint),
             ) { save(list.copy(keepDeletedSeconds = it)) }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .toggleable(value = state.isMuted, role = Role.Switch) { onAction(ListDetailAction.SetMuted(it)) }
-                    .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(stringResource(R.string.feature_lists_quiet), style = MaterialTheme.typography.bodyLarge)
-                    Detail(stringResource(R.string.feature_lists_quiet_hint))
+            // Only one person can be the one the gifts are for, so the others do not get the switch.
+            if (state.hidesClaims || (list.giftForId == null && ListFeature.CLAIM in list.features)) {
+                SwitchRow(R.string.feature_lists_wish_list, R.string.feature_lists_wish_list_hint, state.hidesClaims) {
+                    onAction(ListDetailAction.SetGiftForMe(it))
                 }
-                // The whole row is the control. A second click target inside it would be read out twice.
-                Switch(checked = state.isMuted, onCheckedChange = null)
+            }
+            SwitchRow(R.string.feature_lists_quiet, R.string.feature_lists_quiet_hint, state.isMuted) {
+                onAction(ListDetailAction.SetMuted(it))
             }
         }
+    }
+}
+
+/** A setting that is on or off, for this person only. */
+@Composable
+private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
+            Detail(stringResource(hint))
+        }
+        // The whole row is the control. A second click target inside it would be read out twice.
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

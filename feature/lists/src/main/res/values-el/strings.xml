@@ -92,8 +92,8 @@
     <string name="feature_lists_untake">Τελικά δεν θα το πάρω</string>
     <string name="feature_lists_taken_by">Το παίρνει: %1$s</string>
     <string name="feature_lists_hidden_from">Δεν βλέπει ποιος παίρνει τι, βλέπει όμως ποια είναι τσεκαρισμένα: %1$s</string>
-    <string name="feature_lists_wish_list_on">Είναι η λίστα με τις ευχές μου: κρύψε μου ποιος παίρνει τι</string>
-    <string name="feature_lists_wish_list_off">Δείξε μου ξανά ποιος παίρνει τι</string>
+    <string name="feature_lists_wish_list">Είναι η λίστα με τις ευχές μου</string>
+    <string name="feature_lists_wish_list_hint">Κρύψε μου ποιος παίρνει τι.</string>
 
     <string name="feature_lists_add_section">Πρόσθεσε ενότητα</string>
     <string name="feature_lists_section_label">Ενότητα</string>

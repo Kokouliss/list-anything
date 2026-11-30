@@ -92,8 +92,8 @@
     <string name="feature_lists_untake">I\'m not taking this after all</string>
     <string name="feature_lists_taken_by">%1$s takes this</string>
     <string name="feature_lists_hidden_from">%1$s does not see who takes what, but does see which items are checked.</string>
-    <string name="feature_lists_wish_list_on">This is my wish list: hide who takes what from me</string>
-    <string name="feature_lists_wish_list_off">Show me who takes what again</string>
+    <string name="feature_lists_wish_list">This is my wish list</string>
+    <string name="feature_lists_wish_list_hint">Hide who takes what from me.</string>
 
     <string name="feature_lists_add_section">Add a section</string>
     <string name="feature_lists_section_label">Section</string>

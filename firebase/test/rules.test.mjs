@@ -511,6 +511,39 @@ test('photos are stored and read by members only, within the size limit', async 
   await assertSucceeds(removePhoto(member()));
 });
 
+test('members give a list a colour or a picture and turn its ageing off', async () => {
+  const picture = (size) => ({ data: Bytes.fromUint8Array(new Uint8Array(size)) });
+  // As the app writes them: the picture and the note on the list together, the colour in its place.
+  const setPicture = (db, size) =>
+    writeBatch(db)
+      .set(doc(db, `${LIST}/background/full`), picture(size))
+      .update(doc(db, LIST), { backgroundPicture: true, backgroundColor: deleteField() })
+      .commit();
+  const setColor = (db, color) =>
+    writeBatch(db)
+      .delete(doc(db, `${LIST}/background/full`))
+      .update(doc(db, LIST), { backgroundColor: color, backgroundPicture: deleteField() })
+      .commit();
+  await assertSucceeds(setColor(member(), 0xff1f6f82 | 0));
+  await assertFails(setColor(member(), 'teal'));
+  await assertFails(setColor(stranger(), 1));
+  await assertSucceeds(setPicture(member(), 700000));
+  await assertFails(setPicture(member(), 800001));
+  await assertFails(setPicture(stranger(), 1000));
+  await assertSucceeds(getDoc(doc(owner(), `${LIST}/background/full`)));
+  await assertFails(getDoc(doc(stranger(), `${LIST}/background/full`)));
+  await assertFails(setDoc(doc(member(), `${LIST}/background/other`), picture(10)));
+  await assertSucceeds(setColor(member(), deleteField()));
+
+  await assertSucceeds(updateDoc(doc(member(), LIST), { aging: false }));
+  await assertSucceeds(updateDoc(doc(member(), LIST), { aging: deleteField() }));
+  await assertFails(updateDoc(doc(member(), LIST), { aging: 'never' }));
+  // An unchecked item keeps the time it was unchecked.
+  await assertSucceeds(
+    updateDoc(doc(member(), ITEM), { checked: false, checkedByName: deleteField(), checkedById: deleteField(), checkedAt: serverTimestamp() }),
+  );
+});
+
 test('voice notes are stored like photos: members only, within the size limit, with the length on the item', async () => {
   const attach = (db, size, seconds = 12) => {
     const item = doc(db, ITEM);

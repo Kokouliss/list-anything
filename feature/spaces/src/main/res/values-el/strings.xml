@@ -158,12 +158,6 @@
     <string name="feature_spaces_chat_look_hint">Όλοι σε αυτόν τον χώρο βλέπουν το ίδιο χρώμα και emoji.</string>
     <string name="feature_spaces_chat_color">Χρώμα</string>
     <string name="feature_spaces_chat_color_ink">Μπλε μελάνι</string>
-    <string name="feature_spaces_chat_color_teal">Πετρόλ</string>
-    <string name="feature_spaces_chat_color_red">Κεραμιδί</string>
-    <string name="feature_spaces_chat_color_ochre">Ώχρα</string>
-    <string name="feature_spaces_chat_color_mauve">Μοβ</string>
-    <string name="feature_spaces_chat_color_green">Πράσινο</string>
-    <string name="feature_spaces_chat_color_graphite">Γραφίτης</string>
     <string name="feature_spaces_chat_color_custom">Δικό σου χρώμα</string>
     <string name="feature_spaces_chat_color_hue">Απόχρωση</string>
     <string name="feature_spaces_chat_color_brightness">Φωτεινότητα</string>

@@ -91,7 +91,8 @@ internal class FirestoreItemRepository @Inject constructor(
                 Fields.CHECKED, checked,
                 Fields.CHECKED_BY_NAME, if (checked) user.memberName else FieldValue.delete(),
                 Fields.CHECKED_BY_ID, if (checked) user.uid else FieldValue.delete(),
-                Fields.CHECKED_AT, if (checked) FieldValue.serverTimestamp() else FieldValue.delete(),
+                // Kept when the tick goes: an open item has waited since then.
+                Fields.CHECKED_AT, FieldValue.serverTimestamp(),
             )
             .logFailure("check item")
         activity.note(list, if (checked) ActivityKind.CHECKED else ActivityKind.UNCHECKED, turned.map { it.text })
@@ -200,7 +201,7 @@ internal class FirestoreItemRepository @Inject constructor(
                 Fields.CHECKED, false,
                 Fields.CHECKED_BY_NAME, FieldValue.delete(),
                 Fields.CHECKED_BY_ID, FieldValue.delete(),
-                Fields.CHECKED_AT, FieldValue.delete(),
+                Fields.CHECKED_AT, FieldValue.serverTimestamp(),
                 Fields.DUE_DAY, dueDay,
                 // A reminder keeps its time of day on the new day.
                 Fields.REMIND_AT, remindAt?.let { Timestamp(Date(it)) } ?: FieldValue.delete(),

@@ -61,7 +61,8 @@ service cloud.firestore {
 
     function validList(list) {
       return list.keys().hasOnly(['name', 'emoji', 'giftForId', 'giftForName', 'createdAt', 'keepDeletedSeconds', 'features',
-          'checkedItems', 'clearCheckedSeconds', 'sort', 'currency', 'mutedBy', 'pending', 'changedAt', 'shopping'])
+          'checkedItems', 'clearCheckedSeconds', 'sort', 'currency', 'mutedBy', 'pending', 'changedAt', 'shopping',
+          'backgroundColor', 'backgroundPicture', 'aging'])
         && list.name is string && list.name.size() > 0 && list.name.size() <= 60
         && list.emoji is string && list.emoji.size() <= 16
         && (!('giftForId' in list) || list.giftForId is string)
@@ -75,6 +76,11 @@ service cloud.firestore {
         && (!('sort' in list) || list.sort in ['manual', 'alpha', 'due'])
         && (!('currency' in list) || (list.currency is string && list.currency.size() == 3))
         && (!('mutedBy' in list) || (list.mutedBy is list && list.mutedBy.size() <= 100))
+        // The page of the list: a colour as a whole number, or a picture stored under the list.
+        && (!('backgroundColor' in list) || list.backgroundColor is int)
+        && (!('backgroundPicture' in list) || list.backgroundPicture is bool)
+        // False when open items do not show how long they have waited.
+        && (!('aging' in list) || list.aging is bool)
         // What changed since the last notification, written by firebase/functions only.
         && (!('pending' in list) || list.pending is map)
         && (!('changedAt' in list) || list.changedAt is timestamp)
@@ -332,6 +338,16 @@ service cloud.firestore {
           && !request.resource.data.keys().hasAny(['mutedBy', 'pending', 'changedAt', 'shopping']);
         allow update: if isSpaceMember(spaceId) && validList(request.resource.data) && changesOwnIdOnly('mutedBy') && keepsDigestFields()
           && saysOwnShoppingOnly();
+
+        // The picture behind the page of the list, one document like the photo of an item.
+        match /background/{pictureId} {
+          allow read, delete: if isSpaceMember(spaceId);
+          allow create, update: if isSpaceMember(spaceId)
+            && pictureId == 'full'
+            && request.resource.data.keys().hasOnly(['data'])
+            && request.resource.data.data is bytes
+            && request.resource.data.data.size() <= 800000;
+        }
 
         match /items/{itemId} {
           allow read, delete: if isSpaceMember(spaceId);

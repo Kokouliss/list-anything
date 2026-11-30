@@ -33,6 +33,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +41,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -70,6 +74,8 @@ internal sealed interface ListDetailUiState {
         val deletedItems: List<ListItem> = emptyList(),
         /** The profile photo of each member who has one, by id. */
         val memberPhotos: Map<String, ImageData> = emptyMap(),
+        /** The picture behind the page, once it has reached this device. */
+        val picture: ImageData? = null,
     ) : ListDetailUiState {
         /** On the user's own wish list the app keeps who takes what a surprise. */
         val hidesClaims: Boolean get() = list.giftForId == currentUserId
@@ -133,6 +139,13 @@ internal sealed interface ListDetailAction {
     /** [list] carries the changed settings; its name and emoji are not written. */
     data class UpdateSettings(val list: SharedList) : ListDetailAction
     data class SetMuted(val muted: Boolean) : ListDetailAction
+
+    /** A colour (ARGB) for the page of the list, or null for its plain paper. Takes a picture away. */
+    data class SetBackgroundColor(val color: Int?) : ListDetailAction
+
+    /** [pictureUri] is a picture from the gallery to lie behind the page. */
+    data class SetBackgroundPicture(val pictureUri: String) : ListDetailAction
+    data class SetShowsAge(val showsAge: Boolean) : ListDetailAction
     data object DeleteList : ListDetailAction
 
     /** Copies the list into [space], one of [ListDetailViewModel.otherSpaces]. */
@@ -142,6 +155,9 @@ internal sealed interface ListDetailAction {
 internal sealed interface ListDetailEvent {
     /** The chosen picture could not be read or shrunk. */
     data object PhotoFailed : ListDetailEvent
+
+    /** The picture for behind the page could not be read or shrunk. */
+    data object PictureFailed : ListDetailEvent
 
     /** The recording could not be read or is too long to store. */
     data object VoiceFailed : ListDetailEvent
@@ -179,6 +195,7 @@ private fun List<ListItem>.without(removal: Removal): List<ListItem> = when (rem
     is Removal.DueDay -> map { if (it.id == removal.itemId) it.copy(dueDay = null) else it }
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = ListDetailViewModel.Factory::class)
 internal class ListDetailViewModel @AssistedInject constructor(
     @Assisted key: ListDetailKey,
@@ -235,8 +252,14 @@ internal class ListDetailViewModel @AssistedInject constructor(
         list?.copy(giftForName = recipient ?: list.giftForName) to members.photos()
     }
 
-    // What is open on top of the list: the photo viewer and the playing voice note.
-    private val overlays = combine(photoViewer, voice) { viewer, playing -> viewer to playing }
+    // Listened to only while the list says it has a picture.
+    private val picture = listRepository.observeList(ref)
+        .map { it?.hasPicture == true }
+        .distinctUntilChanged()
+        .flatMapLatest { has -> if (has) listRepository.observeBackgroundPicture(ref) else flowOf(null) }
+
+    // What lies over and under the list: the photo viewer, the playing voice note and the picture behind the page.
+    private val overlays = combine(photoViewer, voice, picture, ::Triple)
 
     val uiState: StateFlow<ListDetailUiState> = combine(
         namedList,
@@ -244,7 +267,7 @@ internal class ListDetailViewModel @AssistedInject constructor(
         photoBusy,
         overlays,
         authRepository.currentUser,
-    ) { (list, photos), items, busy, (viewer, playing), user ->
+    ) { (list, photos), items, busy, (viewer, playing, picture), user ->
         if (list == null) {
             ListDetailUiState.Gone
         } else {
@@ -275,6 +298,7 @@ internal class ListDetailViewModel @AssistedInject constructor(
                 playing,
                 deletedItems = (deleted - expired.toSet()).sortedByDescending { it.deletedAtMillis },
                 memberPhotos = photos,
+                picture = picture,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ListDetailUiState.Loading)
@@ -350,6 +374,18 @@ internal class ListDetailViewModel @AssistedInject constructor(
             }
             is ListDetailAction.UpdateSettings -> viewModelScope.launch { listRepository.updateSettings(ref, action.list) }
             is ListDetailAction.SetMuted -> viewModelScope.launch { listRepository.setMuted(ref, action.muted) }
+            is ListDetailAction.SetBackgroundColor -> viewModelScope.launch { listRepository.setBackgroundColor(ref, action.color) }
+            is ListDetailAction.SetBackgroundPicture -> viewModelScope.launch {
+                try {
+                    listRepository.setBackgroundPicture(ref, action.pictureUri)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // The picture comes from another app, so it can be unreadable in many ways.
+                    _events.send(ListDetailEvent.PictureFailed)
+                }
+            }
+            is ListDetailAction.SetShowsAge -> viewModelScope.launch { listRepository.setShowsAge(ref, action.showsAge) }
             ListDetailAction.DeleteList -> viewModelScope.launch { listRepository.deleteList(ref) }
         }
     }

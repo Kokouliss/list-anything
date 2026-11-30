@@ -30,6 +30,12 @@ data class SharedList(
     /** When someone last said "I'm going shopping" with this list, and who. */
     val shoppingAtMillis: Long? = null,
     val shoppingByName: String? = null,
+    /** A colour for the page of the list, as ARGB, the same for everyone in the space. Null leaves the paper as it is. */
+    val backgroundColor: Int? = null,
+    /** A picture lies behind the page, stored next to the list. A list has a colour or a picture, not both. */
+    val hasPicture: Boolean = false,
+    /** Open items show how long they have waited. */
+    val showsAge: Boolean = true,
 ) {
     /** What the list is set up for, read from its features. A mix nobody named counts as everything. */
     val kind: ListKind get() = ListKind.entries.firstOrNull { it.features == features } ?: ListKind.EVERYTHING

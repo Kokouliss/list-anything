@@ -54,21 +54,12 @@ import com.kokouliss.listanything.core.ui.component.AppIcon
 import com.kokouliss.listanything.core.ui.component.AppIcons
 import com.kokouliss.listanything.core.ui.component.TornPaper
 import com.kokouliss.listanything.core.ui.theme.ChatColors
+import com.kokouliss.listanything.core.ui.theme.ColorNames
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
 import com.kokouliss.listanything.core.ui.theme.chatColors
 
 /** What the quick button can send, besides an emoji a member types. The first one is the default. */
 private val QuickEmojis = listOf("👍", "❤️", "😂", "😮", "😢", "🙏", "🔥", "🎉", "✅", "🛒", "😘", "👏")
-
-/** The name of each colour in [ChatColors], in the same order. */
-private val ChatColorNames = listOf(
-    R.string.feature_spaces_chat_color_teal,
-    R.string.feature_spaces_chat_color_red,
-    R.string.feature_spaces_chat_color_ochre,
-    R.string.feature_spaces_chat_color_mauve,
-    R.string.feature_spaces_chat_color_green,
-    R.string.feature_spaces_chat_color_graphite,
-)
 
 // A custom colour is a hue and a brightness; how strong it is stays fixed, so it sits with the others.
 private const val CUSTOM_SATURATION = 0.7f
@@ -172,7 +163,7 @@ internal fun ChatLookSheet(look: ChatLook, onLook: (ChatLook) -> Unit, onDismiss
                     onLook(look.copy(color = null))
                 }
                 ChatColors.forEachIndexed { index, color ->
-                    Swatch(color, stringResource(ChatColorNames[index]), selected = !showCustom && look.color == color) {
+                    Swatch(color, stringResource(ColorNames[index]), selected = !showCustom && look.color == color) {
                         showCustom = false
                         onLook(look.copy(color = color))
                     }

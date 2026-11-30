@@ -49,8 +49,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -77,7 +75,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -183,6 +180,7 @@ import com.kokouliss.listanything.core.domain.model.totalCents
 import com.kokouliss.listanything.core.ui.R as CoreR
 import com.kokouliss.listanything.core.ui.component.AppIcon
 import com.kokouliss.listanything.core.ui.component.AppIcons
+import com.kokouliss.listanything.core.ui.component.ChoiceRow
 import com.kokouliss.listanything.core.ui.component.BackButton
 import com.kokouliss.listanything.core.ui.component.ConfirmDialog
 import com.kokouliss.listanything.core.ui.component.Doodle
@@ -1845,26 +1843,10 @@ private fun SettingTitle(text: String) {
     )
 }
 
-/** One setting with one choice out of a few, as radio rows. */
+/** One setting with one choice out of a few: a row that shows the choice, and a menu with the others. */
 @Composable
 private fun <T> Choices(title: String, options: List<Pair<T, String>>, selected: T, hint: String? = null, onSelect: (T) -> Unit) {
-    SettingTitle(title)
-    hint?.let { Detail(it, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 4.dp)) }
-    Column(Modifier.selectableGroup()) {
-        options.forEach { (value, label) ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .selectable(selected = value == selected, role = Role.RadioButton) { onSelect(value) }
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // The whole row is the control. A second click target inside it would be read out twice.
-                RadioButton(selected = value == selected, onClick = null)
-                Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp))
-            }
-        }
-    }
+    ChoiceRow(title, options, selected, onSelect, hint = hint, contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp))
 }
 
 @Composable

@@ -13,6 +13,7 @@ import com.kokouliss.listanything.core.ui.R
 object AppIcons {
     val Add = R.drawable.core_ui_ic_add
     val Alarm = R.drawable.core_ui_ic_alarm
+    val ArrowDropDown = R.drawable.core_ui_ic_arrow_drop_down
     val ArrowBack = R.drawable.core_ui_ic_arrow_back
     val Camera = R.drawable.core_ui_ic_photo_camera
     val Chat = R.drawable.core_ui_ic_chat
@@ -32,6 +33,7 @@ object AppIcons {
     val GroupAdd = R.drawable.core_ui_ic_group_add
     val History = R.drawable.core_ui_ic_history
     val Image = R.drawable.core_ui_ic_image
+    val Language = R.drawable.core_ui_ic_language
     val Link = R.drawable.core_ui_ic_link
     val Location = R.drawable.core_ui_ic_location_on
     val Logout = R.drawable.core_ui_ic_logout

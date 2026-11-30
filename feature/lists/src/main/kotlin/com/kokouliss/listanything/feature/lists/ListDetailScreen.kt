@@ -1626,7 +1626,9 @@ private fun ListMenu(
                 leadingIcon = { AppIcon(AppIcons.Add, null) },
                 onClick = { select(ListDialog.AddSection) },
             )
-            HorizontalDivider()
+            // A line on each side of the middle group, but only while it has something in it.
+            val hasMiddle = canGoShopping || hasCheckedItems
+            if (hasMiddle) HorizontalDivider()
             if (canGoShopping) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.feature_lists_go_shopping)) },
@@ -1637,19 +1639,19 @@ private fun ListMenu(
                     },
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_lists_uncheck_all)) },
-                leadingIcon = { AppIcon(AppIcons.Refresh, null) },
-                enabled = hasCheckedItems,
-                onClick = { select(ListDialog.UncheckAll) },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_lists_clear_checked)) },
-                leadingIcon = { AppIcon(AppIcons.DeleteSweep, null) },
-                enabled = hasCheckedItems,
-                onClick = { select(ListDialog.ClearChecked) },
-            )
-            HorizontalDivider()
+            if (hasCheckedItems) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_lists_uncheck_all)) },
+                    leadingIcon = { AppIcon(AppIcons.Refresh, null) },
+                    onClick = { select(ListDialog.UncheckAll) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_lists_clear_checked)) },
+                    leadingIcon = { AppIcon(AppIcons.DeleteSweep, null) },
+                    onClick = { select(ListDialog.ClearChecked) },
+                )
+            }
+            if (hasMiddle) HorizontalDivider()
             if (onShare != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.feature_lists_share)) },

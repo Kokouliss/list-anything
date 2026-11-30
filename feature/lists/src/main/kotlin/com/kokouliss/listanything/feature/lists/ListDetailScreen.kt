@@ -580,7 +580,12 @@ internal fun ListDetailScreen(
                     },
                     navigationIcon = { BackButton(onBack) },
                     actions = {
-                        if (canShop && !mapVisible) {
+                        val shopButton = canShop && !mapVisible
+                        val mapButton = pinned.isNotEmpty() && !shopping
+                        // Three buttons fit beside the title. With the shop and the map both there, Share moves into the menu.
+                        val shareInBar = !(shopButton && mapButton)
+                        var sharing by remember { mutableStateOf(false) }
+                        if (shopButton) {
                             IconButton(onClick = { shopping = !shopping }) {
                                 if (shopping) {
                                     AppIcon(AppIcons.Checklist, stringResource(R.string.feature_lists_done_shopping))
@@ -589,7 +594,7 @@ internal fun ListDetailScreen(
                                 }
                             }
                         }
-                        if (pinned.isNotEmpty() && !shopping) {
+                        if (mapButton) {
                             IconButton(onClick = { showMap = !mapVisible }) {
                                 if (mapVisible) {
                                     AppIcon(AppIcons.Checklist, stringResource(R.string.feature_lists_show_list))
@@ -599,7 +604,14 @@ internal fun ListDetailScreen(
                             }
                         }
                         if (ready != null) {
-                            ShareMenu(onShareText = onShareText, onSharePdf = onSharePdf, onCopyTo = { dialog = ListDialog.CopyTo })
+                            ShareMenu(
+                                expanded = sharing,
+                                onExpandedChange = { sharing = it },
+                                showButton = shareInBar,
+                                onShareText = onShareText,
+                                onSharePdf = onSharePdf,
+                                onCopyTo = { dialog = ListDialog.CopyTo },
+                            )
                             ListMenu(
                                 hasCheckedItems = items.any { it.isChecked },
                                 // Only one person can be the one the gifts are for.
@@ -613,6 +625,7 @@ internal fun ListDetailScreen(
                                     act(ListDetailAction.GoShopping)
                                     shopping = true
                                 },
+                                onShare = if (shareInBar) null else ({ sharing = true }),
                                 onPinToHome = onPinToHome,
                                 onSelect = { dialog = it },
                             )
@@ -1553,15 +1566,23 @@ private fun AddItemBar(
     }
 }
 
-/** Every way to send the list somewhere else, behind one button. */
+/** Every way to send the list somewhere else, behind one button. Without the button, the list menu opens the choices. */
 @Composable
-private fun ShareMenu(onShareText: () -> Unit, onSharePdf: () -> Unit, onCopyTo: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
+private fun ShareMenu(
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    showButton: Boolean,
+    onShareText: () -> Unit,
+    onSharePdf: () -> Unit,
+    onCopyTo: () -> Unit,
+) {
     Box {
-        IconButton(onClick = { expanded = true }) {
-            AppIcon(AppIcons.Share, stringResource(R.string.feature_lists_share))
+        if (showButton) {
+            IconButton(onClick = { onExpandedChange(true) }) {
+                AppIcon(AppIcons.Share, stringResource(R.string.feature_lists_share))
+            }
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(expanded = expanded, onDismissRequest = { onExpandedChange(false) }) {
             listOf(
                 Triple(R.string.feature_lists_share_text, AppIcons.Notes, onShareText),
                 Triple(R.string.feature_lists_share_pdf, AppIcons.PictureAsPdf, onSharePdf),
@@ -1571,7 +1592,7 @@ private fun ShareMenu(onShareText: () -> Unit, onSharePdf: () -> Unit, onCopyTo:
                     text = { Text(stringResource(label)) },
                     leadingIcon = { AppIcon(icon, null) },
                     onClick = {
-                        expanded = false
+                        onExpandedChange(false)
                         onClick()
                     },
                 )
@@ -1589,6 +1610,8 @@ private fun ListMenu(
     /** False hides the trip: the list counts nothing, or the space was told not long ago. */
     canGoShopping: Boolean,
     onGoShopping: () -> Unit,
+    /** Null when the top bar has room for the Share button itself. */
+    onShare: (() -> Unit)?,
     onPinToHome: (() -> Unit)?,
     onSelect: (ListDialog) -> Unit,
 ) {
@@ -1652,6 +1675,16 @@ private fun ListMenu(
                 onClick = { select(ListDialog.ClearChecked) },
             )
             HorizontalDivider()
+            if (onShare != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_lists_share)) },
+                    leadingIcon = { AppIcon(AppIcons.Share, null) },
+                    onClick = {
+                        expanded = false
+                        onShare()
+                    },
+                )
+            }
             if (onPinToHome != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.feature_lists_add_to_home)) },

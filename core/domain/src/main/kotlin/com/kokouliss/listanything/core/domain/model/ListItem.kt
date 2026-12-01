@@ -35,7 +35,10 @@ data class ListItem(
     val voiceSeconds: Int? = null,
     /** When the item was deleted. Set while it waits at the bottom of the list to be restored or removed. */
     val deletedAtMillis: Long? = null,
-    /** When the item was checked, for lists that clear checked items by themselves. */
+    /**
+     * When the item was last checked or unchecked: lists that clear checked items by themselves count
+     * from it, and an open item has waited since then.
+     */
     val checkedAtMillis: Long? = null,
     /** A moment on the due day when the item rings: for whoever takes it, or for everyone when nobody does. */
     val remindAtMillis: Long? = null,
@@ -263,6 +266,24 @@ fun List<ListItem>.staleChecked(clearCheckedSeconds: Long, nowMillis: Long): Lis
             item.isChecked && item.repeat == null && item.checkedAtMillis?.let { it + clearCheckedSeconds * 1000 <= nowMillis } == true
         }
     }
+
+/** An open item looks new for this long, then shows its age more each day until it looks its oldest. */
+const val FRESH_DAYS = 3
+const val OLDEST_DAYS = 30
+
+/** Since when an open item has waited: the moment it was last unchecked, or else added. */
+val ListItem.waitingSinceMillis: Long get() = checkedAtMillis ?: createdAtMillis
+
+/**
+ * How long the item has waited to be done, from 0 (new) to 1 (as old as it gets): counted from the
+ * day it was added or last unchecked. Always 0 for a checked or deleted item, a heading, and an
+ * item with a due day, whose date says when it is late.
+ */
+fun ListItem.wear(nowMillis: Long): Float {
+    if (isChecked || isHeader || isDeleted || dueDay != null) return 0f
+    val days = (nowMillis - waitingSinceMillis) / 86_400_000f
+    return ((days - FRESH_DAYS) / (OLDEST_DAYS - FRESH_DAYS)).coerceIn(0f, 1f)
+}
 
 /** What the priced items cost together, in cents, or null when none has a price. */
 fun List<ListItem>.totalCents(): Long? =

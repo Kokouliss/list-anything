@@ -71,6 +71,30 @@ class ListDetailViewModelTest {
     }
 
     @Test
+    fun `a picture lies behind the list until a colour takes its place`() = runTest {
+        viewModel.uiState.test {
+            assertThat((expectMostRecentItem() as ListDetailUiState.Ready).picture).isNull()
+
+            viewModel.onAction(ListDetailAction.SetBackgroundPicture("content://picture"))
+            assertThat((expectMostRecentItem() as ListDetailUiState.Ready).picture).isEqualTo(ImageData(byteArrayOf(1)))
+
+            viewModel.onAction(ListDetailAction.SetBackgroundColor(7))
+            val state = expectMostRecentItem() as ListDetailUiState.Ready
+            assertThat(state.picture).isNull()
+            assertThat(state.list.backgroundColor).isEqualTo(7)
+        }
+    }
+
+    @Test
+    fun `a picture that cannot be read is reported and changes nothing`() = runTest {
+        viewModel.events.test {
+            viewModel.onAction(ListDetailAction.SetBackgroundPicture("unreadable"))
+            assertThat(awaitItem()).isEqualTo(ListDetailEvent.PictureFailed)
+        }
+        assertThat(lists.list.value?.hasPicture).isFalse()
+    }
+
+    @Test
     fun `a deleted list is reported as gone`() = runTest {
         viewModel.uiState.test {
             assertThat(expectMostRecentItem()).isInstanceOf(ListDetailUiState.Ready::class.java)
@@ -436,6 +460,20 @@ private class FakeListRepository : ListRepository {
             sort = list.sort,
             currency = list.currency,
         )
+    }
+
+    override suspend fun setBackgroundColor(ref: ListRef, color: Int?) {
+        list.value = list.value?.copy(backgroundColor = color, hasPicture = false)
+    }
+
+    override suspend fun setBackgroundPicture(ref: ListRef, uri: String) {
+        if (uri == "unreadable") throw IOException()
+        list.value = list.value?.copy(backgroundColor = null, hasPicture = true)
+    }
+
+    override fun observeBackgroundPicture(ref: ListRef): Flow<ImageData?> = flowOf(ImageData(byteArrayOf(1)))
+    override suspend fun setShowsAge(ref: ListRef, showsAge: Boolean) {
+        list.value = list.value?.copy(showsAge = showsAge)
     }
 
     override suspend fun setMuted(ref: ListRef, muted: Boolean) = Unit

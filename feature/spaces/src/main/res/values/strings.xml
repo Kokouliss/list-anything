@@ -158,12 +158,6 @@
     <string name="feature_spaces_chat_look_hint">Everyone in this space sees the same colour and emoji.</string>
     <string name="feature_spaces_chat_color">Colour</string>
     <string name="feature_spaces_chat_color_ink">Ink blue</string>
-    <string name="feature_spaces_chat_color_teal">Teal</string>
-    <string name="feature_spaces_chat_color_red">Brick red</string>
-    <string name="feature_spaces_chat_color_ochre">Ochre</string>
-    <string name="feature_spaces_chat_color_mauve">Mauve</string>
-    <string name="feature_spaces_chat_color_green">Green</string>
-    <string name="feature_spaces_chat_color_graphite">Graphite</string>
     <string name="feature_spaces_chat_color_custom">Your own colour</string>
     <string name="feature_spaces_chat_color_hue">Hue</string>
     <string name="feature_spaces_chat_color_brightness">Brightness</string>

@@ -147,6 +147,22 @@ class ModelTest {
     }
 
     @Test
+    fun `an open item shows its age after a few days and a checked or dated one never does`() {
+        val day = 86_400_000L
+        val now = 100 * day
+        val added = item("milk", isChecked = false, createdAt = now - 40 * day)
+
+        assertThat(added.wear(now)).isEqualTo(1f)
+        assertThat(added.copy(createdAtMillis = now - 2 * day).wear(now)).isEqualTo(0f)
+        assertThat(added.copy(createdAtMillis = now - (FRESH_DAYS + OLDEST_DAYS) * day / 2).wear(now)).isWithin(0.01f).of(0.5f)
+        // Unchecked yesterday: it waits since then, however long ago it was added.
+        assertThat(added.copy(checkedAtMillis = now - day).wear(now)).isEqualTo(0f)
+        assertThat(added.copy(isChecked = true).wear(now)).isEqualTo(0f)
+        assertThat(added.copy(dueDay = 1).wear(now)).isEqualTo(0f)
+        assertThat(added.copy(isHeader = true).wear(now)).isEqualTo(0f)
+    }
+
+    @Test
     fun `a dragged item gets a position between its new neighbours`() {
         val a = item("a", isChecked = false, createdAt = 10)
         val b = item("b", isChecked = false, createdAt = 20)

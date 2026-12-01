@@ -186,4 +186,15 @@
     <string name="feature_lists_repeat_year">Κάθε χρόνο</string>
     <string name="feature_lists_not_sent">Δεν έχει σταλεί ακόμα</string>
     <string name="feature_lists_offline">Χωρίς σύνδεση. Οι αλλαγές σου είναι ασφαλείς στο κινητό και θα σταλούν μόλις επανέλθει.</string>
+    <string name="feature_lists_background">Φόντο</string>
+    <string name="feature_lists_background_hint">Το βλέπουν όλοι στον χώρο.</string>
+    <string name="feature_lists_background_paper">Απλό χαρτί</string>
+    <string name="feature_lists_background_picture">Μια εικόνα από το κινητό σου</string>
+    <string name="feature_lists_picture_failed">Αυτή η εικόνα δεν μπόρεσε να μπει. Δοκίμασε άλλη.</string>
+    <string name="feature_lists_aging">Δείξε πόσο περιμένουν τα στοιχεία</string>
+    <string name="feature_lists_aging_hint">Ό,τι μένει ανοιχτό μέρες κιτρινίζει, σκονίζεται, τσαλακώνεται. Για όλους.</string>
+    <plurals name="feature_lists_waiting">
+        <item quantity="one">Περιμένει %1$d μέρα</item>
+        <item quantity="other">Περιμένει %1$d μέρες</item>
+    </plurals>
 </resources>

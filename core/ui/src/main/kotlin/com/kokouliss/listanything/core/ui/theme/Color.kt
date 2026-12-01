@@ -1,5 +1,6 @@
 package com.kokouliss.listanything.core.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -8,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.kokouliss.listanything.core.domain.model.chatFill
 import com.kokouliss.listanything.core.domain.model.readsDarkOn
+import com.kokouliss.listanything.core.ui.R
 
 // A paper notepad in strong ink: manila paper under white cards, near-black ink, ballpoint blue for
 // actions, pad yellow for highlights, the red of a margin line (tertiary) and the blue of ruled lines
@@ -135,6 +137,16 @@ internal val DarkBubbles = listOf(0xFF9DB8FF, 0xFF6FC4D6, 0xFFF08F78, 0xFFE6B559
  */
 val ChatColors: List<Int> = listOf(0xFF1F6F82, 0xFFB4472E, 0xFFAD7D22, 0xFF7A4B77, 0xFF2F7D4F, 0xFF3A4150).map { it.toInt() }
 
+/** The name of each colour in [ChatColors], in the same order, for a screen reader and a picker. */
+val ColorNames: List<Int> = listOf(
+    R.string.core_ui_color_teal,
+    R.string.core_ui_color_red,
+    R.string.core_ui_color_ochre,
+    R.string.core_ui_color_mauve,
+    R.string.core_ui_color_green,
+    R.string.core_ui_color_graphite,
+)
+
 /**
  * The fill and the text colour of one's own chat bubbles and the send button: the colour the space
  * chose ([color], ARGB), or without one the app's ink blue.
@@ -149,8 +161,42 @@ fun chatColors(color: Int?): Pair<Color, Color> {
 /** The margin red of a list at night, drawn at half strength so it does not glare. */
 internal val NightMarginRed = Color(0xFFFF5A45)
 
+private val ColorScheme.isNight: Boolean get() = background.luminance() < 0.5f
+
 @Composable
-private fun isNight() = MaterialTheme.colorScheme.background.luminance() < 0.5f
+private fun isNight() = MaterialTheme.colorScheme.isNight
+
+// How much of a list's colour goes into its paper, how thick the paper over its picture is, and how
+// yellow its oldest open item turns. As strong as they can be while every word on the page keeps
+// 4.5 to 1 over any colour of the palette and any picture: ColorContrastTest holds them to it.
+internal const val TINT_DAY = 0.12f
+internal const val TINT_NIGHT = 0.35f
+internal const val VEIL_DAY = 0.9f
+internal const val VEIL_NIGHT = 0.8f
+internal const val OLDEST_WASH = 0.1f
+
+/** [top] laid over [bottom] at [amount], channel by channel, as an opaque colour. */
+internal fun mix(top: Color, bottom: Color, amount: Float) = Color(
+    red = bottom.red + (top.red - bottom.red) * amount,
+    green = bottom.green + (top.green - bottom.green) * amount,
+    blue = bottom.blue + (top.blue - bottom.blue) * amount,
+)
+
+/** The paper of a list that chose the colour [color] (ARGB, one of [ChatColors]), or the plain paper without one. */
+internal fun ColorScheme.listPaper(color: Int?): Color =
+    if (color == null) surface else mix(Color(color), surface, if (isNight) TINT_NIGHT else TINT_DAY)
+
+@Composable
+fun listPaper(color: Int?): Color = MaterialTheme.colorScheme.listPaper(color)
+
+/** The sheet of paper over the picture of a list, which keeps the writing on it readable. */
+internal fun ColorScheme.pictureVeil(): Color = surface.copy(alpha = if (isNight) VEIL_NIGHT else VEIL_DAY)
+
+@Composable
+fun pictureVeil(): Color = MaterialTheme.colorScheme.pictureVeil()
+
+/** The yellow an open item takes as it waits, at [wear] from 0 (new) to 1 (as old as it gets). */
+fun ColorScheme.agedWash(wear: Float): Color = secondary.copy(alpha = OLDEST_WASH * wear)
 
 /** The fill and the text colour of a bubble. The same [seed] always gives the same pair. */
 @Composable

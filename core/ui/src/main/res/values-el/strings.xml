@@ -20,4 +20,10 @@
     <string name="core_ui_error_generic">Κάτι πήγε στραβά. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>
     <string name="core_ui_close">Κλείσιμο</string>
     <string name="core_ui_photo_not_synced">Η φωτογραφία δεν έχει φτάσει ακόμα σε αυτή τη συσκευή. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>
+    <string name="core_ui_color_teal">Πετρόλ</string>
+    <string name="core_ui_color_red">Κεραμιδί</string>
+    <string name="core_ui_color_ochre">Ώχρα</string>
+    <string name="core_ui_color_mauve">Μοβ</string>
+    <string name="core_ui_color_green">Πράσινο</string>
+    <string name="core_ui_color_graphite">Γραφίτης</string>
 </resources>

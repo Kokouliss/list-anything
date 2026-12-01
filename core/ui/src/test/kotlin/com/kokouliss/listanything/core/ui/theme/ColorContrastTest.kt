@@ -59,6 +59,25 @@ class ColorContrastTest {
     }
 
     @Test
+    fun writingOnAColouredOrPicturedListKeepsAtLeast4_5to1() {
+        for (colors in listOf(LightColors, DarkColors)) {
+            // Every colour a list can take, and the paper over the darkest and the lightest picture.
+            val pages = ChatColors.map { colors.listPaper(it) } +
+                listOf(Color.Black, Color.White).map { picture -> mix(colors.pictureVeil().copy(alpha = 1f), picture, colors.pictureVeil().alpha) }
+            pages.forEach { page ->
+                // Overdue dates are red; an item with a date never ages, so red is not checked on aged paper.
+                listOf(colors.onSurface, colors.onSurfaceVariant, colors.primary, colors.error).forEach { text ->
+                    assertTrue(contrast(text, page) >= 4.5f, "$text on $page is ${contrast(text, page)}")
+                }
+                val oldest = colors.agedWash(1f).let { mix(it.copy(alpha = 1f), page, it.alpha) }
+                listOf(colors.onSurface, colors.onSurfaceVariant, colors.primary).forEach { text ->
+                    assertTrue(contrast(text, oldest) >= 4.5f, "$text on aged $oldest is ${contrast(text, oldest)}")
+                }
+            }
+        }
+    }
+
+    @Test
     fun bubbleTextKeepsAtLeast4_5to1() {
         (LightBubbles + DarkBubbles).forEach { (fill, text) ->
             assertTrue(contrast(text, fill) >= 4.5f, "$text on $fill is ${contrast(text, fill)}")

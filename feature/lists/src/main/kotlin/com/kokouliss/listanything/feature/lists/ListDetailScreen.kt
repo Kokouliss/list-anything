@@ -66,6 +66,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
@@ -329,6 +330,10 @@ internal fun ListDetailRoute(
                     toast(if (event.broughtBack) R.string.feature_lists_back_on_list else R.string.feature_lists_already_on_list)
                 }
                 ListDetailEvent.ShoppingTold -> toast(R.string.feature_lists_shopping_told)
+                ListDetailEvent.ReceiptUnreadable -> toast(R.string.feature_lists_receipt_unreadable)
+                is ListDetailEvent.ReceiptApplied -> scope.launch {
+                    snackbarHostState.showSnackbar(resources.getQuantityString(R.plurals.feature_lists_receipt_applied, event.count, event.count))
+                }
             }
         }
     }
@@ -354,6 +359,16 @@ internal fun ListDetailRoute(
         onPhotoResult(captureUri.takeIf { saved })
     }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia(), onPhotoResult)
+    // The receipt gets a file of its own, so it never takes the place of an item's photo on its way.
+    val receiptUri = remember { captureUri(context, RECEIPT_FILE) }
+    val receiptCamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+        if (saved) viewModel.onAction(ListDetailAction.ReadReceipt(receiptUri.toString()))
+    }
+    // Once read, the receipt photo is of no more use: it is deleted, not kept on the phone.
+    val readingReceipt = (uiState as? ListDetailUiState.Ready)?.receipt == ReceiptCheck.Reading
+    LaunchedEffect(readingReceipt) {
+        if (!readingReceipt) withContext(Dispatchers.IO) { File(context.cacheDir, "photos/$RECEIPT_FILE").delete() }
+    }
     val openInOtherApp = { uri: String ->
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
@@ -449,6 +464,13 @@ internal fun ListDetailRoute(
             }
         },
         onOpenLink = openInOtherApp,
+        onCheckReceipt = {
+            try {
+                receiptCamera.launch(receiptUri)
+            } catch (e: ActivityNotFoundException) {
+                toast(R.string.feature_lists_no_app)
+            }
+        },
         otherSpaces = otherSpaces,
         suggestions = suggestions,
         flashItemId = flashItemId,
@@ -589,6 +611,8 @@ private fun Resources.describe(removal: Removal): String = when (removal) {
     is Removal.DueDay -> getString(R.string.feature_lists_due_removed)
 }
 
+private const val RECEIPT_FILE = "receipt.jpg"
+
 /** Where the camera app writes a new picture. One file is enough: it is shrunk and stored right away. */
 private fun captureUri(context: Context, name: String = "capture.jpg"): Uri {
     val file = File(context.cacheDir, "photos/$name").apply { parentFile?.mkdirs() }
@@ -620,6 +644,8 @@ internal fun ListDetailScreen(
     onPinToHome: (() -> Unit)? = null,
     /** The row to show and light for a moment: what was typed is on the list already. */
     flashItemId: String? = null,
+    /** Opens the camera for a photo of the till receipt. */
+    onCheckReceipt: () -> Unit = {},
 ) {
     var dialog by rememberSaveable { mutableStateOf(ListDialog.None) }
     // The lines of a text pasted into the add bar, waiting for "as items" or "as one".
@@ -781,6 +807,7 @@ internal fun ListDetailScreen(
                                 },
                                 onShare = if (shareInBar) null else ({ sharing = true }),
                                 onPinToHome = onPinToHome,
+                                onCheckReceipt = if (canShop) onCheckReceipt else null,
                                 onSelect = { dialog = it },
                             )
                         }
@@ -803,7 +830,7 @@ internal fun ListDetailScreen(
             },
             bottomBar = {
                 if (ready != null && shopping) {
-                    ShoppingBar(total = totalText(items, ready.list.currency), onDone = { shopping = false })
+                    ShoppingBar(total = totalText(items, ready.list.currency), onCheckReceipt = onCheckReceipt, onDone = { shopping = false })
                 } else if (ready != null && !mapVisible && barOpen) {
                     AddItemBar(
                         text = draft,
@@ -945,6 +972,15 @@ internal fun ListDetailScreen(
                 items.firstOrNull { it.id == viewer.itemId }?.text.orEmpty(),
             ),
             onClose = { act(ListDetailAction.ClosePhoto) },
+        )
+    }
+    ready?.receipt?.let { check ->
+        ReceiptSheet(
+            check = check,
+            items = items,
+            currency = ready.list.currency,
+            onApply = { act(ListDetailAction.ApplyReceipt(it)) },
+            onDismiss = { act(ListDetailAction.CloseReceipt) },
         )
     }
     ready?.voice?.audio?.let { audio ->
@@ -1594,9 +1630,9 @@ private fun StruckText(text: String, struck: Boolean, style: TextStyle, color: C
     )
 }
 
-/** The foot of the list in the shop: what is left to pay, and the way out. */
+/** The foot of the list in the shop: what is left to pay, the receipt at the till, and the way out. */
 @Composable
-private fun ShoppingBar(total: String?, onDone: () -> Unit) {
+private fun ShoppingBar(total: String?, onCheckReceipt: () -> Unit, onDone: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(
             Modifier
@@ -1610,6 +1646,11 @@ private fun ShoppingBar(total: String?, onDone: () -> Unit) {
                 style = MaterialTheme.typography.labelLarge.tabular(),
                 modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
             )
+            TextButton(onClick = onCheckReceipt) {
+                AppIcon(AppIcons.Camera, null, Modifier.size(ButtonDefaults.IconSize))
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Text(stringResource(R.string.feature_lists_receipt_short))
+            }
             TextButton(onClick = onDone) { Text(stringResource(R.string.feature_lists_done_shopping)) }
         }
     }
@@ -1831,6 +1872,8 @@ private fun ListMenu(
     /** Null when the top bar has room for the Share button itself. */
     onShare: (() -> Unit)?,
     onPinToHome: (() -> Unit)?,
+    /** Null on a list that counts nothing: there is no till to check against. */
+    onCheckReceipt: (() -> Unit)?,
     onSelect: (ListDialog) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -1849,8 +1892,18 @@ private fun ListMenu(
                 onClick = { select(ListDialog.AddSection) },
             )
             // A line on each side of the middle group, but only while it has something in it.
-            val hasMiddle = canGoShopping || hasCheckedItems
+            val hasMiddle = canGoShopping || hasCheckedItems || onCheckReceipt != null
             if (hasMiddle) HorizontalDivider()
+            if (onCheckReceipt != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_lists_check_receipt)) },
+                    leadingIcon = { AppIcon(AppIcons.Camera, null) },
+                    onClick = {
+                        expanded = false
+                        onCheckReceipt()
+                    },
+                )
+            }
             if (canGoShopping) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.feature_lists_go_shopping)) },

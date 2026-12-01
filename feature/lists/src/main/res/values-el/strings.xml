@@ -91,6 +91,10 @@
     <string name="feature_lists_take">Θα το πάρω εγώ</string>
     <string name="feature_lists_untake">Τελικά δεν θα το πάρω</string>
     <string name="feature_lists_taken_by">Το παίρνει: %1$s</string>
+    <string name="feature_lists_take_item">Θα το πάρω εγώ: %1$s</string>
+    <string name="feature_lists_vote_up">Ψήφος υπέρ: %1$s</string>
+    <string name="feature_lists_vote_down">Ψήφος κατά: %1$s</string>
+    <string name="feature_lists_vote_score">%1$d υπέρ, %2$d κατά</string>
     <string name="feature_lists_hidden_from">Δεν βλέπει ποιος παίρνει τι, βλέπει όμως ποια είναι τσεκαρισμένα: %1$s</string>
     <string name="feature_lists_wish_list">Είναι η λίστα με τις ευχές μου</string>
     <string name="feature_lists_wish_list_hint">Κρύψε μου ποιος παίρνει τι.</string>
@@ -116,6 +120,7 @@
     <string name="feature_lists_feature_photo">Φωτογραφίες</string>
     <string name="feature_lists_feature_voice">Ηχητικές σημειώσεις</string>
     <string name="feature_lists_feature_claim">«Το παίρνω εγώ»</string>
+    <string name="feature_lists_feature_vote">Ψήφοι</string>
     <string name="feature_lists_checked_items">Τσεκαρισμένα στοιχεία</string>
     <string name="feature_lists_checked_bottom">Πάνε στο τέλος</string>
     <string name="feature_lists_checked_in_place">Μένουν στη θέση τους</string>
@@ -134,6 +139,7 @@
     <string name="feature_lists_sort_manual">Όπως τα βάζεις με σύρσιμο</string>
     <string name="feature_lists_sort_alpha">Αλφαβητικά</string>
     <string name="feature_lists_sort_due">Κατά ημερομηνία</string>
+    <string name="feature_lists_sort_votes">Πρώτα τα πιο ψηφισμένα</string>
     <string name="feature_lists_currency">Νόμισμα</string>
     <string name="feature_lists_quiet">Ήσυχη λίστα</string>
     <string name="feature_lists_share">Κοινοποίηση</string>
@@ -186,6 +192,17 @@
     <string name="feature_lists_repeat_year">Κάθε χρόνο</string>
     <string name="feature_lists_not_sent">Δεν έχει σταλεί ακόμα</string>
     <string name="feature_lists_offline">Χωρίς σύνδεση. Οι αλλαγές σου είναι ασφαλείς στο κινητό και θα σταλούν μόλις επανέλθει.</string>
+    <string name="feature_lists_background">Φόντο</string>
+    <string name="feature_lists_background_hint">Το βλέπουν όλοι στον χώρο.</string>
+    <string name="feature_lists_background_paper">Απλό χαρτί</string>
+    <string name="feature_lists_background_picture">Μια εικόνα από το κινητό σου</string>
+    <string name="feature_lists_picture_failed">Αυτή η εικόνα δεν μπόρεσε να μπει. Δοκίμασε άλλη.</string>
+    <string name="feature_lists_aging">Δείξε πόσο περιμένουν τα στοιχεία</string>
+    <string name="feature_lists_aging_hint">Ό,τι μένει ανοιχτό μέρες κιτρινίζει, σκονίζεται, τσαλακώνεται. Για όλους.</string>
+    <plurals name="feature_lists_waiting">
+        <item quantity="one">Περιμένει %1$d μέρα</item>
+        <item quantity="other">Περιμένει %1$d μέρες</item>
+    </plurals>
     <!-- Έλεγχος απόδειξης: διαβάζει την απόδειξη του ταμείου και τσεκάρει ό,τι αγοράστηκε. -->
     <string name="feature_lists_check_receipt">Έλεγχος απόδειξης</string>
     <string name="feature_lists_receipt_short">Απόδειξη</string>

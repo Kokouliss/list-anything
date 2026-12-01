@@ -35,7 +35,10 @@ data class ListItem(
     val voiceSeconds: Int? = null,
     /** When the item was deleted. Set while it waits at the bottom of the list to be restored or removed. */
     val deletedAtMillis: Long? = null,
-    /** When the item was checked, for lists that clear checked items by themselves. */
+    /**
+     * When the item was last checked or unchecked: lists that clear checked items by themselves count
+     * from it, and an open item has waited since then.
+     */
     val checkedAtMillis: Long? = null,
     /** A moment on the due day when the item rings: for whoever takes it, or for everyone when nobody does. */
     val remindAtMillis: Long? = null,
@@ -46,10 +49,16 @@ data class ListItem(
     val checkedById: String? = null,
     /** The members who asked to hear when someone else crosses the item off. Each sees only their own. */
     val watchedBy: Set<String> = emptySet(),
+    /** The members who voted the item up, and those who voted it down. Nobody is in both. */
+    val votesUp: Set<String> = emptySet(),
+    val votesDown: Set<String> = emptySet(),
     /** The newest change to the item is saved on this phone but has not reached the cloud yet. */
     val isPending: Boolean = false,
 ) {
     val isDeleted: Boolean get() = deletedAtMillis != null
+
+    /** The votes for the item less the votes against it. */
+    val score: Int get() = votesUp.size - votesDown.size
 
     // shortcut: positions are plain numbers halved on every move, so a gap between two items added
     // one second apart takes about twenty moves into it before two items tie. Renumber the list then.
@@ -191,6 +200,7 @@ fun List<ListItem>.sortedForDisplay(
         // Without accents and capitals, so "άλφα" sorts with "αλφα". Greek and Latin each in their own order.
         ListSort.ALPHABETICAL -> compareBy { it.second.text.folded() }
         ListSort.DUE_DATE -> compareBy { it.second.dueDay ?: Long.MAX_VALUE }
+        ListSort.VOTES -> compareByDescending { it.second.score }
     }
     // The sort is stable, so rows that compare equal keep the dragged order.
     return bySection
@@ -263,6 +273,24 @@ fun List<ListItem>.staleChecked(clearCheckedSeconds: Long, nowMillis: Long): Lis
             item.isChecked && item.repeat == null && item.checkedAtMillis?.let { it + clearCheckedSeconds * 1000 <= nowMillis } == true
         }
     }
+
+/** An open item looks new for this long, then shows its age more each day until it looks its oldest. */
+const val FRESH_DAYS = 3
+const val OLDEST_DAYS = 30
+
+/** Since when an open item has waited: the moment it was last unchecked, or else added. */
+val ListItem.waitingSinceMillis: Long get() = checkedAtMillis ?: createdAtMillis
+
+/**
+ * How long the item has waited to be done, from 0 (new) to 1 (as old as it gets): counted from the
+ * day it was added or last unchecked. Always 0 for a checked or deleted item, a heading, and an
+ * item with a due day, whose date says when it is late.
+ */
+fun ListItem.wear(nowMillis: Long): Float {
+    if (isChecked || isHeader || isDeleted || dueDay != null) return 0f
+    val days = (nowMillis - waitingSinceMillis) / 86_400_000f
+    return ((days - FRESH_DAYS) / (OLDEST_DAYS - FRESH_DAYS)).coerceIn(0f, 1f)
+}
 
 /** What the priced items cost together, in cents, or null when none has a price. */
 fun List<ListItem>.totalCents(): Long? =

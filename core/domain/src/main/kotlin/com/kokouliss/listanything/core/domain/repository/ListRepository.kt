@@ -1,5 +1,6 @@
 package com.kokouliss.listanything.core.domain.repository
 
+import com.kokouliss.listanything.core.domain.model.ImageData
 import com.kokouliss.listanything.core.domain.model.ListFeature
 import com.kokouliss.listanything.core.domain.model.ListRef
 import com.kokouliss.listanything.core.domain.model.SharedList
@@ -25,6 +26,24 @@ interface ListRepository {
     /** Saves the settings of [list]: features, checked items, sort, currency and how long deleted items stay. */
     suspend fun updateSettings(ref: ListRef, list: SharedList)
 
+    /**
+     * Gives the page of the list a colour (ARGB) for everyone in the space, or with null its plain
+     * paper back. A picture behind it goes.
+     */
+    suspend fun setBackgroundColor(ref: ListRef, color: Int?)
+
+    /**
+     * Puts the picture at [uri] behind the page of the list for everyone in the space, in place of
+     * a colour. Throws when the picture cannot be read.
+     */
+    suspend fun setBackgroundPicture(ref: ListRef, uri: String)
+
+    /** The picture behind the page of the list. Null while it has not reached this device. */
+    fun observeBackgroundPicture(ref: ListRef): Flow<ImageData?>
+
+    /** Open items show how long they have waited, or stop showing it, for everyone in the space. */
+    suspend fun setShowsAge(ref: ListRef, showsAge: Boolean)
+
     /** Turns notifications about the list off, or on again, for the signed-in user. */
     suspend fun setMuted(ref: ListRef, muted: Boolean)
 
@@ -36,10 +55,11 @@ interface ListRepository {
 
     /**
      * Makes a copy of the list, with its settings and items, in another space the user is a member
-     * of. Photos, voice notes, who checked what and who takes what stay behind.
+     * of. Photos, voice notes, the picture behind the page, who checked what and who takes what
+     * stay behind.
      */
     suspend fun copyList(from: ListRef, toSpaceId: String)
 
-    /** Deletes the list together with its items and their photos. */
+    /** Deletes the list together with its items, their photos and the picture behind its page. */
     suspend fun deleteList(ref: ListRef)
 }

@@ -17,6 +17,7 @@ import com.kokouliss.listanything.core.domain.model.ChatLook
 import com.kokouliss.listanything.core.domain.model.ChatMessage
 import com.kokouliss.listanything.core.domain.model.CheckedPlacement
 import com.kokouliss.listanything.core.domain.model.DEFAULT_CHAT_EMOJI
+import com.kokouliss.listanything.core.domain.model.DEFAULT_FEATURES
 import com.kokouliss.listanything.core.domain.model.Drawing
 import com.kokouliss.listanything.core.domain.model.ImageData
 import com.kokouliss.listanything.core.domain.model.ItemLocation
@@ -46,11 +47,16 @@ import kotlinx.coroutines.withTimeoutOrNull
 // invites/{inviteCode}                      spaceId
 // spaces/{spaceId}/lists/{listId}           name, emoji, giftForId?, giftForName?, createdAt, and the settings keepDeletedSeconds?,
 //                                           features?[], checkedItems?, clearCheckedSeconds?, sort?, currency?, mutedBy?[],
-//                                           shopping?{by, name, at}: who last said "I'm going shopping", and when
+//                                           shopping?{by, name, at}: who last said "I'm going shopping", and when,
+//                                           backgroundColor? (ARGB) or backgroundPicture? (true), aging? (false: open
+//                                           items do not show their age)
+// .../lists/{listId}/background/full        data (JPEG bytes): the picture behind the page of the list
 // .../lists/{listId}/items/{itemId}         text, checked, checkedByName?, createdByName, thumbnail?, location?{latitude, longitude, name?}, link?,
 //                                           note?, quantity?, priceCents?, dueDay?, claimedById?, claimedByName?, header?, order?,
-//                                           createdById?, checkedById?, createdAt, deletedAt?, checkedAt?, remindAt?, remindById?, repeat?,
+//                                           createdById?, checkedById?, createdAt, deletedAt?, checkedAt? (when it was last checked
+//                                           or unchecked), remindAt?, remindById?, repeat?,
 //                                           watchedBy?[]: who hears at once when someone else checks it
+//                                           votesUp?[], votesDown?[]: who voted for and against it
 // .../items/{itemId}/photo/full             data (JPEG bytes)
 // .../items/{itemId}/voice/full             data (AAC bytes in an MP4 container); the item has voiceSeconds? while it exists
 // spaces/{spaceId}/drawings/{drawingId}     title, strokes[{color, points[]}], createdByName, createdAt
@@ -77,6 +83,7 @@ internal object Collections {
     const val ACTIVITY = "activity"
     const val MESSAGES = "messages"
     const val MEDIA = "media"
+    const val BACKGROUND = "background"
     const val USERS = "users"
     const val TOKENS = "tokens"
 }
@@ -138,6 +145,8 @@ internal object Fields {
     const val CURRENCY = "currency"
     const val MUTED_BY = "mutedBy"
     const val WATCHED_BY = "watchedBy"
+    const val VOTES_UP = "votesUp"
+    const val VOTES_DOWN = "votesDown"
     const val DATA = "data"
     const val VOICE_SECONDS = "voiceSeconds"
     const val TITLE = "title"
@@ -157,6 +166,9 @@ internal object Fields {
     const val CHAT = "chat"
     const val CHAT_MUTED = "chatMuted"
     const val SECONDS = "seconds"
+    const val BACKGROUND_COLOR = "backgroundColor"
+    const val BACKGROUND_PICTURE = "backgroundPicture"
+    const val AGING = "aging"
 }
 
 internal fun DocumentSnapshot.toSpace(): Space? {
@@ -217,7 +229,7 @@ internal fun DocumentSnapshot.toSharedList(spaceId: String): SharedList? {
         giftForName = getString(Fields.GIFT_FOR_NAME),
         keepDeletedSeconds = getLong(Fields.KEEP_DELETED_SECONDS) ?: 0,
         features = (get(Fields.FEATURES) as? List<*>)?.mapNotNullTo(HashSet()) { key -> ListFeature.entries.firstOrNull { it.key == key } }
-            ?: ListFeature.entries.toSet(),
+            ?: DEFAULT_FEATURES,
         checkedPlacement = CheckedPlacement.entries.firstOrNull { it.key == getString(Fields.CHECKED_ITEMS) } ?: CheckedPlacement.BOTTOM,
         clearCheckedSeconds = getLong(Fields.CLEAR_CHECKED_SECONDS) ?: 0,
         sort = ListSort.entries.firstOrNull { it.key == getString(Fields.SORT) } ?: ListSort.MANUAL,
@@ -225,6 +237,9 @@ internal fun DocumentSnapshot.toSharedList(spaceId: String): SharedList? {
         mutedBy = (get(Fields.MUTED_BY) as? List<*>)?.filterIsInstanceTo(HashSet<String>()) ?: emptySet(),
         shoppingAtMillis = (shopping?.get(Fields.AT) as? Timestamp)?.toDate()?.time,
         shoppingByName = shopping?.get(Fields.NAME) as? String,
+        backgroundColor = getLong(Fields.BACKGROUND_COLOR)?.toInt(),
+        hasPicture = getBoolean(Fields.BACKGROUND_PICTURE) == true,
+        showsAge = getBoolean(Fields.AGING) != false,
     )
 }
 
@@ -305,6 +320,8 @@ internal fun DocumentSnapshot.toListItem(): ListItem? {
         createdById = getString(Fields.CREATED_BY_ID),
         checkedById = getString(Fields.CHECKED_BY_ID),
         watchedBy = (get(Fields.WATCHED_BY) as? List<*>)?.filterIsInstanceTo(HashSet<String>()) ?: emptySet(),
+        votesUp = (get(Fields.VOTES_UP) as? List<*>)?.filterIsInstanceTo(HashSet<String>()) ?: emptySet(),
+        votesDown = (get(Fields.VOTES_DOWN) as? List<*>)?.filterIsInstanceTo(HashSet<String>()) ?: emptySet(),
         isPending = metadata.hasPendingWrites(),
     )
 }
@@ -366,6 +383,9 @@ internal suspend fun DocumentReference.cached(): DocumentSnapshot? =
 internal fun DocumentReference.fullPhoto(): DocumentReference = collection(Collections.PHOTO).document(FULL_PHOTO_ID)
 
 internal fun DocumentReference.voiceNote(): DocumentReference = collection(Collections.VOICE).document(FULL_PHOTO_ID)
+
+/** The picture behind the page of a list. */
+internal fun DocumentReference.backgroundPicture(): DocumentReference = collection(Collections.BACKGROUND).document(FULL_PHOTO_ID)
 
 /** Where the signed-in person's own profile photo is kept, for the spaces they join later. */
 internal fun FirebaseFirestore.profile(userId: String): DocumentReference = collection(Collections.USERS).document(userId)

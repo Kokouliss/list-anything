@@ -29,6 +29,7 @@ object AppIcons {
     val Edit = R.drawable.core_ui_ic_edit
     val Event = R.drawable.core_ui_ic_event
     val Gift = R.drawable.core_ui_ic_gift
+    val Hand = R.drawable.core_ui_ic_back_hand
     val Group = R.drawable.core_ui_ic_group
     val GroupAdd = R.drawable.core_ui_ic_group_add
     val History = R.drawable.core_ui_ic_history
@@ -61,6 +62,8 @@ object AppIcons {
     val Share = R.drawable.core_ui_ic_share
     val ShoppingCart = R.drawable.core_ui_ic_shopping_cart
     val Stop = R.drawable.core_ui_ic_stop
+    val ThumbDown = R.drawable.core_ui_ic_thumb_down
+    val ThumbUp = R.drawable.core_ui_ic_thumb_up
     val Undo = R.drawable.core_ui_ic_undo
 }
 

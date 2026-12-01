@@ -61,7 +61,8 @@ service cloud.firestore {
 
     function validList(list) {
       return list.keys().hasOnly(['name', 'emoji', 'giftForId', 'giftForName', 'createdAt', 'keepDeletedSeconds', 'features',
-          'checkedItems', 'clearCheckedSeconds', 'sort', 'currency', 'mutedBy', 'pending', 'changedAt', 'shopping'])
+          'checkedItems', 'clearCheckedSeconds', 'sort', 'currency', 'mutedBy', 'pending', 'changedAt', 'shopping',
+          'backgroundColor', 'backgroundPicture', 'aging'])
         && list.name is string && list.name.size() > 0 && list.name.size() <= 60
         && list.emoji is string && list.emoji.size() <= 16
         && (!('giftForId' in list) || list.giftForId is string)
@@ -69,12 +70,17 @@ service cloud.firestore {
         // How long deleted items stay on the list: 0 is right away, -1 is until someone removes them.
         && (!('keepDeletedSeconds' in list) || (list.keepDeletedSeconds is int && list.keepDeletedSeconds >= -1))
         && (!('features' in list)
-          || (list.features is list && list.features.hasOnly(['quantity', 'price', 'link', 'due', 'place', 'photo', 'voice', 'claim'])))
+          || (list.features is list && list.features.hasOnly(['quantity', 'price', 'link', 'due', 'place', 'photo', 'voice', 'claim', 'vote'])))
         && (!('checkedItems' in list) || list.checkedItems in ['bottom', 'inPlace', 'hidden'])
         && (!('clearCheckedSeconds' in list) || (list.clearCheckedSeconds is int && list.clearCheckedSeconds >= 0))
-        && (!('sort' in list) || list.sort in ['manual', 'alpha', 'due'])
+        && (!('sort' in list) || list.sort in ['manual', 'alpha', 'due', 'votes'])
         && (!('currency' in list) || (list.currency is string && list.currency.size() == 3))
         && (!('mutedBy' in list) || (list.mutedBy is list && list.mutedBy.size() <= 100))
+        // The page of the list: a colour as a whole number, or a picture stored under the list.
+        && (!('backgroundColor' in list) || list.backgroundColor is int)
+        && (!('backgroundPicture' in list) || list.backgroundPicture is bool)
+        // False when open items do not show how long they have waited.
+        && (!('aging' in list) || list.aging is bool)
         // What changed since the last notification, written by firebase/functions only.
         && (!('pending' in list) || list.pending is map)
         && (!('changedAt' in list) || list.changedAt is timestamp)
@@ -99,8 +105,8 @@ service cloud.firestore {
       return data.get(field, []).toSet();
     }
 
-    // A member adds or takes away only their own id: muting a list (mutedBy), or asking to hear when
-    // an item is crossed off (watchedBy on the item).
+    // A member adds or takes away only their own id: muting a list (mutedBy), asking to hear when an
+    // item is crossed off (watchedBy on the item), or voting on an item (votesUp and votesDown).
     function changesOwnIdOnly(field) {
       return !(field in request.resource.data.diff(resource.data).affectedKeys())
         || (ids(request.resource.data, field).difference(ids(resource.data, field)).hasOnly([uid()])
@@ -118,7 +124,7 @@ service cloud.firestore {
       return item.keys().hasOnly(['text', 'checked', 'checkedByName', 'createdByName', 'thumbnail', 'location', 'link',
           'note', 'quantity', 'priceCents', 'dueDay', 'claimedById', 'claimedByName', 'header', 'order',
           'createdById', 'checkedById', 'createdAt', 'voiceSeconds', 'deletedAt', 'checkedAt', 'remindAt',
-          'remindById', 'repeat', 'watchedBy'])
+          'remindById', 'repeat', 'watchedBy', 'votesUp', 'votesDown'])
         && item.text is string && item.text.size() > 0 && item.text.size() <= 200
         && item.checked is bool
         && item.createdByName is string
@@ -144,6 +150,9 @@ service cloud.firestore {
         && (!('repeat' in item) || item.repeat in ['day', 'week', 'month', 'year'])
         // Who asked to hear when the item is crossed off.
         && (!('watchedBy' in item) || (item.watchedBy is list && item.watchedBy.size() <= 100))
+        // Who voted for the item and who voted against it.
+        && (!('votesUp' in item) || (item.votesUp is list && item.votesUp.size() <= 1000))
+        && (!('votesDown' in item) || (item.votesDown is list && item.votesDown.size() <= 1000))
         && (!('header' in item) || item.header is bool)
         && (!('order' in item) || item.order is number)
         // Who added and who checked it, so that person gets no notification about it.
@@ -333,10 +342,22 @@ service cloud.firestore {
         allow update: if isSpaceMember(spaceId) && validList(request.resource.data) && changesOwnIdOnly('mutedBy') && keepsDigestFields()
           && saysOwnShoppingOnly();
 
+        // The picture behind the page of the list, one document like the photo of an item.
+        match /background/{pictureId} {
+          allow read, delete: if isSpaceMember(spaceId);
+          allow create, update: if isSpaceMember(spaceId)
+            && pictureId == 'full'
+            && request.resource.data.keys().hasOnly(['data'])
+            && request.resource.data.data is bytes
+            && request.resource.data.data.size() <= 800000;
+        }
+
         match /items/{itemId} {
           allow read, delete: if isSpaceMember(spaceId);
-          allow create: if isSpaceMember(spaceId) && validItem(request.resource.data) && !('watchedBy' in request.resource.data);
-          allow update: if isSpaceMember(spaceId) && validItem(request.resource.data) && changesOwnIdOnly('watchedBy');
+          allow create: if isSpaceMember(spaceId) && validItem(request.resource.data)
+            && !request.resource.data.keys().hasAny(['watchedBy', 'votesUp', 'votesDown']);
+          allow update: if isSpaceMember(spaceId) && validItem(request.resource.data)
+            && changesOwnIdOnly('watchedBy') && changesOwnIdOnly('votesUp') && changesOwnIdOnly('votesDown');
 
           // The full-size photo and the voice note of an item, one document each. A Firestore
           // document holds at most 1 MiB.

@@ -91,6 +91,10 @@
     <string name="feature_lists_take">I\'ll take this</string>
     <string name="feature_lists_untake">I\'m not taking this after all</string>
     <string name="feature_lists_taken_by">%1$s takes this</string>
+    <string name="feature_lists_take_item">I\'ll take this: %1$s</string>
+    <string name="feature_lists_vote_up">Vote for %1$s</string>
+    <string name="feature_lists_vote_down">Vote against %1$s</string>
+    <string name="feature_lists_vote_score">%1$d for, %2$d against</string>
     <string name="feature_lists_hidden_from">%1$s does not see who takes what, but does see which items are checked.</string>
     <string name="feature_lists_wish_list">This is my wish list</string>
     <string name="feature_lists_wish_list_hint">Hide who takes what from me.</string>
@@ -116,6 +120,7 @@
     <string name="feature_lists_feature_photo">Photos</string>
     <string name="feature_lists_feature_voice">Voice notes</string>
     <string name="feature_lists_feature_claim">I\'ll take this</string>
+    <string name="feature_lists_feature_vote">Votes</string>
     <string name="feature_lists_checked_items">Checked items</string>
     <string name="feature_lists_checked_bottom">Drop to the bottom</string>
     <string name="feature_lists_checked_in_place">Stay where they are</string>
@@ -134,6 +139,7 @@
     <string name="feature_lists_sort_manual">The order you give by dragging</string>
     <string name="feature_lists_sort_alpha">A to Z</string>
     <string name="feature_lists_sort_due">By due date</string>
+    <string name="feature_lists_sort_votes">Most votes first</string>
     <string name="feature_lists_currency">Currency</string>
     <string name="feature_lists_quiet">Quiet list</string>
     <string name="feature_lists_share">Share</string>
@@ -186,6 +192,17 @@
     <string name="feature_lists_repeat_year">Every year</string>
     <string name="feature_lists_not_sent">Not sent yet</string>
     <string name="feature_lists_offline">No connection. Your changes are safe on this phone and go out when it is back.</string>
+    <string name="feature_lists_background">Background</string>
+    <string name="feature_lists_background_hint">Everyone in the space sees it.</string>
+    <string name="feature_lists_background_paper">Plain paper</string>
+    <string name="feature_lists_background_picture">A picture from your phone</string>
+    <string name="feature_lists_picture_failed">Could not use that picture. Try another one.</string>
+    <string name="feature_lists_aging">Show how long items wait</string>
+    <string name="feature_lists_aging_hint">Items left open for days yellow, gather dust and curl. For everyone.</string>
+    <plurals name="feature_lists_waiting">
+        <item quantity="one">Waiting for %1$d day</item>
+        <item quantity="other">Waiting for %1$d days</item>
+    </plurals>
     <!-- Receipt check: reading a till receipt to check off what was bought. -->
     <string name="feature_lists_check_receipt">Check the receipt</string>
     <string name="feature_lists_receipt_short">Receipt</string>

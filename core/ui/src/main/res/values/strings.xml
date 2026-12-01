@@ -20,4 +20,10 @@
     <string name="core_ui_error_generic">Something went wrong. Check your connection and try again.</string>
     <string name="core_ui_close">Close</string>
     <string name="core_ui_photo_not_synced">This photo has not reached this device yet. Check your connection and try again.</string>
+    <string name="core_ui_color_teal">Teal</string>
+    <string name="core_ui_color_red">Brick red</string>
+    <string name="core_ui_color_ochre">Ochre</string>
+    <string name="core_ui_color_mauve">Mauve</string>
+    <string name="core_ui_color_green">Green</string>
+    <string name="core_ui_color_graphite">Graphite</string>
 </resources>

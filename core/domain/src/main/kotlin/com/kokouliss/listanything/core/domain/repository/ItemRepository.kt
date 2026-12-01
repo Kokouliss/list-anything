@@ -56,6 +56,9 @@ interface ItemRepository {
     /** The signed-in user hears, or stops hearing, when someone else crosses the item off. */
     suspend fun setWatched(list: ListRef, itemId: String, watched: Boolean)
 
+    /** The signed-in user's vote on the item: for it when [up], against it when not, none with null. */
+    suspend fun setVote(list: ListRef, itemId: String, up: Boolean?)
+
     /** [order] comes from `orderAfterMove`. */
     suspend fun setOrder(list: ListRef, itemId: String, order: Double)
 

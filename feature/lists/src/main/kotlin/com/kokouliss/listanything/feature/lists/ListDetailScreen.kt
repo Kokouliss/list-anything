@@ -18,7 +18,11 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -83,6 +87,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Switch
@@ -142,6 +147,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -166,6 +172,8 @@ import com.kokouliss.listanything.core.domain.model.ListFeature
 import com.kokouliss.listanything.core.domain.model.ListKind
 import com.kokouliss.listanything.core.domain.model.ListSort
 import com.kokouliss.listanything.core.domain.model.ListItem
+import com.kokouliss.listanything.core.domain.model.waitingSinceMillis
+import com.kokouliss.listanything.core.domain.model.wear
 import com.kokouliss.listanything.core.domain.model.MAX_ITEM_LENGTH
 import com.kokouliss.listanything.core.domain.model.MAX_LINK_LENGTH
 import com.kokouliss.listanything.core.domain.model.MAX_NOTE_LENGTH
@@ -179,6 +187,7 @@ import com.kokouliss.listanything.core.domain.model.orderAfterMove
 import com.kokouliss.listanything.core.domain.model.parsePriceCents
 import com.kokouliss.listanything.core.domain.model.pastedLines
 import com.kokouliss.listanything.core.domain.model.totalCents
+import com.kokouliss.listanything.core.domain.model.withFeatures
 import com.kokouliss.listanything.core.ui.R as CoreR
 import com.kokouliss.listanything.core.ui.component.AppIcon
 import com.kokouliss.listanything.core.ui.component.AppIcons
@@ -208,7 +217,11 @@ import com.kokouliss.listanything.core.ui.component.rememberPaperScroll
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
 import com.kokouliss.listanything.core.ui.theme.Motion
 import com.kokouliss.listanything.core.ui.theme.tabular
+import com.kokouliss.listanything.core.ui.theme.ChatColors
+import com.kokouliss.listanything.core.ui.theme.ColorNames
+import com.kokouliss.listanything.core.ui.theme.listPaper
 import com.kokouliss.listanything.core.ui.theme.marginLineColor
+import com.kokouliss.listanything.core.ui.theme.pictureVeil
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
@@ -302,6 +315,7 @@ internal fun ListDetailRoute(
         viewModel.events.collect { event ->
             when (event) {
                 ListDetailEvent.PhotoFailed -> toast(R.string.feature_lists_photo_failed)
+                ListDetailEvent.PictureFailed -> toast(R.string.feature_lists_picture_failed)
                 ListDetailEvent.VoiceFailed -> toast(R.string.feature_lists_voice_failed)
                 ListDetailEvent.VoiceNotSynced -> toast(R.string.feature_lists_voice_not_synced)
                 is ListDetailEvent.Copied -> scope.launch {
@@ -590,10 +604,16 @@ internal fun ListDetailScreen(
         )
     } else {
         val listName = ready?.list?.name.orEmpty()
+        // The colour the list chose, over the whole screen. A picture lies only behind the page.
+        val paper = listPaper(ready?.list?.backgroundColor)
         Scaffold(
             modifier = Modifier.semantics { paneTitle = listName },
+            containerColor = paper,
+            // A tinted paper is no colour of the theme, so its writing colour is named.
+            contentColor = MaterialTheme.colorScheme.onSurface,
             topBar = {
                 TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = paper),
                     title = {
                         Text(
                             ready?.list?.let { "${it.emoji} ${it.name}" }.orEmpty(),
@@ -706,7 +726,16 @@ internal fun ListDetailScreen(
                             .semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
-                Box(Modifier.fillMaxSize().then(if (mapVisible) Modifier else Modifier.paper(kind.paper(), MaterialTheme.colorScheme.primary, rememberPaperScroll()))) {
+                val picture = rememberBitmap(ready?.picture).takeIf { !mapVisible }
+                Box(Modifier.fillMaxSize()) {
+                if (picture != null) {
+                    // Under a sheet of paper thick enough that the writing reads over any picture. It stands
+                    // in for the paper's lines, which would only add noise to a photo.
+                    Image(picture, contentDescription = null, modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+                    Box(Modifier.matchParentSize().background(pictureVeil()))
+                }
+                val lines = if (mapVisible || picture != null) Modifier else Modifier.paper(kind.paper(), MaterialTheme.colorScheme.primary, rememberPaperScroll())
+                Box(Modifier.fillMaxSize().then(lines)) {
                     LoadingCrossfade(ready == null) {
                         when {
                             ready == null -> Unit
@@ -728,6 +757,9 @@ internal fun ListDetailScreen(
                                 shopping = shopping,
                                 offline = offline,
                                 paper = kind.paper(),
+                                rowPaper = paper,
+                                seeThrough = picture != null,
+                                showsAge = ready.list.showsAge && !shopping,
                                 flashItemId = flashItemId,
                                 onFinished = {
                                     haptics.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -745,6 +777,7 @@ internal fun ListDetailScreen(
                         }
                     }
                     InkBurst(cheers, Modifier.fillMaxSize())
+                }
                 }
             }
         }
@@ -936,6 +969,12 @@ private fun ItemList(
     shopping: Boolean = false,
     offline: Boolean = false,
     paper: Paper = Paper.Ruled,
+    /** The paper of the page, under each row. */
+    rowPaper: Color = MaterialTheme.colorScheme.surface,
+    /** A picture lies behind the page: rows let it show through, except while one is swiped away. */
+    seeThrough: Boolean = false,
+    /** Open items show how long they have waited. */
+    showsAge: Boolean = false,
     flashItemId: String? = null,
     /** The last open item of a list worth a cheer was just checked here. */
     onFinished: () -> Unit = {},
@@ -961,6 +1000,8 @@ private fun ItemList(
     val moveDownLabel = stringResource(R.string.feature_lists_move_down)
     val deleteLabel = stringResource(R.string.feature_lists_delete_item)
 
+    // When the items were last looked at; a row ages no further while the screen is open.
+    val now = remember(state.items) { System.currentTimeMillis() }
     // Plain paper has no lines under its rows either.
     val ruleColor = if (paper == Paper.Plain) Color.Transparent else MaterialTheme.colorScheme.outlineVariant
     val marginColor = marginLineColor()
@@ -1060,6 +1101,13 @@ private fun ItemList(
                             item = item,
                             currency = state.list.currency,
                             showsClaim = !state.hidesClaims,
+                            canClaim = !state.hidesClaims && ListFeature.CLAIM in state.list.features,
+                            onClaim = { onAction(ListDetailAction.SetClaimed(item.id, it)) },
+                            showsVotes = ListFeature.VOTE in state.list.features,
+                            onVote = { up ->
+                                haptics.performHapticFeedback(if (up == null) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+                                onAction(ListDetailAction.Vote(item.id, up))
+                            },
                             isPhotoBusy = item.id in state.photoBusyItemIds,
                             onCheckedChange = check,
                             onClick = if (shopping) { { check(!item.isChecked) } } else { { onEdit(item.id) } },
@@ -1077,7 +1125,11 @@ private fun ItemList(
                             currentUserId = state.currentUserId,
                             memberPhotos = state.memberPhotos,
                             isFlashing = item.id == flashItemId,
-                            modifier = rowModifier.background(MaterialTheme.colorScheme.surface),
+                            wear = if (showsAge) item.wear(now) else 0f,
+                            now = now,
+                            modifier = rowModifier.background(
+                                if (seeThrough && dismiss.dismissDirection == SwipeToDismissBoxValue.Settled) Color.Transparent else rowPaper,
+                            ),
                         )
                     }
                 }
@@ -1220,11 +1272,17 @@ private fun DragMark(isDragging: Boolean) {
     if (isDragging) AppIcon(AppIcons.DragHandle, null, Modifier.padding(start = 8.dp), MaterialTheme.colorScheme.outline)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ItemRow(
     item: ListItem,
     currency: String,
     showsClaim: Boolean,
+    /** The list uses "I'll take this", so a free item offers it on the row. */
+    canClaim: Boolean,
+    onClaim: (Boolean) -> Unit,
+    showsVotes: Boolean,
+    onVote: (up: Boolean?) -> Unit,
     isPhotoBusy: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     onClick: () -> Unit,
@@ -1241,6 +1299,9 @@ private fun ItemRow(
     currentUserId: String = "",
     memberPhotos: Map<String, ImageData> = emptyMap(),
     isFlashing: Boolean = false,
+    /** How long the item has waited, from 0 (new) to 1 (as old as it gets). */
+    wear: Float = 0f,
+    now: Long = 0L,
 ) {
     // A found row lights up and fades back to the paper.
     val flash by animateColorAsState(
@@ -1248,9 +1309,14 @@ private fun ItemRow(
         tween(if (isFlashing) 0 else FLASH_MILLIS),
         label = "flash",
     )
+    // What the yellowing and the dust say, for a screen reader.
+    val waited = ((now - item.waitingSinceMillis) / MILLIS_PER_DAY).toInt()
+    val waiting = pluralStringResource(R.plurals.feature_lists_waiting, waited, waited)
     Row(
         modifier
             .fillMaxWidth()
+            .aged(wear, item.id.hashCode(), MaterialTheme.colorScheme)
+            .then(if (wear > 0f) Modifier.semantics { stateDescription = waiting } else Modifier)
             .background(flash)
             // In the shop the row itself is the box to tick; the checkbox inside says what it is.
             .clickable(onClickLabel = if (shopping) null else stringResource(R.string.feature_lists_edit_item), onClick = onClick)
@@ -1286,7 +1352,6 @@ private fun ItemRow(
                     stringResource(if (isOverdue) R.string.feature_lists_overdue else R.string.feature_lists_due, formatDay(it, locale))
                 },
                 item.repeat?.let { stringResource(it.label()) },
-                item.claimedByName?.takeIf { showsClaim }?.let { stringResource(R.string.feature_lists_taken_by, it) },
             )
             if (facts.isNotEmpty()) {
                 Detail(
@@ -1299,6 +1364,23 @@ private fun ItemRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AppIcon(AppIcons.Location, null, Modifier.size(16.dp), MaterialTheme.colorScheme.primary)
                     Detail(location.name ?: stringResource(R.string.feature_lists_pinned_place), Modifier.padding(start = 4.dp))
+                }
+            }
+            // What the members say about the item: their votes, and who takes it.
+            val takenBy = item.claimedByName?.takeIf { showsClaim && !shopping }
+            val votes = showsVotes && !shopping && !item.isChecked
+            if (votes || takenBy != null) {
+                FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (votes) VoteButtons(item, currentUserId, onVote, Modifier.align(Alignment.CenterVertically))
+                    takenBy?.let { name ->
+                        ClaimChip(
+                            name = name,
+                            seed = (item.claimedById ?: name).hashCode(),
+                            photo = memberPhotos[item.claimedById],
+                            onFree = if (item.claimedById == currentUserId) { { onClaim(false) } } else null,
+                            modifier = Modifier.align(Alignment.CenterVertically),
+                        )
+                    }
                 }
             }
         }
@@ -1324,6 +1406,15 @@ private fun ItemRow(
                 modifier = Modifier.padding(horizontal = 4.dp),
                 photo = memberPhotos[stampId],
             )
+        }
+        if (canClaim && !shopping && !item.isChecked && item.claimedById == null) {
+            IconButton(onClick = { onClaim(true) }) {
+                AppIcon(
+                    AppIcons.Hand,
+                    stringResource(R.string.feature_lists_take_item, item.text),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         if (item.link != null && !shopping) {
             IconButton(onClick = onLinkClick) {
@@ -1751,6 +1842,7 @@ private val SortChoices = listOf(
     ListSort.MANUAL to R.string.feature_lists_sort_manual,
     ListSort.ALPHABETICAL to R.string.feature_lists_sort_alpha,
     ListSort.DUE_DATE to R.string.feature_lists_sort_due,
+    ListSort.VOTES to R.string.feature_lists_sort_votes,
 )
 
 // shortcut: the currencies people here pay in. Add a code when someone asks for another one.
@@ -1765,6 +1857,7 @@ private fun ListFeature.label(): Int = when (this) {
     ListFeature.PHOTO -> R.string.feature_lists_feature_photo
     ListFeature.VOICE -> R.string.feature_lists_feature_voice
     ListFeature.CLAIM -> R.string.feature_lists_feature_claim
+    ListFeature.VOTE -> R.string.feature_lists_feature_vote
 }
 
 /** Each choice is saved as soon as it is tapped, so the sheet needs no Save button. */
@@ -1802,13 +1895,39 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
                     onDismiss = { renaming = false },
                 )
             }
+            SettingTitle(stringResource(R.string.feature_lists_background))
+            Detail(stringResource(R.string.feature_lists_background_hint), Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
+            val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+                if (uri != null) onAction(ListDetailAction.SetBackgroundPicture(uri.toString()))
+            }
+            FlowRow(
+                Modifier.padding(horizontal = 24.dp).selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PageSwatch(null, stringResource(R.string.feature_lists_background_paper), list.backgroundColor == null && !list.hasPicture) {
+                    onAction(ListDetailAction.SetBackgroundColor(null))
+                }
+                ChatColors.forEachIndexed { index, color ->
+                    PageSwatch(color, stringResource(ColorNames[index]), list.backgroundColor == color && !list.hasPicture) {
+                        onAction(ListDetailAction.SetBackgroundColor(color))
+                    }
+                }
+                // Picks a new picture each time, also when the list has one.
+                PageSwatch(null, stringResource(R.string.feature_lists_background_picture), list.hasPicture, icon = AppIcons.Image) {
+                    gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+            }
+            SwitchRow(R.string.feature_lists_aging, R.string.feature_lists_aging_hint, list.showsAge) {
+                onAction(ListDetailAction.SetShowsAge(it))
+            }
             SettingTitle(stringResource(CoreR.string.core_ui_list_kind))
             FlowRow(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ListKind.entries.forEach { kind ->
                     val isKind = list.features == kind.features
                     FilterChip(
                         selected = isKind,
-                        onClick = { save(list.copy(features = kind.features)) },
+                        onClick = { save(list.withFeatures(kind.features)) },
                         border = FilterChipDefaults.filterChipBorder(enabled = true, selected = isKind, borderColor = MaterialTheme.colorScheme.outline),
                         label = { Text(stringResource(kind.label())) },
                     )
@@ -1820,7 +1939,7 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
                     val isOn = feature in list.features
                     FilterChip(
                         selected = isOn,
-                        onClick = { save(list.copy(features = if (isOn) list.features - feature else list.features + feature)) },
+                        onClick = { save(list.withFeatures(if (isOn) list.features - feature else list.features + feature)) },
                         border = FilterChipDefaults.filterChipBorder(enabled = true, selected = isOn, borderColor = MaterialTheme.colorScheme.outline),
                         label = { Text(stringResource(feature.label())) },
                         leadingIcon = if (isOn) {
@@ -1837,7 +1956,9 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
             Choices(stringResource(R.string.feature_lists_clear_checked_auto), ClearCheckedChoices.labelled(), list.clearCheckedSeconds) {
                 save(list.copy(clearCheckedSeconds = it))
             }
-            Choices(stringResource(R.string.feature_lists_sort), SortChoices.labelled(), list.sort) { save(list.copy(sort = it)) }
+            // Only a list that votes can be ordered by its votes.
+            val sorts = SortChoices.filter { it.first != ListSort.VOTES || ListFeature.VOTE in list.features }
+            Choices(stringResource(R.string.feature_lists_sort), sorts.labelled(), list.sort) { save(list.copy(sort = it)) }
             Choices(
                 stringResource(R.string.feature_lists_currency),
                 Currencies.map { code -> Currency.getInstance(code).let { code to "${it.getSymbol(locale)} ${it.getDisplayName(locale)}" } },
@@ -1862,7 +1983,7 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
     }
 }
 
-/** A setting that is on or off, for this person only. */
+/** A setting that is on or off. */
 @Composable
 private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
@@ -1878,6 +1999,31 @@ private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, checked: Bool
         }
         // The whole row is the control. A second click target inside it would be read out twice.
         Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** One look a page can have, shown as it would be. The tick, not the colour alone, says which one is chosen. */
+@Composable
+private fun PageSwatch(color: Int?, name: String, selected: Boolean, icon: Int? = null, onClick: () -> Unit) {
+    Surface(
+        shape = CircleShape,
+        color = listPaper(color),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        // The pale papers barely differ from the sheet, so each has an edge.
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline),
+        modifier = Modifier
+            .size(48.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = name },
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            when {
+                selected -> AppIcon(AppIcons.Check, null)
+                icon != null -> AppIcon(icon, null)
+                // The paper takes only a little of the colour, so a dot of the colour itself says which one it is.
+                color != null -> Box(Modifier.size(16.dp).background(Color(color), CircleShape))
+            }
+        }
     }
 }
 

@@ -146,6 +146,19 @@
     <string name="feature_lists_share_text">Κοινοποίηση ως κείμενο</string>
     <string name="feature_lists_share_pdf">Κοινοποίηση ως PDF</string>
     <string name="feature_lists_copy_to">Αντιγραφή σε άλλο χώρο</string>
+    <string name="feature_lists_print_strip">Εκτύπωση σε χαρτί</string>
+    <string name="feature_lists_scan_strip">Σάρωση του χαρτιού με τα τικ</string>
+    <string name="feature_lists_strip_hint">Κόψε το, βάλε τικ με στυλό και μετά στο List Anything: Κοινοποίηση › Σάρωση του χαρτιού με τα τικ.</string>
+    <string name="feature_lists_strip_nothing_open">Τίποτα για εκτύπωση: όλα είναι τσεκαρισμένα.</string>
+    <string name="feature_lists_scan_title">Τικ στο χαρτί</string>
+    <string name="feature_lists_scan_text">Αυτά τα τικ διάβασε η εφαρμογή. Πάτα μια γραμμή που διάβασε λάθος.</string>
+    <plurals name="feature_lists_scan_confirm">
+        <item quantity="one">Τσεκάρισμα %1$d στοιχείου</item>
+        <item quantity="other">Τσεκάρισμα %1$d στοιχείων</item>
+    </plurals>
+    <string name="feature_lists_scan_failed">Δεν διαβάστηκε το χαρτί. Βγάλε ξανά τη φωτογραφία με όλη τη λωρίδα μέσα και καθαρούς και τους δύο κωδικούς.</string>
+    <string name="feature_lists_scan_other_list">Αυτό το χαρτί είναι από άλλη λίστα.</string>
+    <string name="feature_lists_scan_nothing_new">Όλα σε αυτό το χαρτί είναι ήδη τσεκαρισμένα στην εφαρμογή.</string>
     <string name="feature_lists_add_to_home">Προσθήκη στην αρχική οθόνη</string>
     <string name="feature_lists_copy_no_spaces">Δεν είσαι ακόμη σε άλλον χώρο.</string>
     <string name="feature_lists_copied">Αντιγράφηκε στον χώρο %1$s</string>

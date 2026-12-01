@@ -146,6 +146,19 @@
     <string name="feature_lists_share_text">Share as text</string>
     <string name="feature_lists_share_pdf">Share as PDF</string>
     <string name="feature_lists_copy_to">Copy to another space</string>
+    <string name="feature_lists_print_strip">Print on paper</string>
+    <string name="feature_lists_scan_strip">Scan the ticked paper</string>
+    <string name="feature_lists_strip_hint">Cut out, tick with a pen, then in List Anything: Share › Scan the ticked paper.</string>
+    <string name="feature_lists_strip_nothing_open">Nothing to print: every item is checked.</string>
+    <string name="feature_lists_scan_title">Ticked on paper</string>
+    <string name="feature_lists_scan_text">The app read these ticks. Tap a line it got wrong.</string>
+    <plurals name="feature_lists_scan_confirm">
+        <item quantity="one">Check %1$d item</item>
+        <item quantity="other">Check %1$d items</item>
+    </plurals>
+    <string name="feature_lists_scan_failed">Could not read the paper. Take the photo again with the whole strip in view and both codes sharp.</string>
+    <string name="feature_lists_scan_other_list">This paper belongs to another list.</string>
+    <string name="feature_lists_scan_nothing_new">Everything on this paper is checked in the app already.</string>
     <string name="feature_lists_add_to_home">Add to home screen</string>
     <string name="feature_lists_copy_no_spaces">You are in no other space yet.</string>
     <string name="feature_lists_copied">Copied to %1$s</string>

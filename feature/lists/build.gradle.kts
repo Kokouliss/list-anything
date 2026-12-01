@@ -13,6 +13,7 @@ dependencies {
     implementation(libs.kotlinx.serialization)
     implementation(libs.maplibre.android)
     implementation(libs.reorderable)
+    implementation(libs.zxing.core)
 
     testImplementation(libs.bundles.unit.test)
 }

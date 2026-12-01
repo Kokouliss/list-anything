@@ -186,6 +186,7 @@ import com.kokouliss.listanything.core.domain.model.orderAfterMove
 import com.kokouliss.listanything.core.domain.model.parsePriceCents
 import com.kokouliss.listanything.core.domain.model.pastedLines
 import com.kokouliss.listanything.core.domain.model.totalCents
+import com.kokouliss.listanything.core.domain.model.withFeatures
 import com.kokouliss.listanything.core.ui.R as CoreR
 import com.kokouliss.listanything.core.ui.component.AppIcon
 import com.kokouliss.listanything.core.ui.component.AppIcons
@@ -1064,6 +1065,13 @@ private fun ItemList(
                             item = item,
                             currency = state.list.currency,
                             showsClaim = !state.hidesClaims,
+                            canClaim = !state.hidesClaims && ListFeature.CLAIM in state.list.features,
+                            onClaim = { onAction(ListDetailAction.SetClaimed(item.id, it)) },
+                            showsVotes = ListFeature.VOTE in state.list.features,
+                            onVote = { up ->
+                                haptics.performHapticFeedback(if (up == null) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+                                onAction(ListDetailAction.Vote(item.id, up))
+                            },
                             isPhotoBusy = item.id in state.photoBusyItemIds,
                             onCheckedChange = check,
                             onClick = if (shopping) { { check(!item.isChecked) } } else { { onEdit(item.id) } },
@@ -1228,11 +1236,17 @@ private fun DragMark(isDragging: Boolean) {
     if (isDragging) AppIcon(AppIcons.DragHandle, null, Modifier.padding(start = 8.dp), MaterialTheme.colorScheme.outline)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ItemRow(
     item: ListItem,
     currency: String,
     showsClaim: Boolean,
+    /** The list uses "I'll take this", so a free item offers it on the row. */
+    canClaim: Boolean,
+    onClaim: (Boolean) -> Unit,
+    showsVotes: Boolean,
+    onVote: (up: Boolean?) -> Unit,
     isPhotoBusy: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     onClick: () -> Unit,
@@ -1302,7 +1316,6 @@ private fun ItemRow(
                     stringResource(if (isOverdue) R.string.feature_lists_overdue else R.string.feature_lists_due, formatDay(it, locale))
                 },
                 item.repeat?.let { stringResource(it.label()) },
-                item.claimedByName?.takeIf { showsClaim }?.let { stringResource(R.string.feature_lists_taken_by, it) },
             )
             if (facts.isNotEmpty()) {
                 Detail(
@@ -1315,6 +1328,23 @@ private fun ItemRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AppIcon(AppIcons.Location, null, Modifier.size(16.dp), MaterialTheme.colorScheme.primary)
                     Detail(location.name ?: stringResource(R.string.feature_lists_pinned_place), Modifier.padding(start = 4.dp))
+                }
+            }
+            // What the members say about the item: their votes, and who takes it.
+            val takenBy = item.claimedByName?.takeIf { showsClaim && !shopping }
+            val votes = showsVotes && !shopping && !item.isChecked
+            if (votes || takenBy != null) {
+                FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (votes) VoteButtons(item, currentUserId, onVote, Modifier.align(Alignment.CenterVertically))
+                    takenBy?.let { name ->
+                        ClaimChip(
+                            name = name,
+                            seed = (item.claimedById ?: name).hashCode(),
+                            photo = memberPhotos[item.claimedById],
+                            onFree = if (item.claimedById == currentUserId) { { onClaim(false) } } else null,
+                            modifier = Modifier.align(Alignment.CenterVertically),
+                        )
+                    }
                 }
             }
         }
@@ -1340,6 +1370,15 @@ private fun ItemRow(
                 modifier = Modifier.padding(horizontal = 4.dp),
                 photo = memberPhotos[stampId],
             )
+        }
+        if (canClaim && !shopping && !item.isChecked && item.claimedById == null) {
+            IconButton(onClick = { onClaim(true) }) {
+                AppIcon(
+                    AppIcons.Hand,
+                    stringResource(R.string.feature_lists_take_item, item.text),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         if (item.link != null && !shopping) {
             IconButton(onClick = onLinkClick) {
@@ -1750,6 +1789,7 @@ private val SortChoices = listOf(
     ListSort.MANUAL to R.string.feature_lists_sort_manual,
     ListSort.ALPHABETICAL to R.string.feature_lists_sort_alpha,
     ListSort.DUE_DATE to R.string.feature_lists_sort_due,
+    ListSort.VOTES to R.string.feature_lists_sort_votes,
 )
 
 // shortcut: the currencies people here pay in. Add a code when someone asks for another one.
@@ -1764,6 +1804,7 @@ private fun ListFeature.label(): Int = when (this) {
     ListFeature.PHOTO -> R.string.feature_lists_feature_photo
     ListFeature.VOICE -> R.string.feature_lists_feature_voice
     ListFeature.CLAIM -> R.string.feature_lists_feature_claim
+    ListFeature.VOTE -> R.string.feature_lists_feature_vote
 }
 
 /** Each choice is saved as soon as it is tapped, so the sheet needs no Save button. */
@@ -1833,7 +1874,7 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
                     val isKind = list.features == kind.features
                     FilterChip(
                         selected = isKind,
-                        onClick = { save(list.copy(features = kind.features)) },
+                        onClick = { save(list.withFeatures(kind.features)) },
                         border = FilterChipDefaults.filterChipBorder(enabled = true, selected = isKind, borderColor = MaterialTheme.colorScheme.outline),
                         label = { Text(stringResource(kind.label())) },
                     )
@@ -1845,7 +1886,7 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
                     val isOn = feature in list.features
                     FilterChip(
                         selected = isOn,
-                        onClick = { save(list.copy(features = if (isOn) list.features - feature else list.features + feature)) },
+                        onClick = { save(list.withFeatures(if (isOn) list.features - feature else list.features + feature)) },
                         border = FilterChipDefaults.filterChipBorder(enabled = true, selected = isOn, borderColor = MaterialTheme.colorScheme.outline),
                         label = { Text(stringResource(feature.label())) },
                         leadingIcon = if (isOn) {
@@ -1862,7 +1903,9 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
             Choices(stringResource(R.string.feature_lists_clear_checked_auto), ClearCheckedChoices.labelled(), list.clearCheckedSeconds) {
                 save(list.copy(clearCheckedSeconds = it))
             }
-            Choices(stringResource(R.string.feature_lists_sort), SortChoices.labelled(), list.sort) { save(list.copy(sort = it)) }
+            // Only a list that votes can be ordered by its votes.
+            val sorts = SortChoices.filter { it.first != ListSort.VOTES || ListFeature.VOTE in list.features }
+            Choices(stringResource(R.string.feature_lists_sort), sorts.labelled(), list.sort) { save(list.copy(sort = it)) }
             Choices(
                 stringResource(R.string.feature_lists_currency),
                 Currencies.map { code -> Currency.getInstance(code).let { code to "${it.getSymbol(locale)} ${it.getDisplayName(locale)}" } },

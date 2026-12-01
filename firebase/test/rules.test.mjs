@@ -369,6 +369,24 @@ test('members ask to hear when an item is crossed off for themselves only', asyn
   await assertFails(update(stranger(), { watchedBy: arrayUnion('stranger') }));
 });
 
+test('members vote on an item for themselves only, and a list can use votes and sort by them', async () => {
+  const update = (db, data) => updateDoc(doc(db, ITEM), data);
+  // The app writes both fields at once: into one, out of the other.
+  await assertSucceeds(update(member(), { votesUp: arrayUnion('member'), votesDown: arrayRemove('member') }));
+  await assertSucceeds(update(owner(), { votesUp: arrayRemove('owner'), votesDown: arrayUnion('owner') }));
+  await assertFails(update(member(), { votesUp: arrayUnion('owner') }));
+  await assertFails(update(member(), { votesDown: arrayRemove('owner') }));
+  await assertFails(update(member(), { votesUp: 5 }));
+  await assertFails(update(stranger(), { votesUp: arrayUnion('stranger') }));
+  // Another change to the item leaves the votes alone.
+  await assertSucceeds(update(owner(), { checked: true, checkedByName: 'Owner', checkedById: 'owner' }));
+  await assertSucceeds(update(member(), { votesUp: arrayRemove('member'), votesDown: arrayRemove('member') }));
+  await assertFails(
+    setDoc(doc(member(), `${LIST}/items/i3`), { text: 'Soap', checked: false, createdByName: 'Member', createdAt: new Date(), votesUp: ['owner'] }),
+  );
+  await assertSucceeds(updateDoc(doc(member(), LIST), { features: ['vote', 'claim'], sort: 'votes' }));
+});
+
 test('going shopping is said in one\'s own name, and items repeat in a known rhythm', async () => {
   const update = (data) => updateDoc(doc(member(), LIST), data);
   await assertSucceeds(update({ shopping: { by: 'member', name: 'Member', at: serverTimestamp() } }));

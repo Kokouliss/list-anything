@@ -17,6 +17,7 @@ import com.kokouliss.listanything.core.domain.model.ChatLook
 import com.kokouliss.listanything.core.domain.model.ChatMessage
 import com.kokouliss.listanything.core.domain.model.CheckedPlacement
 import com.kokouliss.listanything.core.domain.model.DEFAULT_CHAT_EMOJI
+import com.kokouliss.listanything.core.domain.model.DEFAULT_FEATURES
 import com.kokouliss.listanything.core.domain.model.Drawing
 import com.kokouliss.listanything.core.domain.model.ImageData
 import com.kokouliss.listanything.core.domain.model.ItemLocation
@@ -55,6 +56,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 //                                           createdById?, checkedById?, createdAt, deletedAt?, checkedAt? (when it was last checked
 //                                           or unchecked), remindAt?, remindById?, repeat?,
 //                                           watchedBy?[]: who hears at once when someone else checks it
+//                                           votesUp?[], votesDown?[]: who voted for and against it
 // .../items/{itemId}/photo/full             data (JPEG bytes)
 // .../items/{itemId}/voice/full             data (AAC bytes in an MP4 container); the item has voiceSeconds? while it exists
 // spaces/{spaceId}/drawings/{drawingId}     title, strokes[{color, points[]}], createdByName, createdAt
@@ -143,6 +145,8 @@ internal object Fields {
     const val CURRENCY = "currency"
     const val MUTED_BY = "mutedBy"
     const val WATCHED_BY = "watchedBy"
+    const val VOTES_UP = "votesUp"
+    const val VOTES_DOWN = "votesDown"
     const val DATA = "data"
     const val VOICE_SECONDS = "voiceSeconds"
     const val TITLE = "title"
@@ -225,7 +229,7 @@ internal fun DocumentSnapshot.toSharedList(spaceId: String): SharedList? {
         giftForName = getString(Fields.GIFT_FOR_NAME),
         keepDeletedSeconds = getLong(Fields.KEEP_DELETED_SECONDS) ?: 0,
         features = (get(Fields.FEATURES) as? List<*>)?.mapNotNullTo(HashSet()) { key -> ListFeature.entries.firstOrNull { it.key == key } }
-            ?: ListFeature.entries.toSet(),
+            ?: DEFAULT_FEATURES,
         checkedPlacement = CheckedPlacement.entries.firstOrNull { it.key == getString(Fields.CHECKED_ITEMS) } ?: CheckedPlacement.BOTTOM,
         clearCheckedSeconds = getLong(Fields.CLEAR_CHECKED_SECONDS) ?: 0,
         sort = ListSort.entries.firstOrNull { it.key == getString(Fields.SORT) } ?: ListSort.MANUAL,
@@ -316,6 +320,8 @@ internal fun DocumentSnapshot.toListItem(): ListItem? {
         createdById = getString(Fields.CREATED_BY_ID),
         checkedById = getString(Fields.CHECKED_BY_ID),
         watchedBy = (get(Fields.WATCHED_BY) as? List<*>)?.filterIsInstanceTo(HashSet<String>()) ?: emptySet(),
+        votesUp = (get(Fields.VOTES_UP) as? List<*>)?.filterIsInstanceTo(HashSet<String>()) ?: emptySet(),
+        votesDown = (get(Fields.VOTES_DOWN) as? List<*>)?.filterIsInstanceTo(HashSet<String>()) ?: emptySet(),
         isPending = metadata.hasPendingWrites(),
     )
 }

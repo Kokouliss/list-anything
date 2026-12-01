@@ -130,6 +130,33 @@ class ModelTest {
     }
 
     @Test
+    fun `a list sorted by votes puts the most wanted first and keeps the dragged order between ties`() {
+        val items = listOf(
+            item("tacos", isChecked = false, createdAt = 1),
+            item("pizza", isChecked = false, createdAt = 2).copy(votesUp = setOf("a", "b"), votesDown = setOf("c")),
+            item("sushi", isChecked = false, createdAt = 3).copy(votesDown = setOf("a")),
+            item("souvlaki", isChecked = false, createdAt = 4).copy(votesUp = setOf("a", "b")),
+            item("burgers", isChecked = false, createdAt = 5),
+        )
+
+        assertThat(items.map { it.score }).containsExactly(0, 1, -1, 2, 0).inOrder()
+        assertThat(items.sortedForDisplay(ListSort.VOTES).map { it.id })
+            .containsExactly("souvlaki", "pizza", "tacos", "burgers", "sushi").inOrder()
+    }
+
+    @Test
+    fun `votes are off until a list turns them on, and a list without them is not sorted by them`() {
+        val list = SharedList("l", "s", "Dinner", "🍽️")
+        assertThat(list.features).doesNotContain(ListFeature.VOTE)
+        assertThat(list.kind).isEqualTo(ListKind.EVERYTHING)
+
+        val voting = list.withFeatures(list.features + ListFeature.VOTE).copy(sort = ListSort.VOTES)
+        assertThat(voting.withFeatures(voting.features - ListFeature.CLAIM).sort).isEqualTo(ListSort.VOTES)
+        assertThat(voting.withFeatures(ListKind.SHOPPING.features).sort).isEqualTo(ListSort.MANUAL)
+        assertThat(list.copy(sort = ListSort.ALPHABETICAL).withFeatures(emptySet()).sort).isEqualTo(ListSort.ALPHABETICAL)
+    }
+
+    @Test
     fun `a reminder keeps its time of day when it moves to another due day`() {
         val utc = ZoneId.of("UTC")
         val nineOnDay100 = 100 * 86_400_000L + 9 * 3_600_000L

@@ -49,10 +49,16 @@ data class ListItem(
     val checkedById: String? = null,
     /** The members who asked to hear when someone else crosses the item off. Each sees only their own. */
     val watchedBy: Set<String> = emptySet(),
+    /** The members who voted the item up, and those who voted it down. Nobody is in both. */
+    val votesUp: Set<String> = emptySet(),
+    val votesDown: Set<String> = emptySet(),
     /** The newest change to the item is saved on this phone but has not reached the cloud yet. */
     val isPending: Boolean = false,
 ) {
     val isDeleted: Boolean get() = deletedAtMillis != null
+
+    /** The votes for the item less the votes against it. */
+    val score: Int get() = votesUp.size - votesDown.size
 
     // shortcut: positions are plain numbers halved on every move, so a gap between two items added
     // one second apart takes about twenty moves into it before two items tie. Renumber the list then.
@@ -194,6 +200,7 @@ fun List<ListItem>.sortedForDisplay(
         // Without accents and capitals, so "άλφα" sorts with "αλφα". Greek and Latin each in their own order.
         ListSort.ALPHABETICAL -> compareBy { it.second.text.folded() }
         ListSort.DUE_DATE -> compareBy { it.second.dueDay ?: Long.MAX_VALUE }
+        ListSort.VOTES -> compareByDescending { it.second.score }
     }
     // The sort is stable, so rows that compare equal keep the dragged order.
     return bySection

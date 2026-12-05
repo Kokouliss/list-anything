@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="setup_needed_title">Χρειάζεται ρύθμιση</string>
-    <string name="setup_needed_body">Αυτή η έκδοση δεν έχει ρυθμίσεις Firebase. Πρόσθεσε το αρχείο app/google-services.json όπως περιγράφει το README και φτιάξε ξανά την εφαρμογή.</string>
+    <string name="setup_needed_body">Αυτό το αντίγραφο της εφαρμογής φτιάχτηκε χωρίς τις ρυθμίσεις Firebase, οπότε δεν μπορεί να συνδεθεί ούτε να συγχρονιστεί. Αν το έφτιαξες εσύ, πρόσθεσε το αρχείο app/google-services.json όπως περιγράφει το README και φτιάξε το ξανά.</string>
 
     <string name="channel_updates">Αλλαγές στις λίστες</string>
     <string name="channel_due">Στοιχεία με προθεσμία</string>

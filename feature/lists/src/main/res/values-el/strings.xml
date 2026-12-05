@@ -2,8 +2,8 @@
 <resources>
     <string name="feature_lists_add_item_hint">Πρόσθεσε κάτι</string>
     <string name="feature_lists_add_item">Προσθήκη</string>
-    <string name="feature_lists_empty_title">Καθαρή σελίδα</string>
-    <string name="feature_lists_empty_body">Τι χρειαζόμαστε; Γράψε το πρώτο παρακάτω. Το βλέπουν αμέσως όλοι στον χώρο.</string>
+    <string name="feature_lists_empty_title">Κανένα στοιχείο ακόμα</string>
+    <string name="feature_lists_empty_body">Γράψε το πρώτο παρακάτω. Το βλέπουν αμέσως όλοι στον χώρο.</string>
     <string name="feature_lists_all_done">Όλα τσεκαρισμένα. Μπράβο!</string>
     <string name="feature_lists_checked_by">Το τσέκαρε: %1$s</string>
     <string name="feature_lists_added_by">Το πρόσθεσε: %1$s</string>
@@ -26,12 +26,12 @@
     <string name="feature_lists_take_photo">Λήψη φωτογραφίας</string>
     <string name="feature_lists_choose_photo">Επιλογή φωτογραφίας</string>
     <string name="feature_lists_remove_photo">Αφαίρεση φωτογραφίας</string>
-    <string name="feature_lists_add_photo">Πρόσθεσε φωτογραφία</string>
+    <string name="feature_lists_add_photo">Προσθήκη φωτογραφίας</string>
     <string name="feature_lists_photo">Φωτογραφία</string>
     <string name="feature_lists_view_photo">Προβολή φωτογραφίας</string>
     <string name="feature_lists_photo_description">Φωτογραφία: %1$s</string>
-    <string name="feature_lists_photo_failed">Η φωτογραφία δεν μπόρεσε να προστεθεί. Δοκίμασε άλλη εικόνα.</string>
-    <string name="feature_lists_record_voice">Ηχογράφησε φωνητική σημείωση</string>
+    <string name="feature_lists_photo_failed">Η φωτογραφία δεν προστέθηκε. Δοκίμασε άλλη εικόνα.</string>
+    <string name="feature_lists_record_voice">Ηχογράφηση φωνητικής σημείωσης</string>
     <string name="feature_lists_recording">Ηχογράφηση %1$s</string>
     <string name="feature_lists_stop_recording">Διακοπή ηχογράφησης</string>
     <string name="feature_lists_voice_note">Φωνητική σημείωση</string>
@@ -58,7 +58,7 @@
     <string name="feature_lists_due_removed">Η προθεσμία αφαιρέθηκε</string>
     <string name="feature_lists_delete_item">Διαγραφή στοιχείου</string>
 
-    <string name="feature_lists_add_place">Πρόσθεσε τοποθεσία</string>
+    <string name="feature_lists_add_place">Προσθήκη τοποθεσίας</string>
     <string name="feature_lists_remove_place">Αφαίρεση τοποθεσίας</string>
     <string name="feature_lists_open_in_maps">Άνοιγμα σε εφαρμογή χαρτών</string>
     <string name="feature_lists_pick_place_title">Διάλεξε τοποθεσία</string>
@@ -77,7 +77,7 @@
     <string name="feature_lists_quantity_more">Ένα ακόμα</string>
     <string name="feature_lists_total">Σύνολο %1$s</string>
     <string name="feature_lists_total_left">Σύνολο %1$s · μένουν για αγορά %2$s</string>
-    <string name="feature_lists_add_due">Πρόσθεσε προθεσμία</string>
+    <string name="feature_lists_add_due">Προσθήκη προθεσμίας</string>
     <string name="feature_lists_due">Έως %1$s</string>
     <string name="feature_lists_overdue">Εκπρόθεσμο από %1$s</string>
     <string name="feature_lists_remove_due">Αφαίρεση προθεσμίας</string>
@@ -96,10 +96,10 @@
     <string name="feature_lists_vote_down">Ψήφος κατά: %1$s</string>
     <string name="feature_lists_vote_score">%1$d υπέρ, %2$d κατά</string>
     <string name="feature_lists_hidden_from">Δεν βλέπει ποιος παίρνει τι, βλέπει όμως ποια είναι τσεκαρισμένα: %1$s</string>
-    <string name="feature_lists_wish_list">Είναι η λίστα με τις ευχές μου</string>
+    <string name="feature_lists_wish_list">Είναι η δική μου λίστα δώρων</string>
     <string name="feature_lists_wish_list_hint">Κρύψε μου ποιος παίρνει τι.</string>
 
-    <string name="feature_lists_add_section">Πρόσθεσε ενότητα</string>
+    <string name="feature_lists_add_section">Προσθήκη ενότητας</string>
     <string name="feature_lists_section_label">Ενότητα</string>
     <string name="feature_lists_section_hint">Ένας τίτλος μέσα στη λίστα, για παράδειγμα ένας για κάθε μαγαζί.</string>
     <string name="feature_lists_edit_section">Επεξεργασία ενότητας</string>
@@ -115,11 +115,11 @@
     <string name="feature_lists_feature_quantity">Ποσότητες</string>
     <string name="feature_lists_feature_price">Τιμές</string>
     <string name="feature_lists_feature_link">Συνδέσμους</string>
-    <string name="feature_lists_feature_due">Ημερομηνίες</string>
-    <string name="feature_lists_feature_place">Μέρη</string>
+    <string name="feature_lists_feature_due">Προθεσμίες</string>
+    <string name="feature_lists_feature_place">Τοποθεσίες</string>
     <string name="feature_lists_feature_photo">Φωτογραφίες</string>
-    <string name="feature_lists_feature_voice">Ηχητικές σημειώσεις</string>
-    <string name="feature_lists_feature_claim">«Το παίρνω εγώ»</string>
+    <string name="feature_lists_feature_voice">Φωνητικές σημειώσεις</string>
+    <string name="feature_lists_feature_claim">«Θα το πάρω εγώ»</string>
     <string name="feature_lists_feature_vote">Ψήφοι</string>
     <string name="feature_lists_checked_items">Τσεκαρισμένα στοιχεία</string>
     <string name="feature_lists_checked_bottom">Πάνε στο τέλος</string>
@@ -138,7 +138,7 @@
     <string name="feature_lists_sort">Σειρά</string>
     <string name="feature_lists_sort_manual">Όπως τα βάζεις με σύρσιμο</string>
     <string name="feature_lists_sort_alpha">Αλφαβητικά</string>
-    <string name="feature_lists_sort_due">Κατά ημερομηνία</string>
+    <string name="feature_lists_sort_due">Κατά προθεσμία</string>
     <string name="feature_lists_sort_votes">Πρώτα τα πιο ψηφισμένα</string>
     <string name="feature_lists_currency">Νόμισμα</string>
     <string name="feature_lists_quiet">Ήσυχη λίστα</string>
@@ -151,7 +151,7 @@
     <string name="feature_lists_strip_hint">Κόψε το, βάλε τικ με στυλό και μετά στο List Anything: Κοινοποίηση › Σάρωση του χαρτιού με τα τικ.</string>
     <string name="feature_lists_strip_nothing_open">Τίποτα για εκτύπωση: όλα είναι τσεκαρισμένα.</string>
     <string name="feature_lists_scan_title">Τικ στο χαρτί</string>
-    <string name="feature_lists_scan_text">Αυτά τα τικ διάβασε η εφαρμογή. Πάτα μια γραμμή που διάβασε λάθος.</string>
+    <string name="feature_lists_scan_text">Αυτά τα τικ διάβασε η εφαρμογή. Πάτησε μια γραμμή που διάβασε λάθος.</string>
     <plurals name="feature_lists_scan_confirm">
         <item quantity="one">Τσεκάρισμα %1$d στοιχείου</item>
         <item quantity="other">Τσεκάρισμα %1$d στοιχείων</item>
@@ -209,7 +209,7 @@
     <string name="feature_lists_background_hint">Το βλέπουν όλοι στον χώρο.</string>
     <string name="feature_lists_background_paper">Απλό χαρτί</string>
     <string name="feature_lists_background_picture">Μια εικόνα από το κινητό σου</string>
-    <string name="feature_lists_picture_failed">Αυτή η εικόνα δεν μπόρεσε να μπει. Δοκίμασε άλλη.</string>
+    <string name="feature_lists_picture_failed">Αυτή η εικόνα δεν μπήκε. Δοκίμασε άλλη.</string>
     <string name="feature_lists_aging">Δείξε πόσο περιμένουν τα στοιχεία</string>
     <string name="feature_lists_aging_hint">Ό,τι μένει ανοιχτό μέρες κιτρινίζει, σκονίζεται, τσαλακώνεται. Για όλους.</string>
     <plurals name="feature_lists_waiting">
@@ -222,14 +222,14 @@
     <string name="feature_lists_receipt_title">Έλεγχος απόδειξης</string>
     <string name="feature_lists_receipt_reading">Διαβάζω την απόδειξη…</string>
     <string name="feature_lists_receipt_private">Διαβάζεται στο κινητό σου. Η φωτογραφία δεν πάει πουθενά.</string>
-    <string name="feature_lists_receipt_hint">Ξετσέκαρε ό,τι είναι λάθος ή πάτα ένα στοιχείο για να διαλέξεις άλλο.</string>
+    <string name="feature_lists_receipt_hint">Ξετσέκαρε ό,τι είναι λάθος ή πάτησε ένα στοιχείο για να διαλέξεις άλλο.</string>
     <string name="feature_lists_receipt_pick">Διάλεξε στοιχείο</string>
     <string name="feature_lists_receipt_none">Κανένα από αυτά</string>
     <string name="feature_lists_receipt_forgot">Ξέχασες: %1$s</string>
     <string name="feature_lists_receipt_unreadable">Η απόδειξη δεν διαβάστηκε. Δοκίμασε ξανά με την απόδειξη ίσια, ολόκληρη και σε καλό φως.</string>
     <plurals name="feature_lists_receipt_apply">
-        <item quantity="one">Τσέκαρε %1$d στοιχείο</item>
-        <item quantity="other">Τσέκαρε %1$d στοιχεία</item>
+        <item quantity="one">Τσεκάρισμα %1$d στοιχείου</item>
+        <item quantity="other">Τσεκάρισμα %1$d στοιχείων</item>
     </plurals>
     <plurals name="feature_lists_receipt_applied">
         <item quantity="one">%1$d στοιχείο τσεκαρίστηκε από την απόδειξη</item>

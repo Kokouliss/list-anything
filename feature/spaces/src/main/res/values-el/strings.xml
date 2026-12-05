@@ -14,7 +14,7 @@
     <string name="feature_spaces_join_invalid_code">Κανένας χώρος δεν έχει αυτόν τον κωδικό. Έλεγξέ τον και δοκίμασε ξανά.</string>
     <string name="feature_spaces_join_unavailable">Η είσοδος απέτυχε. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>
     <string name="feature_spaces_joining">Γίνεται είσοδος στον χώρο</string>
-    <string name="feature_spaces_error_title">Δεν ήταν δυνατή η φόρτωση των χώρων σου</string>
+    <string name="feature_spaces_error_title">Οι χώροι σου δεν φορτώθηκαν</string>
     <string name="feature_spaces_retry">Δοκίμασε ξανά</string>
     <string name="feature_spaces_empty_title">Ο πρώτος σου χώρος</string>
     <string name="feature_spaces_empty_body">Ένας χώρος είναι μια ομάδα ανθρώπων που μοιράζονται λίστες. Δημιούργησε έναν ή μπες σε έναν με κωδικό.</string>
@@ -34,7 +34,7 @@
     <string name="feature_spaces_tab_drawings">Σχέδια</string>
     <string name="feature_spaces_new_drawing">Νέο σχέδιο</string>
     <string name="feature_spaces_drawing_title">Τίτλος</string>
-    <string name="feature_spaces_drawings_empty_title">Λευκό χαρτί</string>
+    <string name="feature_spaces_drawings_empty_title">Κανένα σχέδιο ακόμα</string>
     <string name="feature_spaces_drawings_empty_body">Σκιτσάρισε ένα πλάνο, μια διαδρομή ή ό,τι σου έρθει. Όλοι στον χώρο σχεδιάζουν στην ίδια σελίδα.</string>
     <string name="feature_spaces_drawn_by">Το ξεκίνησε: %1$s</string>
     <string name="feature_spaces_drawing_page">Σελίδα σχεδίου</string>
@@ -51,7 +51,7 @@
     <string name="feature_spaces_pen_blue">Μπλε</string>
     <string name="feature_spaces_pen_green">Πράσινο</string>
     <string name="feature_spaces_new_list">Νέα λίστα</string>
-    <string name="feature_spaces_lists_empty_title">Άδειο μπλοκ</string>
+    <string name="feature_spaces_lists_empty_title">Καμία λίστα ακόμα</string>
     <string name="feature_spaces_lists_empty_body">Φτιάξε μια λίστα για οτιδήποτε: ψώνια, μέρη για φαγητό, πράγματα να κάνεις.</string>
     <string name="feature_spaces_rename_space">Μετονομασία χώρου</string>
     <string name="feature_spaces_leave_space">Αποχώρηση από τον χώρο</string>
@@ -65,9 +65,9 @@
     <string name="feature_spaces_share_text">Έλα στον χώρο μου «%1$s» στο List Anything: %3$s\nΉ άνοιξε την εφαρμογή, πάτησε «Είσοδος με κωδικό» και γράψε %2$s</string>
     <string name="feature_spaces_show_qr">Εμφάνιση κωδικού QR</string>
     <string name="feature_spaces_hide_qr">Απόκρυψη κωδικού QR</string>
-    <string name="feature_spaces_qr_hint">Ή ας το σκανάρουν με την εφαρμογή ή με την κάμερα του κινητού τους.</string>
+    <string name="feature_spaces_qr_hint">Ή ας το σαρώσουν με την εφαρμογή ή με την κάμερα του κινητού τους.</string>
     <string name="feature_spaces_qr_description">Κωδικός QR για είσοδο σε αυτόν τον χώρο</string>
-    <string name="feature_spaces_scan_code">Σκανάρισμα κωδικού QR πρόσκλησης</string>
+    <string name="feature_spaces_scan_code">Σάρωση κωδικού QR πρόσκλησης</string>
     <string name="feature_spaces_scan_not_invite">Αυτός ο κωδικός QR δεν είναι πρόσκληση σε χώρο.</string>
     <string name="feature_spaces_scan_failed">Δεν άνοιξε ο σαρωτής. Γράψε τον κωδικό.</string>
     <string name="feature_spaces_reset_code">Νέος κωδικός</string>
@@ -128,7 +128,7 @@
     <string name="feature_spaces_chat_send_photo">Αποστολή φωτογραφίας</string>
     <string name="feature_spaces_chat_record">Ηχογράφηση φωνητικού μηνύματος</string>
     <string name="feature_spaces_chat_recording">Ηχογράφηση %1$s</string>
-    <string name="feature_spaces_chat_discard_recording">Πέταξε την ηχογράφηση</string>
+    <string name="feature_spaces_chat_discard_recording">Απόρριψη ηχογράφησης</string>
     <string name="feature_spaces_chat_send_recording">Αποστολή ηχογράφησης</string>
     <string name="feature_spaces_chat_mic_denied">Επίτρεψε το μικρόφωνο για το List Anything στις ρυθμίσεις του συστήματος για να ηχογραφείς φωνητικά μηνύματα.</string>
     <string name="feature_spaces_chat_voice_failed">Το φωνητικό μήνυμα δεν ηχογραφήθηκε. Δοκίμασε ξανά.</string>

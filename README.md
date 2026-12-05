@@ -105,6 +105,8 @@ cd firebase/functions && npm install && npm test   # what the notification funct
 
 The rules tests need Node 20 or newer and Java 21 or newer. Run them before publishing a change to `firebase/firestore.rules`.
 
+Every pull request runs all three on GitHub, in the **Check** workflow, so a red check on the pull request page means a test, lint or a rule broke. The reports are attached to the failed run.
+
 ## How it is built
 
 Kotlin and Jetpack Compose, with Hilt, Navigation 3 and Firebase (Auth, Firestore and Cloud Messaging). The map is MapLibre with OpenStreetMap data from OpenFreeMap, so it needs no API key.

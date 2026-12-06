@@ -302,6 +302,11 @@ fun Modifier.ruledPaper(line: Color, scrolled: () -> Float = { 0f }): Modifier =
     }
 }
 
+/** The line under a row that is written on the paper: the row brings its own rule, whatever its height. */
+fun Modifier.ruledLine(color: Color): Modifier = drawBehind {
+    drawLine(color, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+}
+
 /** Ruled lines that scroll with the list or column inside, so the writing does not slide over the paper. */
 fun Modifier.ruledPaper(line: Color, scroll: PaperScroll): Modifier =
     nestedScroll(scroll).ruledPaper(line) { scroll.offset }

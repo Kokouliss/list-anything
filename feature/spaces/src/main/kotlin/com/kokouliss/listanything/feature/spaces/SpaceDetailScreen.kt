@@ -3,7 +3,9 @@ package com.kokouliss.listanything.feature.spaces
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -115,6 +117,7 @@ import com.kokouliss.listanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.listanything.core.ui.component.pageWidth
 import com.kokouliss.listanything.core.ui.component.pressScale
 import com.kokouliss.listanything.core.ui.component.rememberPaperScroll
+import com.kokouliss.listanything.core.ui.component.ruledLine
 import com.kokouliss.listanything.core.ui.component.ruledPaper
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
 import com.kokouliss.listanything.core.ui.theme.pageChange
@@ -303,7 +306,6 @@ internal fun SpaceDetailScreen(
         Box(
             Modifier
                 .fillMaxSize()
-                .ruledPaper(MaterialTheme.colorScheme.primary, rememberPaperScroll())
                 .padding(padding)
                 // The chat lifts its message bar above the keyboard by what the bars have not taken already.
                 .consumeWindowInsets(padding)
@@ -314,7 +316,11 @@ internal fun SpaceDetailScreen(
                 // The tabs lie side by side, so the next one comes in from its side.
                 val slide = !rememberReducedMotion()
                 AnimatedContent(tab, transitionSpec = { pageChange(forward = targetState > initialState, slide) }, label = "tab") { shown ->
-                    Box(Modifier.fillMaxSize()) {
+                    // The rows of lists and of the history bring their own rules, like the page of a
+                    // list. Every other page lies on the faint ruled paper.
+                    val rulesItself = shown == SpaceTab.History || (shown == SpaceTab.Lists && ready.lists.isNotEmpty())
+                    val paper = if (rulesItself) Modifier else Modifier.ruledPaper(MaterialTheme.colorScheme.primary, rememberPaperScroll())
+                    Box(Modifier.fillMaxSize().then(paper)) {
                         when {
                             shown == SpaceTab.History -> historyTab()
                             shown == SpaceTab.Chat -> chatTab()
@@ -447,44 +453,44 @@ internal fun SpaceDetailScreen(
 
 @Composable
 private fun ListOfLists(lists: List<SharedList>, progress: Map<String, ListProgress>, onOpenList: (String) -> Unit) {
-    LazyColumn(
-        // Bottom room so the last row is not hidden behind the floating button.
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    val rule = MaterialTheme.colorScheme.outlineVariant
+    // Bottom room so the last row is not hidden behind the floating button.
+    LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
         items(lists, key = { it.id }) { list ->
             val touch = remember { MutableInteractionSource() }
-            ElevatedCard(
-                onClick = { onOpenList(list.id) },
-                modifier = Modifier.animateItem().pressScale(touch).fillMaxWidth().semantics { role = Role.Button },
-                interactionSource = touch,
-            ) {
-                ListItem(
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    // The icon is decoration; a screen reader gets the name alone.
-                    leadingContent = { ListIcon(list.emoji) },
-                    headlineContent = {
+            // Written on the paper like the items of a list: each name sits on its own ruled line.
+            ListItem(
+                modifier = Modifier
+                    .animateItem()
+                    .fillMaxWidth()
+                    .ruledLine(rule)
+                    .clickable(touch, LocalIndication.current, role = Role.Button) { onOpenList(list.id) }
+                    // After the line, so the writing gives under a finger and the line stays where it is.
+                    .pressScale(touch),
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                // The icon is decoration; a screen reader gets the name alone.
+                leadingContent = { ListIcon(list.emoji) },
+                headlineContent = {
+                    Text(
+                        list.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                // How far the list is. An empty list says nothing: there is nothing to be far with.
+                supportingContent = progress[list.id]?.takeIf { it.total > 0 }?.let { left ->
+                    {
                         Text(
-                            list.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
+                            if (left.open == 0) {
+                                stringResource(R.string.feature_spaces_all_done)
+                            } else {
+                                pluralStringResource(R.plurals.feature_spaces_left, left.open, left.open, left.total)
+                            },
                         )
-                    },
-                    // How far the list is. An empty list says nothing: there is nothing to be far with.
-                    supportingContent = progress[list.id]?.takeIf { it.total > 0 }?.let { left ->
-                        {
-                            Text(
-                                if (left.open == 0) {
-                                    stringResource(R.string.feature_spaces_all_done)
-                                } else {
-                                    pluralStringResource(R.plurals.feature_spaces_left, left.open, left.open, left.total)
-                                },
-                            )
-                        }
-                    },
-                )
-            }
+                    }
+                },
+            )
         }
     }
 }

@@ -216,6 +216,7 @@ import com.kokouliss.listanything.core.ui.component.pageWidth
 import com.kokouliss.listanything.core.ui.component.paper
 import com.kokouliss.listanything.core.ui.component.rememberIsOffline
 import com.kokouliss.listanything.core.ui.component.rememberPaperScroll
+import com.kokouliss.listanything.core.ui.component.ruledLine
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
 import com.kokouliss.listanything.core.ui.theme.Motion
 import com.kokouliss.listanything.core.ui.theme.tabular
@@ -246,11 +247,6 @@ private val PageMargin = 52.dp
 
 /** The room between the margin line and the writing, about what the checkbox leaves on its side. */
 private val MarginGap = 12.dp
-
-/** The line under a row of ruled paper. */
-private fun Modifier.ruledLine(color: Color) = drawBehind {
-    drawLine(color, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
-}
 
 /** How long the flash on a found row takes to fade. */
 // shortcut: not one of the motion tokens in core/ui Motion.kt. Move it there once the design system names a flash.

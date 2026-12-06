@@ -387,13 +387,13 @@ private val JoinResult.message: Int
         JoinResult.Unavailable -> R.string.feature_spaces_join_unavailable
     }
 
-/** How much of its cell a bubble fills, so the bubbles are not all one size. */
-private val BubbleSizes = floatArrayOf(1f, 0.84f, 0.92f)
+/** How much of its cell a bubble fills: a space grows with its members, and from five on it fills the cell. */
+internal fun bubbleSize(members: Int): Float = (0.8f + 0.05f * (members - 1)).coerceIn(0.8f, 1f)
 
-/** A space as a round bubble that floats without end. Its colour and size come from its id, so they stay. */
+/** A space as a round bubble that floats without end. */
 @Composable
 private fun SpaceBubble(space: Space, index: Int, floatMillis: LongState, onClick: () -> Unit) {
-    // Colour by position, so two bubbles side by side never match; size by id, so it stays the same.
+    // Colour by position, so two bubbles side by side never match; size by members, so it means something.
     val (fill, ink) = bubbleColors(index)
     // Each bubble drops into place when it appears, a beat after the one before it, then floats.
     val drop = remember { Animatable(1f) }
@@ -407,7 +407,7 @@ private fun SpaceBubble(space: Space, index: Int, floatMillis: LongState, onClic
     val touch = remember { MutableInteractionSource() }
     Column(
         Modifier
-            .fillMaxWidth(BubbleSizes[space.id.hashCode().mod(BubbleSizes.size)])
+            .fillMaxWidth(bubbleSize(space.members.size))
             .then(if (roomy) Modifier.heightIn(min = 120.dp) else Modifier.aspectRatio(1f))
             .pressScale(touch)
             // Read here and not in the composition, so a moving bubble is only drawn again.

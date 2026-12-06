@@ -1,6 +1,8 @@
 package com.kokouliss.listanything.core.data.firebase
 
+import android.content.Context
 import android.net.Uri
+import androidx.core.content.edit
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.CollectionReference
@@ -20,6 +22,7 @@ import com.kokouliss.listanything.core.domain.model.MAX_CHAT_EMOJI_LENGTH
 import com.kokouliss.listanything.core.domain.model.MAX_MESSAGE_LENGTH
 import com.kokouliss.listanything.core.domain.model.MessageKind
 import com.kokouliss.listanything.core.domain.repository.ChatRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
@@ -39,6 +42,7 @@ internal class FirestoreChatRepository @Inject constructor(
     private val db: FirebaseFirestore,
     private val photoCompressor: PhotoCompressor,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    @ApplicationContext private val context: Context,
 ) : ChatRepository {
 
     private fun space(spaceId: String): DocumentReference = db.collection(Collections.SPACES).document(spaceId)
@@ -52,6 +56,14 @@ internal class FirestoreChatRepository @Inject constructor(
         messages(spaceId).orderBy(Fields.AT, Query.Direction.DESCENDING).limit(limit).snapshots(MetadataChanges.INCLUDE)
             .map { snapshot -> snapshot.documents.mapNotNull { it.toChatMessage() } }
             .distinctUntilChanged()
+
+    // Per account, so two people who share a phone do not clear each other's dot.
+    private val read get() = context.getSharedPreferences("chat_read", Context.MODE_PRIVATE)
+    private fun readKey(spaceId: String) = "${auth.currentUser?.uid}/$spaceId"
+
+    override fun readUntil(spaceId: String): Long = read.getLong(readKey(spaceId), 0)
+
+    override fun markRead(spaceId: String, untilMillis: Long) = read.edit { putLong(readKey(spaceId), untilMillis) }
 
     /** What every message says: who sent it, in their own name, at the time the server reads it. */
     private fun message(vararg more: Pair<String, Any>): Map<String, Any> {

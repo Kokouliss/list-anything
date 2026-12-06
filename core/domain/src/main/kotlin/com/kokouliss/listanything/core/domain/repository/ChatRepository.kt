@@ -36,6 +36,14 @@ interface ChatRepository {
     /** The signed-in user hears nothing from this chat until [untilMillis]; null turns it back on. */
     suspend fun setMutedUntil(spaceId: String, untilMillis: Long?)
 
+    /** The time of the newest message of this chat that this phone has shown the signed-in user, or 0. */
+    // shortcut: kept on the phone, so a second phone shows its own dot. Store it per member on the
+    // space, like the mute, once people ask for the dot to follow them.
+    fun readUntil(spaceId: String): Long
+
+    /** Remembers that the chat was shown up to the message written at [untilMillis]. */
+    fun markRead(spaceId: String, untilMillis: Long)
+
     companion object {
         /** How many messages a visit reads first, and how many more each time the top is reached. */
         const val MESSAGES_PAGE = 50L

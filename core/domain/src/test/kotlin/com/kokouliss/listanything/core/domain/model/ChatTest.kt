@@ -15,6 +15,16 @@ class ChatTest {
     }
 
     @Test
+    fun `a chat is unread while its newest message is someone else's and newer than what was shown`() {
+        val fromMaria = ChatMessage("m1", "u2", "Maria", "Bread too", atMillis = 2_000)
+        assertThat(fromMaria.isUnread("u1", readUntil = 1_000)).isTrue()
+        // Shown already, my own message, and a chat nobody wrote in.
+        assertThat(fromMaria.isUnread("u1", readUntil = 2_000)).isFalse()
+        assertThat(fromMaria.isUnread("u2", readUntil = 0)).isFalse()
+        assertThat((null as ChatMessage?).isUnread("u1", readUntil = 0)).isFalse()
+    }
+
+    @Test
     fun `a mute lasts as long as it says, or until it is turned back on`() {
         val now = 1_000_000L
         assertThat(ChatMute.HOUR.until(now)).isEqualTo(now + 3_600_000)

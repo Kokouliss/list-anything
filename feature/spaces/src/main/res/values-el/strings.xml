@@ -120,6 +120,7 @@
     </plurals>
     <string name="feature_spaces_history_just_now">Μόλις τώρα</string>
     <string name="feature_spaces_tab_chat">Συνομιλία</string>
+    <string name="feature_spaces_chat_unread">Νέα μηνύματα</string>
     <string name="feature_spaces_chat_empty_title">Κανένα μήνυμα ακόμα</string>
     <string name="feature_spaces_chat_empty_body">Γράψε σε όλους σε αυτόν τον χώρο. Στέλνεις και φωτογραφίες και φωνητικά μηνύματα.</string>
     <string name="feature_spaces_chat_message_hint">Μήνυμα</string>

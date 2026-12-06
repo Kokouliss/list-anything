@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,6 +32,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -220,6 +223,8 @@ internal fun SpaceDetailRoute(
             val chat by chatViewModel.uiState.collectAsStateWithLifecycle()
             ChatLookSheet(chat.look, { chatViewModel.onAction(ChatAction.SetLook(it)) }, onDismiss)
         },
+        chatUnread = chatViewModel.unread.collectAsStateWithLifecycle().value,
+        onChatSeen = chatViewModel::markRead,
     )
 }
 
@@ -246,6 +251,9 @@ internal fun SpaceDetailScreen(
     /** The top bar actions that belong to the chat, shown while its tab is open. */
     chatActions: @Composable () -> Unit = {},
     chatLookSheet: @Composable (onDismiss: () -> Unit) -> Unit = {},
+    /** Someone else wrote in the chat since this phone last showed it. */
+    chatUnread: Boolean = false,
+    onChatSeen: () -> Unit = {},
 ) {
     var dialog by rememberSaveable { mutableStateOf(SpaceDialog.None) }
     var tab by rememberSaveable { mutableStateOf(if (startOnChat) SpaceTab.Chat else SpaceTab.Lists) }
@@ -253,6 +261,8 @@ internal fun SpaceDetailScreen(
     var memberToRemove by rememberSaveable { mutableStateOf<String?>(null) }
     val ready = uiState as? SpaceDetailUiState.Ready
     val closeDialog = { dialog = SpaceDialog.None }
+    // The open chat has shown what arrived, also what arrives while it stays open.
+    LaunchedEffect(tab, chatUnread) { if (tab == SpaceTab.Chat && chatUnread) onChatSeen() }
 
     val title = ready?.space?.name.orEmpty()
     Scaffold(
@@ -276,7 +286,25 @@ internal fun SpaceDetailScreen(
                 )
                 PrimaryTabRow(selectedTabIndex = tab.ordinal) {
                     SpaceTab.entries.forEach { entry ->
-                        Tab(selected = tab == entry, onClick = { tab = entry }, text = { Text(stringResource(entry.label)) })
+                        Tab(
+                            selected = tab == entry,
+                            onClick = { tab = entry },
+                            text = {
+                                // The margin red of the pad, and words for a screen reader: never by colour alone.
+                                val unread = stringResource(R.string.feature_spaces_chat_unread)
+                                BadgedBox(
+                                    badge = {
+                                        if (entry == SpaceTab.Chat && chatUnread && tab != SpaceTab.Chat) {
+                                            Badge(
+                                                // Clear of the last letter of the word.
+                                                Modifier.offset(x = 6.dp).semantics { contentDescription = unread },
+                                                containerColor = MaterialTheme.colorScheme.tertiary,
+                                            )
+                                        }
+                                    },
+                                ) { Text(stringResource(entry.label)) }
+                            },
+                        )
                     }
                 }
             }

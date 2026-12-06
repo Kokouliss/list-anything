@@ -158,7 +158,7 @@ fun chatColors(color: Int?): Pair<Color, Color> {
     return Color(fill) to if (readsDarkOn(fill)) NightInk else Color.White
 }
 
-/** The margin red of a list at night, drawn at half strength so it does not glare. */
+/** The margin red of a list at night, drawn faint like the day's so it does not glare. */
 internal val NightMarginRed = Color(0xFFFF5A45)
 
 private val ColorScheme.isNight: Boolean get() = background.luminance() < 0.5f
@@ -195,8 +195,11 @@ internal fun ColorScheme.pictureVeil(): Color = surface.copy(alpha = if (isNight
 @Composable
 fun pictureVeil(): Color = MaterialTheme.colorScheme.pictureVeil()
 
-/** The yellow an open item takes as it waits, at [wear] from 0 (new) to 1 (as old as it gets). */
-fun ColorScheme.agedWash(wear: Float): Color = secondary.copy(alpha = OLDEST_WASH * wear)
+/**
+ * The yellow an open item takes as it waits, at [wear] from 0 (new) to 1 (as old as it gets). At
+ * night it is the pad's own yellow: the pale day colour turned the ink page grey, not yellow.
+ */
+fun ColorScheme.agedWash(wear: Float): Color = (if (isNight) primaryFixed else secondary).copy(alpha = OLDEST_WASH * wear)
 
 /** The fill and the text colour of a bubble. The same [seed] always gives the same pair. */
 @Composable
@@ -205,7 +208,9 @@ fun bubbleColors(seed: Int): Pair<Color, Color> {
     return bubbles[seed.mod(bubbles.size)]
 }
 
-/** The margin line of a list: a faint red on paper, fainter still at night so it does not glare. */
+/**
+ * The margin line of a list: a faint red on paper. At night a brighter red at the same strength,
+ * which stands as far from the ink page as the day's line does from the paper (about 1.8 to 1).
+ */
 @Composable
-fun marginLineColor(): Color =
-    if (isNight()) NightMarginRed.copy(alpha = 0.25f) else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)
+fun marginLineColor(): Color = (if (isNight()) NightMarginRed else MaterialTheme.colorScheme.tertiary).copy(alpha = 0.4f)

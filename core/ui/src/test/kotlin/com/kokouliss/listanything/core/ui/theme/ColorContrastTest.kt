@@ -51,7 +51,7 @@ class ColorContrastTest {
             assertTrue(contrast(colors.outline, colors.surface) >= 3f)
             // Chip borders take the outline, and chips sit on white cards and sheets as well as on paper.
             assertTrue(contrast(colors.outline, colors.surfaceContainerLow) >= 3f)
-            // The margin line of a list on paper. At night it is fainter on purpose (marginLineColor).
+            // The margin line of a list on paper. It is drawn faint on purpose (marginLineColor).
             assertTrue(contrast(colors.tertiary, colors.surface) >= 3f)
         }
         LightBubbles.forEach { (fill, _) -> assertTrue(contrast(fill, LightColors.background) >= 3f, "$fill") }

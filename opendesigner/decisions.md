@@ -417,3 +417,8 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 - set_by: assumed · locked: no · date: 2026-11-26 · supersedes: none · source_ref: none
 - reason: The distance between the half holes of the torn sheet edge, in dp on the phone.
 - new dimension token in semantic.tokens.json
+
+## D-0018 · raw.textFace = "Commissioner"
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: D-0014 · source_ref: Giving_AnyKind_Apps_Character.md (uploaded by Panos 2026-11-26), section 6, the row 'Body with personality'; SIL Open Font License 1.1 in core/ui/licenses/OFL-Commissioner.txt
+- reason: Inter is the body face most apps reach for, so it read as a default. Commissioner is the guide's pick for body text with personality: by a Greek designer, with Greek, tabular figures and the weights the app uses, checked in the file. Panos wrote 'Do A to F' (E: a body typeface that is not the default); the face and its flare of 60 are Claude's picks.
+- previous value: "Inter"

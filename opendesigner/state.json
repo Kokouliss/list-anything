@@ -3160,5 +3160,13 @@
         "closed": "2026-11-16"
       }
     ]
-  }
+  },
+  "exempt": [
+    {
+      "glob": "core/ui/src/main/kotlin/com/kokouliss/listanything/core/ui/theme/Color.kt",
+      "why": "the hand-picked palette, the source of the Material colour roles; Panos chose \"Keep the palette as it is\" on the card of 2026-12-06",
+      "by": "owner",
+      "date": "2026-12-06"
+    }
+  ]
 }

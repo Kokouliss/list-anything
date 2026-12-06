@@ -7,6 +7,7 @@ import com.kokouliss.listanything.core.domain.model.ChatMessage
 import com.kokouliss.listanything.core.domain.model.ChatMute
 import com.kokouliss.listanything.core.domain.model.ImageData
 import com.kokouliss.listanything.core.domain.model.chatMutedUntil
+import com.kokouliss.listanything.core.domain.model.isUnread
 import com.kokouliss.listanything.core.domain.model.photos
 import com.kokouliss.listanything.core.domain.model.withNames
 import com.kokouliss.listanything.core.domain.repository.AuthRepository
@@ -80,7 +81,10 @@ internal sealed interface ChatAction {
     data object NoticeShown : ChatAction
 }
 
-/** The chat of one space. Its own view model, so a visit that never opens the Chat tab reads no message. */
+/**
+ * The chat of one space. Its own view model, so a visit that never opens the Chat tab reads only
+ * the newest message, for the dot on the tab.
+ */
 @HiltViewModel(assistedFactory = ChatViewModel.Factory::class)
 internal class ChatViewModel @AssistedInject constructor(
     @Assisted private val key: SpaceDetailKey,
@@ -119,6 +123,22 @@ internal class ChatViewModel @AssistedInject constructor(
             overlays = overlays,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChatUiState())
+
+    private val readUntil = MutableStateFlow(chat.readUntil(key.spaceId))
+    private val newest = chat.observeMessages(key.spaceId, 1).catch { emit(emptyList()) }.map { it.firstOrNull() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Someone else wrote since this phone last showed the chat: the dot on the Chat tab. */
+    val unread: StateFlow<Boolean> = combine(newest, readUntil, authRepository.currentUser) { newest, readUntil, user ->
+        newest.isUnread(user?.id.orEmpty(), readUntil)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** The chat is on screen, so what has arrived so far counts as read. */
+    fun markRead() {
+        val at = newest.value?.atMillis ?: return
+        chat.markRead(key.spaceId, at)
+        readUntil.value = at
+    }
 
     fun onAction(action: ChatAction) {
         when (action) {

@@ -97,6 +97,7 @@ import com.kokouliss.listanything.core.ui.theme.Motion
 import com.kokouliss.listanything.core.ui.theme.bubbleColors
 import com.kokouliss.listanything.core.ui.theme.rememberEndlessMillis
 import com.kokouliss.listanything.core.ui.theme.rememberReducedMotion
+import ds.tokens.DsSpace
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -357,9 +358,9 @@ private fun SpaceList(
     LazyVerticalStaggeredGrid(
         columns = StaggeredGridCells.Adaptive(150.dp),
         // Bottom room so the last bubble is not hidden behind the floating button.
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalItemSpacing = 12.dp,
+        contentPadding = PaddingValues(start = DsSpace.space16, end = DsSpace.space16, top = DsSpace.space8, bottom = DsSpace.space96),
+        horizontalArrangement = Arrangement.spacedBy(DsSpace.space12),
+        verticalItemSpacing = DsSpace.space12,
     ) {
         items(state.invitations, key = { "invite-${it.id}" }, span = { StaggeredGridItemSpan.FullLine }) { space ->
             InvitationCard(space, onAccept = { onAcceptInvitation(space.id) }, onDecline = { onDeclineInvitation(space.id) })
@@ -367,7 +368,7 @@ private fun SpaceList(
         itemsIndexed(state.spaces, key = { _, space -> space.id }) { index, space ->
             // The second column starts lower, so the bubbles do not line up in rows.
             Box(
-                Modifier.animateItem().fillMaxWidth().padding(top = if (index == 1) 40.dp else 0.dp),
+                Modifier.animateItem().fillMaxWidth().padding(top = if (index == 1) DsSpace.space40 else DsSpace.space0),
                 contentAlignment = Alignment.Center,
             ) {
                 SpaceBubble(space, index, floatMillis, onClick = { onOpenSpace(space.id) })
@@ -387,13 +388,13 @@ private val JoinResult.message: Int
         JoinResult.Unavailable -> R.string.feature_spaces_join_unavailable
     }
 
-/** How much of its cell a bubble fills, so the bubbles are not all one size. */
-private val BubbleSizes = floatArrayOf(1f, 0.84f, 0.92f)
+/** How much of its cell a bubble fills: a space grows with its members, and from five on it fills the cell. */
+internal fun bubbleSize(members: Int): Float = (0.8f + 0.05f * (members - 1)).coerceIn(0.8f, 1f)
 
-/** A space as a round bubble that floats without end. Its colour and size come from its id, so they stay. */
+/** A space as a round bubble that floats without end. */
 @Composable
 private fun SpaceBubble(space: Space, index: Int, floatMillis: LongState, onClick: () -> Unit) {
-    // Colour by position, so two bubbles side by side never match; size by id, so it stays the same.
+    // Colour by position, so two bubbles side by side never match; size by members, so it means something.
     val (fill, ink) = bubbleColors(index)
     // Each bubble drops into place when it appears, a beat after the one before it, then floats.
     val drop = remember { Animatable(1f) }
@@ -407,7 +408,7 @@ private fun SpaceBubble(space: Space, index: Int, floatMillis: LongState, onClic
     val touch = remember { MutableInteractionSource() }
     Column(
         Modifier
-            .fillMaxWidth(BubbleSizes[space.id.hashCode().mod(BubbleSizes.size)])
+            .fillMaxWidth(bubbleSize(space.members.size))
             .then(if (roomy) Modifier.heightIn(min = 120.dp) else Modifier.aspectRatio(1f))
             .pressScale(touch)
             // Read here and not in the composition, so a moving bubble is only drawn again.
@@ -424,7 +425,7 @@ private fun SpaceBubble(space: Space, index: Int, floatMillis: LongState, onClic
             .shadow(6.dp, shape)
             .background(fill)
             .clickable(touch, LocalIndication.current, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = DsSpace.space20, vertical = DsSpace.space16),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -453,7 +454,7 @@ private fun InvitationCard(space: Space, onAccept: () -> Unit, onDecline: () -> 
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(DsSpace.space16), verticalArrangement = Arrangement.spacedBy(DsSpace.space4)) {
             Text(
                 stringResource(R.string.feature_spaces_invitation_title, space.name),
                 style = MaterialTheme.typography.titleMedium,
@@ -464,7 +465,7 @@ private fun InvitationCard(space: Space, onAccept: () -> Unit, onDecline: () -> 
             )
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(DsSpace.space8, Alignment.End),
             ) {
                 // Every card has these two buttons, so each one names its space for a screen reader.
                 val declineLabel = stringResource(R.string.feature_spaces_decline_space, space.name)

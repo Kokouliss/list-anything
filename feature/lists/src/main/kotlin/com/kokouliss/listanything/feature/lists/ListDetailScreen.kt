@@ -216,6 +216,7 @@ import com.kokouliss.listanything.core.ui.component.pageWidth
 import com.kokouliss.listanything.core.ui.component.paper
 import com.kokouliss.listanything.core.ui.component.rememberIsOffline
 import com.kokouliss.listanything.core.ui.component.rememberPaperScroll
+import com.kokouliss.listanything.core.ui.component.ruledLine
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
 import com.kokouliss.listanything.core.ui.theme.Motion
 import com.kokouliss.listanything.core.ui.theme.tabular
@@ -224,6 +225,7 @@ import com.kokouliss.listanything.core.ui.theme.ColorNames
 import com.kokouliss.listanything.core.ui.theme.listPaper
 import com.kokouliss.listanything.core.ui.theme.marginLineColor
 import com.kokouliss.listanything.core.ui.theme.pictureVeil
+import ds.tokens.DsSpace
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
@@ -245,12 +247,7 @@ private const val MILLIS_PER_DAY = 86_400_000L
 private val PageMargin = 52.dp
 
 /** The room between the margin line and the writing, about what the checkbox leaves on its side. */
-private val MarginGap = 12.dp
-
-/** The line under a row of ruled paper. */
-private fun Modifier.ruledLine(color: Color) = drawBehind {
-    drawLine(color, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
-}
+private val MarginGap = DsSpace.space12
 
 /** How long the flash on a found row takes to fade. */
 // shortcut: not one of the motion tokens in core/ui Motion.kt. Move it there once the design system names a flash.
@@ -753,13 +750,7 @@ internal fun ListDetailScreen(
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = paper),
                     title = {
-                        Text(
-                            ready?.list?.let { "${it.emoji} ${it.name}" }.orEmpty(),
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            // The icon is decoration; a screen reader gets the name alone.
-                            modifier = Modifier.semantics { contentDescription = listName },
-                        )
+                        Text(listName, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     },
                     navigationIcon = { BackButton(onBack) },
                     actions = {
@@ -862,7 +853,7 @@ internal fun ListDetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(MaterialTheme.colorScheme.surfaceContainer)
-                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                            .padding(horizontal = DsSpace.space16, vertical = DsSpace.space6)
                             .semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
@@ -1060,7 +1051,7 @@ private fun CopyToDialog(spaces: List<Space>, onPick: (Space) -> Unit, onDismiss
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable(role = Role.Button) { onPick(space) }
-                                .padding(vertical = 12.dp),
+                                .padding(vertical = DsSpace.space12),
                         )
                     }
                 }
@@ -1151,8 +1142,8 @@ private fun ItemList(
         // A page of ruled paper: a line on top, and the red margin from top to bottom.
         modifier = Modifier.fillMaxSize().drawBehind {
             val x = if (layoutDirection == LayoutDirection.Ltr) PageMargin.toPx() else size.width - PageMargin.toPx()
-            drawLine(marginColor, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
-            drawLine(ruleColor, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx())
+            drawLine(marginColor, Offset(x, 0f), Offset(x, size.height), DsSpace.borderWidth1.toPx())
+            drawLine(ruleColor, Offset.Zero, Offset(size.width, 0f), DsSpace.borderWidth1.toPx())
         },
     ) {
         items(shown, key = { it.id }) { item ->
@@ -1229,7 +1220,7 @@ private fun ItemList(
                         backgroundContent = {
                             if (dismiss.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
                                 Box(
-                                    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.error).padding(end = 20.dp),
+                                    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.error).padding(end = DsSpace.space20),
                                     contentAlignment = Alignment.CenterEnd,
                                 ) {
                                     AppIcon(AppIcons.Delete, null, tint = MaterialTheme.colorScheme.onError)
@@ -1281,7 +1272,7 @@ private fun ItemList(
                     total,
                     style = MaterialTheme.typography.labelLarge.tabular(),
                     modifier = Modifier
-                        .padding(start = PageMargin + MarginGap, end = 12.dp, top = 12.dp)
+                        .padding(start = PageMargin + MarginGap, end = DsSpace.space12, top = DsSpace.space12)
                         .semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
@@ -1290,7 +1281,7 @@ private fun ItemList(
         if (state.list.checkedPlacement == CheckedPlacement.HIDDEN && checkedCount > 0) {
             item(key = "checked") {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = PageMargin + MarginGap, end = 12.dp, top = 8.dp),
+                    Modifier.fillMaxWidth().padding(start = PageMargin + MarginGap, end = DsSpace.space12, top = DsSpace.space8),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Detail(pluralStringResource(R.plurals.feature_lists_checked_count, checkedCount, checkedCount), Modifier.weight(1f))
@@ -1305,7 +1296,7 @@ private fun ItemList(
                 Text(
                     stringResource(R.string.feature_lists_deleted_section),
                     modifier = Modifier
-                        .padding(start = PageMargin + MarginGap, top = 24.dp, end = 12.dp, bottom = 4.dp)
+                        .padding(start = PageMargin + MarginGap, top = DsSpace.space24, end = DsSpace.space12, bottom = DsSpace.space4)
                         .semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1334,7 +1325,7 @@ private fun DeletedRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier.fillMaxWidth().padding(start = PageMargin + MarginGap, top = 4.dp, bottom = 4.dp, end = 4.dp),
+        modifier.fillMaxWidth().padding(start = PageMargin + MarginGap, top = DsSpace.space4, bottom = DsSpace.space4, end = DsSpace.space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -1384,7 +1375,7 @@ private fun SectionRow(
             .fillMaxWidth()
             .clickable(onClickLabel = stringResource(R.string.feature_lists_edit_section), onClick = onClick)
             // Starts where the item texts start, right of the margin line.
-            .padding(start = PageMargin + MarginGap, top = 8.dp, end = 12.dp),
+            .padding(start = PageMargin + MarginGap, top = DsSpace.space8, end = DsSpace.space12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -1409,7 +1400,7 @@ private fun SectionRow(
 /** The handle of a row, shown only while the row is held. */
 @Composable
 private fun DragMark(isDragging: Boolean) {
-    if (isDragging) AppIcon(AppIcons.DragHandle, null, Modifier.padding(start = 8.dp), MaterialTheme.colorScheme.outline)
+    if (isDragging) AppIcon(AppIcons.DragHandle, null, Modifier.padding(start = DsSpace.space8), MaterialTheme.colorScheme.outline)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -1461,7 +1452,7 @@ private fun ItemRow(
             // In the shop the row itself is the box to tick; the checkbox inside says what it is.
             .clickable(onClickLabel = if (shopping) null else stringResource(R.string.feature_lists_edit_item), onClick = onClick)
             .then(if (shopping) Modifier.heightIn(min = 64.dp) else Modifier)
-            .padding(start = 4.dp, top = 4.dp, bottom = 4.dp, end = 12.dp),
+            .padding(start = DsSpace.space4, top = DsSpace.space4, bottom = DsSpace.space4, end = DsSpace.space12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(
@@ -1470,7 +1461,7 @@ private fun ItemRow(
             // Without this a screen reader announces a checkbox with no name.
             modifier = Modifier.semantics { contentDescription = item.text },
         )
-        Column(Modifier.weight(1f).padding(start = MarginGap, end = 4.dp)) {
+        Column(Modifier.weight(1f).padding(start = MarginGap, end = DsSpace.space4)) {
             StruckText(
                 if (item.quantity > 1) "${item.quantity} × ${item.text}" else item.text,
                 struck = item.isChecked,
@@ -1502,15 +1493,15 @@ private fun ItemRow(
             }
             if (!shopping) item.location?.let { location ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    AppIcon(AppIcons.Location, null, Modifier.size(16.dp), MaterialTheme.colorScheme.primary)
-                    Detail(location.name ?: stringResource(R.string.feature_lists_pinned_place), Modifier.padding(start = 4.dp))
+                    AppIcon(AppIcons.Location, null, Modifier.size(DsSpace.sizeIconSm), MaterialTheme.colorScheme.primary)
+                    Detail(location.name ?: stringResource(R.string.feature_lists_pinned_place), Modifier.padding(start = DsSpace.space4))
                 }
             }
             // What the members say about the item: their votes, and who takes it.
             val takenBy = item.claimedByName?.takeIf { showsClaim && !shopping }
             val votes = showsVotes && !shopping && !item.isChecked
             if (votes || takenBy != null) {
-                FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(Modifier.padding(top = DsSpace.space4), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                     if (votes) VoteButtons(item, currentUserId, onVote, Modifier.align(Alignment.CenterVertically))
                     takenBy?.let { name ->
                         ClaimChip(
@@ -1528,12 +1519,12 @@ private fun ItemRow(
             AppIcon(
                 AppIcons.Notifications,
                 stringResource(R.string.feature_lists_watching),
-                Modifier.size(16.dp),
+                Modifier.size(DsSpace.sizeIconSm),
                 MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (showsPending && item.isPending) {
-            AppIcon(AppIcons.CloudOff, stringResource(R.string.feature_lists_not_sent), Modifier.size(16.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+            AppIcon(AppIcons.CloudOff, stringResource(R.string.feature_lists_not_sent), Modifier.size(DsSpace.sizeIconSm), MaterialTheme.colorScheme.onSurfaceVariant)
         }
         // Whose hand the row is in: the one who checked it, else the one who added it. Not one's own.
         val stampId = if (item.isChecked) item.checkedById else item.createdById
@@ -1543,7 +1534,7 @@ private fun ItemRow(
                 name = stampName,
                 seed = stampId.hashCode(),
                 description = stringResource(if (item.isChecked) R.string.feature_lists_checked_by else R.string.feature_lists_added_by, stampName),
-                modifier = Modifier.padding(horizontal = 4.dp),
+                modifier = Modifier.padding(horizontal = DsSpace.space4),
                 photo = memberPhotos[stampId],
             )
         }
@@ -1580,18 +1571,18 @@ private fun ItemRow(
         }
         val thumbnail = rememberBitmap(item.thumbnail)
         when {
-            isPhotoBusy -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+            isPhotoBusy -> CircularProgressIndicator(Modifier.size(DsSpace.sizeIconLg), strokeWidth = DsSpace.borderWidth2)
             thumbnail != null -> Image(
                 bitmap = thumbnail,
                 contentDescription = stringResource(R.string.feature_lists_photo_description, item.text),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(DsSpace.sizeTargetTouch)
                     .clip(MaterialTheme.shapes.small)
                     .clickable(onClickLabel = stringResource(R.string.feature_lists_view_photo), onClick = onPhotoClick),
             )
             // Holds the room while the photo is decoded, so the row does not grow a moment later.
-            item.thumbnail != null -> Spacer(Modifier.size(48.dp))
+            item.thumbnail != null -> Spacer(Modifier.size(DsSpace.space48))
         }
         DragMark(isDragging)
     }
@@ -1638,7 +1629,7 @@ private fun ShoppingBar(total: String?, onCheckReceipt: () -> Unit, onDone: () -
             Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
                 .pageWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = DsSpace.space16, vertical = DsSpace.space8),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -1715,19 +1706,19 @@ private fun AddItemBar(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
                 )
                 .pageWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = DsSpace.space12, vertical = DsSpace.space8),
         ) {
             if (total != null) {
                 Text(
                     total,
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier
-                        .padding(start = 4.dp, bottom = 8.dp)
+                        .padding(start = DsSpace.space4, bottom = DsSpace.space8)
                         .semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
             if (suggestions.isNotEmpty()) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 4.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), modifier = Modifier.padding(bottom = DsSpace.space4)) {
                     items(suggestions, key = { it }) { suggestion ->
                         SuggestionChip(
                             onClick = {
@@ -1743,9 +1734,9 @@ private fun AddItemBar(
             }
             if (sections.isNotEmpty()) {
                 LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(DsSpace.space8),
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(bottom = 4.dp),
+                    modifier = Modifier.padding(bottom = DsSpace.space4),
                 ) {
                     // Tells these chips from the suggestions above them, which add an item at a tap.
                     item {
@@ -1753,7 +1744,7 @@ private fun AddItemBar(
                             stringResource(R.string.feature_lists_add_to),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 4.dp),
+                            modifier = Modifier.padding(start = DsSpace.space4),
                         )
                     }
                     items(sections, key = { it.id }) { section ->
@@ -1812,7 +1803,7 @@ private fun AddItemBar(
                 // Never greyed out: with nothing typed yet it puts the cursor in the field.
                 FilledIconButton(
                     onClick = { if (text.isBlank()) focusRequester.requestFocus() else add() },
-                    modifier = Modifier.padding(start = 8.dp),
+                    modifier = Modifier.padding(start = DsSpace.space8),
                 ) {
                     AppIcon(AppIcons.Add, stringResource(R.string.feature_lists_add_item))
                 }
@@ -2015,19 +2006,19 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
     val locale = LocalConfiguration.current.locales[0]
     val save = { changed: SharedList -> onAction(ListDetailAction.UpdateSettings(changed)) }
     ModalBottomSheet(onDismissRequest = onDismiss, shape = TornPaper, containerColor = MaterialTheme.colorScheme.surfaceBright) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = DsSpace.space16)) {
             Text(
                 stringResource(R.string.feature_lists_list_settings),
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
+                modifier = Modifier.padding(horizontal = DsSpace.space24).semantics { heading() },
             )
             var renaming by rememberSaveable { mutableStateOf(false) }
             SettingRow(
                 title = stringResource(R.string.feature_lists_name_and_icon),
-                value = "${list.emoji} ${list.name}",
+                value = list.name,
                 trailingIcon = AppIcons.Edit,
                 onClick = { renaming = true },
-                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+                contentPadding = PaddingValues(horizontal = DsSpace.space24, vertical = DsSpace.space12),
             )
             if (renaming) {
                 ListEditorDialog(
@@ -2043,14 +2034,14 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
                 )
             }
             SettingTitle(stringResource(R.string.feature_lists_background))
-            Detail(stringResource(R.string.feature_lists_background_hint), Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
+            Detail(stringResource(R.string.feature_lists_background_hint), Modifier.padding(start = DsSpace.space24, end = DsSpace.space24, bottom = DsSpace.space8))
             val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
                 if (uri != null) onAction(ListDetailAction.SetBackgroundPicture(uri.toString()))
             }
             FlowRow(
-                Modifier.padding(horizontal = 24.dp).selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.padding(horizontal = DsSpace.space24).selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(DsSpace.space8),
+                verticalArrangement = Arrangement.spacedBy(DsSpace.space8),
             ) {
                 PageSwatch(null, stringResource(R.string.feature_lists_background_paper), list.backgroundColor == null && !list.hasPicture) {
                     onAction(ListDetailAction.SetBackgroundColor(null))
@@ -2069,7 +2060,7 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
                 onAction(ListDetailAction.SetShowsAge(it))
             }
             SettingTitle(stringResource(CoreR.string.core_ui_list_kind))
-            FlowRow(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.padding(horizontal = DsSpace.space24), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                 ListKind.entries.forEach { kind ->
                     val isKind = list.features == kind.features
                     FilterChip(
@@ -2081,7 +2072,7 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
                 }
             }
             SettingTitle(stringResource(R.string.feature_lists_features))
-            FlowRow(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.padding(horizontal = DsSpace.space24), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                 ListFeature.entries.forEach { feature ->
                     val isOn = feature in list.features
                     FilterChip(
@@ -2137,10 +2128,10 @@ private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, checked: Bool
         Modifier
             .fillMaxWidth()
             .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .padding(horizontal = DsSpace.space24, vertical = DsSpace.space12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+        Column(Modifier.weight(1f).padding(end = DsSpace.space16)) {
             Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
             Detail(stringResource(hint))
         }
@@ -2157,9 +2148,9 @@ private fun PageSwatch(color: Int?, name: String, selected: Boolean, icon: Int? 
         color = listPaper(color),
         contentColor = MaterialTheme.colorScheme.onSurface,
         // The pale papers barely differ from the sheet, so each has an edge.
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline),
+        border = BorderStroke(if (selected) DsSpace.borderWidth2 else DsSpace.borderWidth1, if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline),
         modifier = Modifier
-            .size(48.dp)
+            .size(DsSpace.sizeTargetTouch)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = name },
     ) {
@@ -2168,7 +2159,7 @@ private fun PageSwatch(color: Int?, name: String, selected: Boolean, icon: Int? 
                 selected -> AppIcon(AppIcons.Check, null)
                 icon != null -> AppIcon(icon, null)
                 // The paper takes only a little of the colour, so a dot of the colour itself says which one it is.
-                color != null -> Box(Modifier.size(16.dp).background(Color(color), CircleShape))
+                color != null -> Box(Modifier.size(DsSpace.sizeIconSm).background(Color(color), CircleShape))
             }
         }
     }
@@ -2183,14 +2174,14 @@ private fun SettingTitle(text: String) {
         text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp).semantics { heading() },
+        modifier = Modifier.padding(start = DsSpace.space24, end = DsSpace.space24, top = DsSpace.space16, bottom = DsSpace.space8).semantics { heading() },
     )
 }
 
 /** One setting with one choice out of a few: a row that shows the choice, and a menu with the others. */
 @Composable
 private fun <T> Choices(title: String, options: List<Pair<T, String>>, selected: T, hint: String? = null, onSelect: (T) -> Unit) {
-    ChoiceRow(title, options, selected, onSelect, hint = hint, contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp))
+    ChoiceRow(title, options, selected, onSelect, hint = hint, contentPadding = PaddingValues(horizontal = DsSpace.space24, vertical = DsSpace.space12))
 }
 
 @Composable
@@ -2226,7 +2217,7 @@ private fun SheetContent(
     onOpenInMaps: () -> Unit,
     onOpenLink: () -> Unit,
 ) {
-    Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+    Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(bottom = DsSpace.space16)) {
         val sentences = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done)
         var text by rememberSaveable(item.id) { mutableStateOf(item.text) }
         SheetField(
@@ -2293,7 +2284,7 @@ private fun ItemDetails(
         modifier = SheetFieldModifier,
     )
 
-    if (hasPrices || hasQuantities) Row(Modifier.padding(start = 24.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    if (hasPrices || hasQuantities) Row(Modifier.padding(start = DsSpace.space24, end = DsSpace.space12, top = DsSpace.space8), verticalAlignment = Alignment.CenterVertically) {
         var price by rememberSaveable(item.id) { mutableStateOf(item.priceCents?.let { priceInput(it, locale) }.orEmpty()) }
         val newPrice = parsePriceCents(price)
         val isPriceValid = price.isBlank() || newPrice != null
@@ -2359,8 +2350,8 @@ private fun ItemDetails(
     val location = item.location
     // What the item has, as chips with an x, and what it could get, as plain chips.
     FlowRow(
-        Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.padding(horizontal = DsSpace.space24, vertical = DsSpace.space8),
+        horizontalArrangement = Arrangement.spacedBy(DsSpace.space8),
     ) {
         if (item.link != null) {
             DoChip(AppIcons.OpenInNew, stringResource(R.string.feature_lists_open_link), onOpenLink)
@@ -2554,7 +2545,7 @@ private fun ItemDetails(
             )
         }
         state.list.giftForName?.let { name ->
-            Detail(stringResource(R.string.feature_lists_hidden_from, name), Modifier.padding(horizontal = 24.dp))
+            Detail(stringResource(R.string.feature_lists_hidden_from, name), Modifier.padding(horizontal = DsSpace.space24))
         }
     }
 }
@@ -2587,7 +2578,7 @@ internal fun HasChip(
         label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { AppIcon(icon, null, Modifier.size(InputChipDefaults.IconSize)) },
         trailingIcon = {
-            Box(Modifier.clickable(onClick = onRemove, role = Role.Button).padding(8.dp)) {
+            Box(Modifier.clickable(onClick = onRemove, role = Role.Button).padding(DsSpace.space8)) {
                 AppIcon(AppIcons.Close, removeLabel, Modifier.size(InputChipDefaults.IconSize))
             }
         },
@@ -2604,7 +2595,7 @@ internal fun HasChip(
     )
 }
 
-private val SheetFieldModifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp)
+private val SheetFieldModifier = Modifier.fillMaxWidth().padding(start = DsSpace.space24, end = DsSpace.space24, top = DsSpace.space8)
 
 /** A text field of the item sheet. A check mark appears in it while there is a change to save. */
 @Composable
@@ -2662,7 +2653,7 @@ private fun SheetAction(icon: Int, label: String, onClick: () -> Unit, enabled: 
         colors = ListItemDefaults.colors(containerColor = Color.Transparent, headlineColor = tint, leadingIconColor = tint),
         leadingContent = { AppIcon(icon, null) },
         headlineContent = { Text(label) },
-        modifier = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
+        modifier = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = DsSpace.space8),
     )
 }
 

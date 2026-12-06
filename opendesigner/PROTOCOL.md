@@ -3,7 +3,7 @@
 How work runs in this project. Every agent follows it. Written by OpenDesigner on 2026-11-16; edit it to fit.
 
 <!-- od:now: the engine rewrites this block after each command that changes the system; engine.py status prints it -->
-**Now:** step 1 Discover. **Waiting for the owner:** a yes at gate 1 on the brief. **Next:** engine.py build. Last engine command: `set` (2026-11-26).
+**Now:** step 1 Discover. **Waiting for the owner:** a yes at gate 1 on the brief. **Next:** engine.py research plan (or research skip --why "..."). Last engine command: `build` (2026-12-06).
 <!-- /od:now -->
 
 After a context reset or in a new session, read the Now line first. The engine keeps it current; everything else here is yours to edit.
@@ -13,7 +13,7 @@ Show what the gate names, get the owner's yes, tick the box with the date, then 
 
 | Step | Do | Show at the gate | Gate |
 |---|---|---|---|
-| 1 Discover | Read the repo and the owner's documents. Fill in the brief (below). A built product starts with the audit | The brief | [ ] |
+| 1 Discover | Read the repo and the owner's documents. Fill in the brief (below). A built product starts with the audit | The brief | [x] 2026-12-06, "Do A to F" (F was: the system waits at step 1 for his yes) |
 | 2 Research | Shipped references for each section (Mobbin when connected; live sites measured with opendesigner-extract). The users and the market (`engine.py research plan`, `research market`) | The competitor table, the positioning the owner confirmed, and the direction board (`research directions board`) | [ ] |
 | 3 System | The OpenDesigner sketch (it may come earlier, as a draft), then the areas that matter. `engine.py build` | The overview, as screenshots or an artifact | [ ] |
 | 4 Structure | Pages, section order, the parts each needs, grey wireframes built from tokens | Wireframes at desktop and phone | [ ] |
@@ -38,9 +38,9 @@ Nothing is done until 3 to 5 have run.
 Record each one: `engine.py feedback "<the rule, one line>" --kind note`. Said twice, it is a rule in `RULES.md`: apply it everywhere, in every later round.
 
 ## Brief
-- What it is:
-- Who it's for:
-- The one action:
+- What it is: a shared list app for Android, drawn as a paper notepad in strong ink.
+- Who it's for: Panos and people he knows ("private use first"); on Google Play in closed testing.
+- The one action: add something to a list in two seconds.
 - Proof we can show:
 - Words we never use:
 

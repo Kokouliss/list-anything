@@ -49,6 +49,24 @@ class ChatViewModelTest {
     )
 
     @Test
+    fun `the dot shows for someone else's new message until the chat is shown, and the phone remembers`() = runTest {
+        chat.messages.value = listOf(ChatMessage("2", "u2", "Maria", "Hi", 2), ChatMessage("1", "u1", "Panos", "Hello", 1))
+
+        viewModel.unread.test {
+            assertThat(expectMostRecentItem()).isTrue()
+            viewModel.markRead()
+            assertThat(expectMostRecentItem()).isFalse()
+            assertThat(chat.readUntil).isEqualTo(2)
+
+            // My own message brings no dot; Maria's next one does.
+            chat.messages.value = listOf(ChatMessage("3", "u1", "Panos", "Ok", 3)) + chat.messages.value
+            expectNoEvents()
+            chat.messages.value = listOf(ChatMessage("4", "u2", "Maria", "Bread too", 4)) + chat.messages.value
+            assertThat(expectMostRecentItem()).isTrue()
+        }
+    }
+
+    @Test
     fun `the chat shows its messages under current names, with the look and the faces of the space`() = runTest {
         spaces.space.value = space(look = ChatLook(color = 0x7A4B77, emoji = "❤️"))
         chat.messages.value = listOf(ChatMessage("2", "u2", "Old name", "Hi", 2), ChatMessage("1", "u1", "Panos", "Hello", 1))
@@ -145,5 +163,11 @@ private class FakeChatRepository : ChatRepository {
     override suspend fun setLook(spaceId: String, look: ChatLook) = Unit
     override suspend fun setMutedUntil(spaceId: String, untilMillis: Long?) {
         mutedUntil = untilMillis
+    }
+
+    var readUntil = 0L
+    override fun readUntil(spaceId: String): Long = readUntil
+    override fun markRead(spaceId: String, untilMillis: Long) {
+        readUntil = untilMillis
     }
 }

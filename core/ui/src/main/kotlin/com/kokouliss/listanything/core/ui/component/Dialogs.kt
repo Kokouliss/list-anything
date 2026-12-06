@@ -49,6 +49,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.kokouliss.listanything.core.ui.R
 import com.kokouliss.listanything.core.domain.model.ListKind
+import ds.tokens.DsSpace
 
 /**
  * A dialog that asks for one line of text. Confirm stays disabled while the field is blank or
@@ -108,8 +109,8 @@ fun TextInputDialog(
         confirmButton = {
             TextButton(onClick = submit, enabled = value.isNotBlank() && !isBusy) {
                 if (isBusy) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(8.dp))
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = DsSpace.borderWidth2)
+                    Spacer(Modifier.width(DsSpace.space8))
                 }
                 Text(confirmLabel)
             }
@@ -138,8 +139,8 @@ fun ConfirmDialog(
     )
 }
 
-/** Emoji a list can use as its icon. The first one is the default. */
-val ListEmojis = listOf("📝", "🛒", "🍽️", "🎁", "✅", "✈️", "🏠", "🎬", "📚", "💊", "🐾", "💡")
+/** The emoji a list can store as its icon, each drawn as one of [ListIcons]. The first one is the default. */
+val ListEmojis = ListIcons.keys.toList()
 
 /** The name of each kind of list, for the create dialog and the list settings. */
 fun ListKind.label(): Int = when (this) {
@@ -175,7 +176,7 @@ fun ListEditorDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(DsSpace.space16)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(60) },
@@ -195,7 +196,7 @@ fun ListEditorDialog(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                         ListKind.entries.forEach { option ->
                             FilterChip(
                                 selected = option == kind,
@@ -220,18 +221,19 @@ fun ListEditorDialog(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ListEmojis.forEach { option ->
+                FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(DsSpace.space4)) {
+                    ListIcons.forEach { (option, drawn) ->
                         val isSelected = option == emoji
                         Surface(
                             shape = CircleShape,
                             color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                             modifier = Modifier
-                                .size(48.dp)
+                                .size(DsSpace.sizeTargetTouch)
                                 .selectable(selected = isSelected, role = Role.RadioButton) { emoji = option },
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Text(option, style = MaterialTheme.typography.titleLarge)
+                                // A drawing has no name of its own, so each option says what it shows.
+                                AppIcon(drawn.first, stringResource(drawn.second))
                             }
                         }
                     }

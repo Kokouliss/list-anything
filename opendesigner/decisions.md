@@ -417,3 +417,162 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 - set_by: assumed · locked: no · date: 2026-11-26 · supersedes: none · source_ref: none
 - reason: The distance between the half holes of the torn sheet edge, in dp on the phone.
 - new dimension token in semantic.tokens.json
+
+## D-0018 · raw.textFace = "Commissioner"
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: D-0014 · source_ref: Giving_AnyKind_Apps_Character.md (uploaded by Panos 2026-11-26), section 6, the row 'Body with personality'; SIL Open Font License 1.1 in core/ui/licenses/OFL-Commissioner.txt
+- reason: Inter is the body face most apps reach for, so it read as a default. Commissioner is the guide's pick for body text with personality: by a Greek designer, with Greek, tabular figures and the weights the app uses, checked in the file. Panos wrote 'Do A to F' (E: a body typeface that is not the default); the face and its flare of 60 are Claude's picks.
+- previous value: "Inter"
+
+## D-0019 · raw.brandColor = "#173B9C"
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.primary; anykind-apps skill, section 4 (ballpoint blue)
+- reason: the app's ballpoint blue, so the system describes the app as built
+
+## D-0020 · overrides.color.surface.base = {"colorSpace": "srgb", "components": [0.9686, 0.9412, 0.8667], "hex": "#f7f0dd"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.surface
+- reason: the app's hand-picked surface by day
+
+## D-0021 · overrides.dark:color.surface.base = {"colorSpace": "srgb", "components": [0.0549, 0.0627, 0.0784], "hex": "#0e1014"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.surface
+- reason: the app's hand-picked surface at night
+
+## D-0022 · overrides.color.surface.nav = {"colorSpace": "srgb", "components": [0.9686, 0.9412, 0.8667], "hex": "#f7f0dd"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.surface
+- reason: the app's hand-picked surface by day
+
+## D-0023 · overrides.dark:color.surface.nav = {"colorSpace": "srgb", "components": [0.0549, 0.0627, 0.0784], "hex": "#0e1014"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.surface
+- reason: the app's hand-picked surface at night
+
+## D-0024 · overrides.color.surface.raised = {"colorSpace": "srgb", "components": [1.0, 1.0, 1.0], "hex": "#ffffff"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.surfaceContainerLow
+- reason: the app's hand-picked surfaceContainerLow by day
+
+## D-0025 · overrides.dark:color.surface.raised = {"colorSpace": "srgb", "components": [0.1059, 0.1176, 0.1451], "hex": "#1b1e25"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.surfaceContainerLow
+- reason: the app's hand-picked surfaceContainerLow at night
+
+## D-0026 · overrides.color.text.primary = {"colorSpace": "srgb", "components": [0.0706, 0.0824, 0.1098], "hex": "#12151c"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.onSurface
+- reason: the app's hand-picked onSurface by day
+
+## D-0027 · overrides.dark:color.text.primary = {"colorSpace": "srgb", "components": [0.9608, 0.9412, 0.8941], "hex": "#f5f0e4"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.onSurface
+- reason: the app's hand-picked onSurface at night
+
+## D-0028 · overrides.color.text.secondary = {"colorSpace": "srgb", "components": [0.2275, 0.2157, 0.1843], "hex": "#3a372f"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.onSurfaceVariant
+- reason: the app's hand-picked onSurfaceVariant by day
+
+## D-0029 · overrides.dark:color.text.secondary = {"colorSpace": "srgb", "components": [0.8039, 0.7804, 0.7216], "hex": "#cdc7b8"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.onSurfaceVariant
+- reason: the app's hand-picked onSurfaceVariant at night
+
+## D-0030 · overrides.color.icon.default = {"colorSpace": "srgb", "components": [0.2275, 0.2157, 0.1843], "hex": "#3a372f"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.onSurfaceVariant
+- reason: the app's hand-picked onSurfaceVariant by day
+
+## D-0031 · overrides.dark:color.icon.default = {"colorSpace": "srgb", "components": [0.8039, 0.7804, 0.7216], "hex": "#cdc7b8"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.onSurfaceVariant
+- reason: the app's hand-picked onSurfaceVariant at night
+
+## D-0032 · overrides.color.bg.action.primary = {"colorSpace": "srgb", "components": [0.0902, 0.2314, 0.6118], "hex": "#173b9c"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.primary
+- reason: the app's hand-picked primary by day
+
+## D-0033 · overrides.dark:color.bg.action.primary = {"colorSpace": "srgb", "components": [0.6863, 0.7765, 1.0], "hex": "#afc6ff"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.primary
+- reason: the app's hand-picked primary at night
+
+## D-0034 · overrides.color.text.on-action = {"colorSpace": "srgb", "components": [1.0, 1.0, 1.0], "hex": "#ffffff"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.onPrimary
+- reason: the app's hand-picked onPrimary by day
+
+## D-0035 · overrides.dark:color.text.on-action = {"colorSpace": "srgb", "components": [0.0235, 0.1412, 0.3725], "hex": "#06245f"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.onPrimary
+- reason: the app's hand-picked onPrimary at night
+
+## D-0036 · overrides.color.text.link = {"colorSpace": "srgb", "components": [0.0902, 0.2314, 0.6118], "hex": "#173b9c"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.primary
+- reason: the app's hand-picked primary by day
+
+## D-0037 · overrides.dark:color.text.link = {"colorSpace": "srgb", "components": [0.6863, 0.7765, 1.0], "hex": "#afc6ff"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.primary
+- reason: the app's hand-picked primary at night
+
+## D-0038 · overrides.color.text.accent = {"colorSpace": "srgb", "components": [0.0902, 0.2314, 0.6118], "hex": "#173b9c"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.primary
+- reason: the app's hand-picked primary by day
+
+## D-0039 · overrides.dark:color.text.accent = {"colorSpace": "srgb", "components": [0.6863, 0.7765, 1.0], "hex": "#afc6ff"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.primary
+- reason: the app's hand-picked primary at night
+
+## D-0040 · overrides.color.icon.accent = {"colorSpace": "srgb", "components": [0.0902, 0.2314, 0.6118], "hex": "#173b9c"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.primary
+- reason: the app's hand-picked primary by day
+
+## D-0041 · overrides.dark:color.icon.accent = {"colorSpace": "srgb", "components": [0.6863, 0.7765, 1.0], "hex": "#afc6ff"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.primary
+- reason: the app's hand-picked primary at night
+
+## D-0042 · overrides.color.border.focus = {"colorSpace": "srgb", "components": [0.0902, 0.2314, 0.6118], "hex": "#173b9c"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.primary
+- reason: the app's hand-picked primary by day
+
+## D-0043 · overrides.dark:color.border.focus = {"colorSpace": "srgb", "components": [0.6863, 0.7765, 1.0], "hex": "#afc6ff"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.primary
+- reason: the app's hand-picked primary at night
+
+## D-0044 · overrides.color.border.default = {"colorSpace": "srgb", "components": [0.3725, 0.3529, 0.3059], "hex": "#5f5a4e"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.outline
+- reason: the app's hand-picked outline by day
+
+## D-0045 · overrides.dark:color.border.default = {"colorSpace": "srgb", "components": [0.6314, 0.6078, 0.5569], "hex": "#a19b8e"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.outline
+- reason: the app's hand-picked outline at night
+
+## D-0046 · overrides.color.border.input = {"colorSpace": "srgb", "components": [0.3725, 0.3529, 0.3059], "hex": "#5f5a4e"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.outline
+- reason: the app's hand-picked outline by day
+
+## D-0047 · overrides.dark:color.border.input = {"colorSpace": "srgb", "components": [0.6314, 0.6078, 0.5569], "hex": "#a19b8e"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.outline
+- reason: the app's hand-picked outline at night
+
+## D-0048 · overrides.color.border.separator = {"colorSpace": "srgb", "components": [0.5608, 0.6588, 0.8078], "hex": "#8fa8ce"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.outlineVariant
+- reason: the app's hand-picked outlineVariant by day
+
+## D-0049 · overrides.dark:color.border.separator = {"colorSpace": "srgb", "components": [0.2745, 0.3412, 0.4784], "hex": "#46577a"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.outlineVariant
+- reason: the app's hand-picked outlineVariant at night
+
+## D-0050 · overrides.color.text.danger = {"colorSpace": "srgb", "components": [0.702, 0.149, 0.1176], "hex": "#b3261e"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.error
+- reason: the app's hand-picked error by day
+
+## D-0051 · overrides.dark:color.text.danger = {"colorSpace": "srgb", "components": [1.0, 0.7059, 0.6706], "hex": "#ffb4ab"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.error
+- reason: the app's hand-picked error at night
+
+## D-0052 · overrides.color.bg.inverse = {"colorSpace": "srgb", "components": [0.1686, 0.1765, 0.2], "hex": "#2b2d33"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.inverseSurface
+- reason: the app's hand-picked inverseSurface by day
+
+## D-0053 · overrides.dark:color.bg.inverse = {"colorSpace": "srgb", "components": [0.9608, 0.9412, 0.8941], "hex": "#f5f0e4"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.inverseSurface
+- reason: the app's hand-picked inverseSurface at night
+
+## D-0054 · overrides.color.text.inverse = {"colorSpace": "srgb", "components": [0.9608, 0.9412, 0.8941], "hex": "#f5f0e4"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt LightColors.inverseOnSurface
+- reason: the app's hand-picked inverseOnSurface by day
+
+## D-0055 · overrides.dark:color.text.inverse = {"colorSpace": "srgb", "components": [0.1686, 0.1765, 0.2], "hex": "#2b2d33"}
+- set_by: reference · locked: no · date: 2026-12-06 · supersedes: none · source_ref: core/ui theme/Color.kt DarkColors.inverseOnSurface
+- reason: the app's hand-picked inverseOnSurface at night
+
+## D-0056 · context.audience = "Panos and people he knows: private use first, on Google Play in closed testing"
+- set_by: chosen · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: his answer on the audience in November 2026
+- quote: "private use first"
+- previous value: ""

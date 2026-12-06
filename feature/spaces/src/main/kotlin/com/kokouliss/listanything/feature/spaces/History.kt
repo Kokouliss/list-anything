@@ -1,12 +1,11 @@
 package com.kokouliss.listanything.feature.spaces
 
 import android.text.format.DateUtils
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +26,10 @@ import com.kokouliss.listanything.core.ui.component.Doodle
 import com.kokouliss.listanything.core.ui.component.EmptyState
 import com.kokouliss.listanything.core.ui.component.InitialAvatar
 import com.kokouliss.listanything.core.ui.component.LoadingBox
+import com.kokouliss.listanything.core.ui.component.ruledLine
+import com.kokouliss.listanything.core.ui.component.ruledPaper
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
+import ds.tokens.DsSpace
 
 /** The space's history, newest first, from `forMember`. Null while it is still loading. */
 @Composable
@@ -38,14 +40,18 @@ internal fun HistoryTab(lines: List<Activity>?, now: Long = System.currentTimeMi
             icon = AppIcons.History,
             title = stringResource(R.string.feature_spaces_history_empty_title),
             body = stringResource(R.string.feature_spaces_history_empty_body),
+            // The empty page lies on the ruled paper like the other empty pages of a space.
+            modifier = Modifier.ruledPaper(MaterialTheme.colorScheme.primary),
             doodle = Doodle.Clock,
         )
-        // Cards like the lists and drawings of the other tabs, so the ruled paper never runs through a line.
-        else -> LazyColumn(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            items(lines, key = { it.id }) { ElevatedCard(Modifier.animateItem().fillMaxWidth()) { HistoryRow(it, now, photos[it.byId]) } }
+        // Written on the paper like the lists of the first tab: each line of the history sits on its own rule.
+        else -> {
+            val rule = MaterialTheme.colorScheme.outlineVariant
+            LazyColumn(contentPadding = PaddingValues(bottom = DsSpace.space16)) {
+                items(lines, key = { it.id }) {
+                    Box(Modifier.animateItem().fillMaxWidth().ruledLine(rule)) { HistoryRow(it, now, photos[it.byId]) }
+                }
+            }
         }
     }
 }

@@ -87,6 +87,7 @@ import com.kokouliss.listanything.core.ui.component.ruledPaper
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
 import com.kokouliss.listanything.core.ui.theme.Motion
 import com.kokouliss.listanything.core.ui.theme.rememberReducedMotion
+import ds.tokens.DsSpace
 import kotlinx.coroutines.delay
 
 /** Shown by the app whenever nobody is signed in. */
@@ -126,14 +127,14 @@ internal fun SignInScreen(
                     .pageWidth()
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = maxHeight)
-                    .padding(horizontal = 32.dp, vertical = if (short) 16.dp else 32.dp),
+                    .padding(horizontal = DsSpace.space32, vertical = if (short) DsSpace.space16 else DsSpace.space32),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 // Springs above and below centre the page on a tall screen and give way on a short one. The
                 // page itself has no weight: with one it was squeezed into the screen and cut off, not scrolled.
                 Spacer(Modifier.weight(1f))
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(DsSpace.space16),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     val logo by animateDpAsState(
@@ -164,11 +165,11 @@ internal fun SignInScreen(
                     Button(
                         onClick = onSignInClick,
                         enabled = !uiState.isSigningIn,
-                        modifier = Modifier.padding(top = if (short) 0.dp else 16.dp).then(FieldWidth),
+                        modifier = Modifier.padding(top = if (short) DsSpace.space0 else DsSpace.space16).then(FieldWidth),
                     ) {
                         if (uiState.isSigningIn) {
-                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                            Spacer(Modifier.width(8.dp))
+                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = DsSpace.borderWidth2)
+                            Spacer(Modifier.width(DsSpace.space8))
                         }
                         // The button keeps its name while it waits; the state tells a screen reader why it is off.
                         Text(
@@ -207,7 +208,7 @@ internal fun SignInScreen(
                 }
                 Spacer(Modifier.weight(1f))
                 // The collection this app belongs to, at the foot of the page. Not while room is short.
-                if (!short) AnyKindWordmark(Modifier.padding(top = 24.dp))
+                if (!short) AnyKindWordmark(Modifier.padding(top = DsSpace.space24))
             }
         }
     }
@@ -218,7 +219,7 @@ internal fun SignInScreen(
 private fun OrLine() {
     Row(
         modifier = FieldWidth,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(DsSpace.space12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
@@ -267,8 +268,8 @@ private fun EmailForm(
         modifier = FieldWidth,
     ) {
         Column(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(start = DsSpace.space16, end = DsSpace.space16, top = DsSpace.space24, bottom = DsSpace.space8),
+            verticalArrangement = Arrangement.spacedBy(DsSpace.space8),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -334,10 +335,10 @@ private fun EmailForm(
                     contentType = if (creating) ContentType.NewPassword else ContentType.Password
                 },
             )
-            Button(onClick = submit, enabled = canSubmit, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+            Button(onClick = submit, enabled = canSubmit, modifier = Modifier.fillMaxWidth().padding(top = DsSpace.space8)) {
                 if (uiState.isSigningIn) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(8.dp))
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = DsSpace.borderWidth2)
+                    Spacer(Modifier.width(DsSpace.space8))
                 }
                 Text(stringResource(if (creating) R.string.feature_auth_create_account else R.string.feature_auth_sign_in))
             }
@@ -367,7 +368,7 @@ private fun Note(text: String, isError: Boolean) {
             text,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = DsSpace.space16, vertical = DsSpace.space12)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
     }

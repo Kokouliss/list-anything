@@ -25,6 +25,13 @@ data class ChatMessage(
     val isPending: Boolean = false,
 )
 
+/**
+ * Whether the newest message of a chat is news to [userId]: someone else wrote it after
+ * [readUntil], the time of the newest message this phone has shown.
+ */
+fun ChatMessage?.isUnread(userId: String, readUntil: Long): Boolean =
+    this != null && byId != userId && atMillis > readUntil
+
 /** People under their current names ([names] by id); someone who left keeps the stored name. */
 fun List<ChatMessage>.withNames(names: Map<String, String>): List<ChatMessage> =
     map { message -> names[message.byId]?.let { message.copy(byName = it) } ?: message }

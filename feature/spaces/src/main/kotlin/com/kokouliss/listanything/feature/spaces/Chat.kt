@@ -92,6 +92,7 @@ import com.kokouliss.listanything.core.ui.component.rememberBitmap
 import com.kokouliss.listanything.core.ui.component.rememberIsOffline
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
 import com.kokouliss.listanything.core.ui.theme.chatColors
+import ds.tokens.DsSpace
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Date
@@ -168,7 +169,7 @@ private fun Messages(
         state = listState,
         // The newest message sits at the bottom, next to where the next one is written.
         reverseLayout = true,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = DsSpace.space12, vertical = DsSpace.space8),
     ) {
         itemsIndexed(messages, key = { _, message -> message.id }) { index, message ->
             val older = messages.getOrNull(index + 1)
@@ -197,8 +198,8 @@ private fun Messages(
             item(key = "older") {
                 // Reaching the top asks for the next page; each page that arrives may ask again.
                 LaunchedEffect(messages.size) { onAction(ChatAction.LoadMore) }
-                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                Box(Modifier.fillMaxWidth().padding(DsSpace.space16), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(Modifier.size(DsSpace.sizeIconLg), strokeWidth = DsSpace.borderWidth2)
                 }
             }
         }
@@ -264,11 +265,11 @@ private fun DayLabel(atMillis: Long, now: Long) {
     } else {
         DateUtils.formatDateTime(context, atMillis, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL)
     }
-    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().padding(vertical = DsSpace.space8), contentAlignment = Alignment.Center) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.small) {
             Text(
                 day,
-                Modifier.padding(horizontal = 12.dp, vertical = 4.dp).semantics { heading() },
+                Modifier.padding(horizontal = DsSpace.space12, vertical = DsSpace.space4).semantics { heading() },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -317,13 +318,13 @@ private fun MessageRow(
     val voiceLabel = stringResource(R.string.feature_spaces_chat_voice_description, length)
 
     Row(
-        Modifier.fillMaxWidth().padding(top = if (startsRun) 8.dp else 2.dp),
+        Modifier.fillMaxWidth().padding(top = if (startsRun) DsSpace.space8 else DsSpace.space2),
         horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom,
     ) {
         if (!isMine) {
-            if (endsRun) InitialAvatar(message.byName, size = 32.dp, photo = photo) else Spacer(Modifier.width(32.dp))
-            Spacer(Modifier.width(8.dp))
+            if (endsRun) InitialAvatar(message.byName, size = DsSpace.space32, photo = photo) else Spacer(Modifier.width(DsSpace.space32))
+            Spacer(Modifier.width(DsSpace.space8))
         }
         Box(Modifier.weight(1f, fill = false).widthIn(max = 320.dp)) {
             Surface(
@@ -345,7 +346,7 @@ private fun MessageRow(
                     // One sentence for a screen reader: who, what, when.
                     .semantics(mergeDescendants = true) { },
             ) {
-                Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                Column(Modifier.padding(horizontal = DsSpace.space12, vertical = DsSpace.space8)) {
                     if (!isMine && startsRun) {
                         Text(message.byName, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     }
@@ -355,7 +356,7 @@ private fun MessageRow(
                             AppIcon(if (isPlaying) AppIcons.Stop else AppIcons.Play, null)
                             Text(
                                 length,
-                                Modifier.padding(start = 8.dp).semantics { contentDescription = voiceLabel },
+                                Modifier.padding(start = DsSpace.space8).semantics { contentDescription = voiceLabel },
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                         }
@@ -367,7 +368,7 @@ private fun MessageRow(
                     Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
                         Text(time, style = MaterialTheme.typography.labelSmall, color = if (isMine || isBig) ink else MaterialTheme.colorScheme.onSurfaceVariant)
                         if (showsPending) {
-                            AppIcon(AppIcons.CloudOff, stringResource(R.string.feature_spaces_chat_not_sent), Modifier.padding(start = 4.dp).size(12.dp))
+                            AppIcon(AppIcons.CloudOff, stringResource(R.string.feature_spaces_chat_not_sent), Modifier.padding(start = DsSpace.space4).size(12.dp))
                         }
                     }
                 }
@@ -394,7 +395,7 @@ private fun PhotoThumbnail(message: ChatMessage) {
     val description = stringResource(R.string.feature_spaces_chat_photo_description, message.byName)
     // A very tall or very wide picture is cut to a shape that fits a bubble.
     val shape = bitmap?.let { (it.width.toFloat() / it.height).coerceIn(0.6f, 1.8f) } ?: 1.33f
-    val frame = Modifier.padding(vertical = 4.dp).width(220.dp).aspectRatio(shape).clip(MaterialTheme.shapes.medium)
+    val frame = Modifier.padding(vertical = DsSpace.space4).width(220.dp).aspectRatio(shape).clip(MaterialTheme.shapes.medium)
     if (bitmap != null) {
         Image(bitmap, description, frame, contentScale = ContentScale.Crop)
     } else {
@@ -448,7 +449,7 @@ private fun ChatInput(look: ChatLook, fill: Color, onFill: Color, sendingPhoto: 
 
     val accent = IconButtonDefaults.filledIconButtonColors(containerColor = fill, contentColor = onFill)
     Surface(color = MaterialTheme.colorScheme.surfaceBright, shadowElevation = 3.dp) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = DsSpace.space4, vertical = DsSpace.space4), verticalAlignment = Alignment.CenterVertically) {
             if (isRecording) {
                 IconButton(onClick = {
                     elapsed = -1
@@ -458,7 +459,7 @@ private fun ChatInput(look: ChatLook, fill: Color, onFill: Color, sendingPhoto: 
                 }
                 Text(
                     stringResource(R.string.feature_spaces_chat_recording, DateUtils.formatElapsedTime(elapsed.toLong())),
-                    Modifier.weight(1f).padding(horizontal = 12.dp),
+                    Modifier.weight(1f).padding(horizontal = DsSpace.space12),
                     color = MaterialTheme.colorScheme.error,
                 )
                 FilledIconButton(onClick = sendRecording, colors = accent) {
@@ -470,7 +471,7 @@ private fun ChatInput(look: ChatLook, fill: Color, onFill: Color, sendingPhoto: 
                     enabled = !sendingPhoto,
                 ) {
                     if (sendingPhoto) {
-                        CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(Modifier.size(DsSpace.sizeIconLg), strokeWidth = DsSpace.borderWidth2)
                     } else {
                         AppIcon(AppIcons.Image, stringResource(R.string.feature_spaces_chat_send_photo))
                     }
@@ -487,7 +488,7 @@ private fun ChatInput(look: ChatLook, fill: Color, onFill: Color, sendingPhoto: 
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it.take(MAX_MESSAGE_LENGTH) },
-                    modifier = Modifier.weight(1f).padding(vertical = 4.dp),
+                    modifier = Modifier.weight(1f).padding(vertical = DsSpace.space4),
                     placeholder = { Text(stringResource(R.string.feature_spaces_chat_message_hint)) },
                     maxLines = 4,
                     shape = MaterialTheme.shapes.extraLarge,
@@ -498,7 +499,7 @@ private fun ChatInput(look: ChatLook, fill: Color, onFill: Color, sendingPhoto: 
                     val sendEmoji = stringResource(R.string.feature_spaces_chat_send_emoji, look.emoji)
                     IconButton(
                         onClick = { onAction(ChatAction.SendEmoji) },
-                        modifier = Modifier.padding(start = 4.dp).semantics { contentDescription = sendEmoji },
+                        modifier = Modifier.padding(start = DsSpace.space4).semantics { contentDescription = sendEmoji },
                     ) {
                         Text(look.emoji, Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.headlineSmall)
                     }
@@ -508,7 +509,7 @@ private fun ChatInput(look: ChatLook, fill: Color, onFill: Color, sendingPhoto: 
                             onAction(ChatAction.SendText(text))
                             text = ""
                         },
-                        modifier = Modifier.padding(start = 4.dp),
+                        modifier = Modifier.padding(start = DsSpace.space4),
                         colors = accent,
                     ) {
                         AppIcon(AppIcons.Send, stringResource(R.string.feature_spaces_chat_send))

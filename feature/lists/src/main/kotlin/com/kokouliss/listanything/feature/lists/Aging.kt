@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.kokouliss.listanything.core.ui.theme.agedWash
+import ds.tokens.DsSpace
 import kotlin.random.Random
 
 /** The most specks of dust on the oldest item. */
@@ -58,7 +59,7 @@ internal fun Modifier.aged(wear: Float, seed: Int, colors: ColorScheme): Modifie
             }
             drawPath(gap, under)
             drawPath(fold, flap)
-            drawPath(fold, crease, style = Stroke(1.dp.toPx()))
+            drawPath(fold, crease, style = Stroke(DsSpace.borderWidth1.toPx()))
         }
     }
 }

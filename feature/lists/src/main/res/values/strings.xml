@@ -2,9 +2,9 @@
 <resources>
     <string name="feature_lists_add_item_hint">Add an item</string>
     <string name="feature_lists_add_item">Add</string>
-    <string name="feature_lists_empty_title">A fresh page</string>
-    <string name="feature_lists_empty_body">What do we need? Write the first thing below. Everyone in the space sees it right away.</string>
-    <string name="feature_lists_all_done">All crossed off. Nicely done.</string>
+    <string name="feature_lists_empty_title">No items yet</string>
+    <string name="feature_lists_empty_body">Write the first thing below. Everyone in the space sees it right away.</string>
+    <string name="feature_lists_all_done">All checked. Nicely done.</string>
     <string name="feature_lists_checked_by">Checked by %1$s</string>
     <string name="feature_lists_added_by">Added by %1$s</string>
     <string name="feature_lists_show_map">Show map</string>
@@ -165,7 +165,7 @@
     <string name="feature_lists_quiet_hint">No notifications about this list, for me only.</string>
     <string name="feature_lists_keep_deleted">Keep deleted items</string>
     <string name="feature_lists_keep_deleted_hint">Kept items wait at the bottom of the list, where anyone can bring them back or remove them for good.</string>
-    <string name="feature_lists_keep_none">Don\'t keep them</string>
+    <string name="feature_lists_keep_none">Do not keep them</string>
     <string name="feature_lists_keep_hour">For an hour</string>
     <string name="feature_lists_keep_day">For a day</string>
     <string name="feature_lists_keep_week">For a week</string>
@@ -222,17 +222,17 @@
     <string name="feature_lists_receipt_title">Receipt check</string>
     <string name="feature_lists_receipt_reading">Reading the receipt…</string>
     <string name="feature_lists_receipt_private">Read on your phone. The photo goes nowhere.</string>
-    <string name="feature_lists_receipt_hint">Untick anything that is wrong, or tap an item to pick another.</string>
+    <string name="feature_lists_receipt_hint">Uncheck anything that is wrong, or tap an item to pick another.</string>
     <string name="feature_lists_receipt_pick">Pick an item</string>
     <string name="feature_lists_receipt_none">None of these</string>
     <string name="feature_lists_receipt_forgot">You forgot: %1$s</string>
-    <string name="feature_lists_receipt_unreadable">Couldn\'t read the receipt. Try again with it flat, whole and in good light.</string>
+    <string name="feature_lists_receipt_unreadable">Could not read the receipt. Try again with it flat, whole and in good light.</string>
     <plurals name="feature_lists_receipt_apply">
-        <item quantity="one">Check off %1$d item</item>
-        <item quantity="other">Check off %1$d items</item>
+        <item quantity="one">Check %1$d item</item>
+        <item quantity="other">Check %1$d items</item>
     </plurals>
     <plurals name="feature_lists_receipt_applied">
-        <item quantity="one">%1$d item checked off from the receipt</item>
-        <item quantity="other">%1$d items checked off from the receipt</item>
+        <item quantity="one">%1$d item checked from the receipt</item>
+        <item quantity="other">%1$d items checked from the receipt</item>
     </plurals>
 </resources>

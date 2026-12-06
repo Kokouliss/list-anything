@@ -60,6 +60,7 @@ import com.kokouliss.listanything.core.ui.component.InitialAvatar
 import com.kokouliss.listanything.core.ui.component.TextInputDialog
 import com.kokouliss.listanything.core.ui.component.pageWidth
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
+import ds.tokens.DsSpace
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.launch
@@ -245,7 +246,7 @@ internal fun ProfileScreen(
                 supportingContent = { Text(stringResource(R.string.feature_auth_daily_reminder_hint)) },
                 modifier = Modifier.clickable(role = Role.Button, onClick = { pickingHour = true }),
             )
-            HorizontalDivider(Modifier.padding(top = 8.dp))
+            HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
             ListItem(
                 leadingContent = { AppIcon(AppIcons.Logout, null) },
@@ -269,7 +270,7 @@ internal fun ProfileScreen(
                     null
                 },
                 trailingContent = if (deleting) {
-                    { CircularProgressIndicator(Modifier.size(24.dp)) }
+                    { CircularProgressIndicator(Modifier.size(DsSpace.sizeIconLg)) }
                 } else {
                     null
                 },
@@ -281,7 +282,7 @@ internal fun ProfileScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .padding(vertical = 24.dp)
+                    .padding(vertical = DsSpace.space24)
                     .clearAndSetSemantics { contentDescription = maker },
             ) {
                 AnyKindWordmark()
@@ -289,7 +290,7 @@ internal fun ProfileScreen(
                     maker,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = DsSpace.space8),
                 )
             }
         }

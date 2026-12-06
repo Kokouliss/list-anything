@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">List Anything</string>
     <string name="setup_needed_title">Setup needed</string>
-    <string name="setup_needed_body">This build has no Firebase configuration. Add the file app/google-services.json as described in the README and build the app again.</string>
+    <string name="setup_needed_body">This copy of the app was built without its Firebase settings, so it cannot sign in or sync. If you built it yourself, add app/google-services.json as the README describes and build again.</string>
 
     <string name="channel_updates">Changes to lists</string>
     <string name="channel_due">Items that are due</string>
@@ -20,10 +20,10 @@
 
     <!-- The home-screen widget. -->
     <string name="widget_label">One list</string>
-    <string name="widget_description">The open items of one list, with a box to tick each.</string>
+    <string name="widget_description">The open items of one list, with a box to check each.</string>
     <string name="widget_choose">Open a list in List Anything and choose “Add to home screen”.</string>
     <string name="widget_open_app">Open List Anything</string>
-    <string name="widget_all_done">Everything is ticked</string>
+    <string name="widget_all_done">Everything is checked</string>
     <string name="widget_add">Add an item</string>
     <string name="push_going_shopping" tools:ignore="UnusedResources">%1$s is going shopping. Add what you need to %2$s.</string>
     <string name="push_reminder" tools:ignore="UnusedResources">Due today, on %1$s</string>

@@ -3,6 +3,7 @@ package com.kokouliss.listanything.core.ui.component
 import androidx.annotation.DrawableRes
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -66,6 +67,45 @@ object AppIcons {
     val ThumbDown = R.drawable.core_ui_ic_thumb_down
     val ThumbUp = R.drawable.core_ui_ic_thumb_up
     val Undo = R.drawable.core_ui_ic_undo
+
+    // The icons a list can take, beside Notes, ShoppingCart, Gift and Checklist above.
+    val Restaurant = R.drawable.core_ui_ic_restaurant
+    val Flight = R.drawable.core_ui_ic_flight
+    val Home = R.drawable.core_ui_ic_home
+    val Movie = R.drawable.core_ui_ic_movie
+    val Book = R.drawable.core_ui_ic_menu_book
+    val Pharmacy = R.drawable.core_ui_ic_local_pharmacy
+    val Pets = R.drawable.core_ui_ic_pets
+    val Lightbulb = R.drawable.core_ui_ic_lightbulb
+}
+
+/**
+ * The drawn icon and its name for each emoji a list can store, in the order the picker shows them.
+ * The first one is the default.
+ */
+val ListIcons: Map<String, Pair<Int, Int>> = linkedMapOf(
+    "📝" to (AppIcons.Notes to R.string.core_ui_list_icon_note),
+    "🛒" to (AppIcons.ShoppingCart to R.string.core_ui_list_icon_cart),
+    "🍽️" to (AppIcons.Restaurant to R.string.core_ui_list_icon_food),
+    "🎁" to (AppIcons.Gift to R.string.core_ui_list_icon_gift),
+    "✅" to (AppIcons.Checklist to R.string.core_ui_list_icon_checklist),
+    "✈️" to (AppIcons.Flight to R.string.core_ui_list_icon_travel),
+    "🏠" to (AppIcons.Home to R.string.core_ui_list_icon_home),
+    "🎬" to (AppIcons.Movie to R.string.core_ui_list_icon_film),
+    "📚" to (AppIcons.Book to R.string.core_ui_list_icon_books),
+    "💊" to (AppIcons.Pharmacy to R.string.core_ui_list_icon_pharmacy),
+    "🐾" to (AppIcons.Pets to R.string.core_ui_list_icon_pets),
+    "💡" to (AppIcons.Lightbulb to R.string.core_ui_list_icon_idea),
+)
+
+/**
+ * The icon of a list, drawn in the pen's blue like the app's other icons. A list still stores the
+ * emoji, so shared text, the widget and older copies of the app keep one to show. Decoration: it
+ * sits next to the list's name. An emoji outside the set gets the note.
+ */
+@Composable
+fun ListIcon(emoji: String, modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.primary) {
+    AppIcon(ListIcons[emoji]?.first ?: AppIcons.Notes, null, modifier, tint)
 }
 
 /** Pass null as [contentDescription] only when the icon sits next to text that says the same. */

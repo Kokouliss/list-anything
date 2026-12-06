@@ -31,6 +31,7 @@ import com.kokouliss.listanything.core.ui.component.AppIcon
 import com.kokouliss.listanything.core.ui.component.AppIcons
 import com.kokouliss.listanything.core.ui.component.PersonStamp
 import com.kokouliss.listanything.core.ui.theme.tabular
+import ds.tokens.DsSpace
 
 /**
  * Who takes the item, under its text: a hand, their stamp and their name. With [onFree], on one's
@@ -42,7 +43,7 @@ internal fun ClaimChip(name: String, seed: Int, photo: ImageData?, onFree: (() -
     Row(
         modifier
             .clip(CircleShape)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            .border(DsSpace.borderWidth1, MaterialTheme.colorScheme.outlineVariant, CircleShape)
             .then(
                 if (onFree == null) {
                     Modifier
@@ -52,12 +53,12 @@ internal fun ClaimChip(name: String, seed: Int, photo: ImageData?, onFree: (() -
             )
             // One thing to a screen reader: "Maria takes this", not a letter, a name and an x.
             .clearAndSetSemantics { contentDescription = description }
-            .padding(start = 8.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(start = DsSpace.space8, top = DsSpace.space4, end = DsSpace.space12, bottom = DsSpace.space4),
+        horizontalArrangement = Arrangement.spacedBy(DsSpace.space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppIcon(AppIcons.Hand, null, Modifier.size(16.dp), MaterialTheme.colorScheme.primary)
-        PersonStamp(name, seed, description, Modifier.size(20.dp), photo)
+        AppIcon(AppIcons.Hand, null, Modifier.size(DsSpace.sizeIconSm), MaterialTheme.colorScheme.primary)
+        PersonStamp(name, seed, description, Modifier.size(DsSpace.sizeIconMd), photo)
         Text(
             name,
             modifier = Modifier.weight(1f, fill = false),
@@ -65,7 +66,7 @@ internal fun ClaimChip(name: String, seed: Int, photo: ImageData?, onFree: (() -
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        if (onFree != null) AppIcon(AppIcons.Close, null, Modifier.size(16.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+        if (onFree != null) AppIcon(AppIcons.Close, null, Modifier.size(DsSpace.sizeIconSm), MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -113,12 +114,12 @@ private fun VoteButton(icon: Int, label: String, given: Boolean, fill: Color, in
     Box(
         Modifier
             // Wide for the finger, low so the row stays a row.
-            .size(width = 44.dp, height = 32.dp)
+            .size(width = DsSpace.sizeTargetMin, height = DsSpace.sizeControlSm)
             .clip(CircleShape)
             .background(if (given) fill else Color.Transparent)
             .toggleable(value = given, role = Role.Checkbox, onValueChange = { onClick() }),
         contentAlignment = Alignment.Center,
     ) {
-        AppIcon(icon, label, Modifier.size(20.dp), if (given) ink else MaterialTheme.colorScheme.onSurfaceVariant)
+        AppIcon(icon, label, Modifier.size(DsSpace.sizeIconMd), if (given) ink else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -26,3 +26,12 @@ node_modules/
 .firebase/
 
 .DS_Store
+
+# OpenDesigner. core:ui compiles the Compose tokens, so they are kept. `engine.py build` rewrites the
+# other exports and the preview pages.
+!opendesigner/build/
+opendesigner/build/*
+!opendesigner/build/compose/
+opendesigner/preview/
+opendesigner/preview.html
+opendesigner/overview.html

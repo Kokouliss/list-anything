@@ -57,6 +57,7 @@ import com.kokouliss.listanything.core.ui.theme.ChatColors
 import com.kokouliss.listanything.core.ui.theme.ColorNames
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
 import com.kokouliss.listanything.core.ui.theme.chatColors
+import ds.tokens.DsSpace
 
 /** What the quick button can send, besides an emoji a member types. The first one is the default. */
 private val QuickEmojis = listOf("👍", "❤️", "😂", "😮", "😢", "🙏", "🔥", "🎉", "✅", "🛒", "😘", "👏")
@@ -86,7 +87,7 @@ internal fun ChatMuteButton(mutedUntil: Long?, onMute: (ChatMute?) -> Unit) {
             if (mutedUntil == null) {
                 Text(
                     stringResource(R.string.feature_spaces_chat_mute),
-                    Modifier.padding(horizontal = 12.dp, vertical = 8.dp).semantics { heading() },
+                    Modifier.padding(horizontal = DsSpace.space12, vertical = DsSpace.space8).semantics { heading() },
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -106,7 +107,7 @@ internal fun ChatMuteButton(mutedUntil: Long?, onMute: (ChatMute?) -> Unit) {
                 }
                 Text(
                     until,
-                    Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    Modifier.padding(horizontal = DsSpace.space12, vertical = DsSpace.space8),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -150,14 +151,14 @@ internal fun ChatLookSheet(look: ChatLook, onLook: (ChatLook) -> Unit, onDismiss
         containerColor = MaterialTheme.colorScheme.surfaceBright,
     ) {
         Column(
-            Modifier.imePadding().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.imePadding().verticalScroll(rememberScrollState()).padding(start = DsSpace.space24, end = DsSpace.space24, bottom = DsSpace.space24),
+            verticalArrangement = Arrangement.spacedBy(DsSpace.space12),
         ) {
             SectionTitle(stringResource(R.string.feature_spaces_chat_look))
             Hint(stringResource(R.string.feature_spaces_chat_look_hint))
 
             SectionTitle(stringResource(R.string.feature_spaces_chat_color))
-            FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                 Swatch(null, stringResource(R.string.feature_spaces_chat_color_ink), selected = !showCustom && look.color == null) {
                     showCustom = false
                     onLook(look.copy(color = null))
@@ -198,20 +199,20 @@ internal fun ChatLookSheet(look: ChatLook, onLook: (ChatLook) -> Unit, onDismiss
             Surface(color = fill, contentColor = onFill, shape = MaterialTheme.shapes.large, modifier = Modifier.align(Alignment.End)) {
                 Text(
                     stringResource(R.string.feature_spaces_chat_preview),
-                    Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    Modifier.padding(horizontal = DsSpace.space12, vertical = DsSpace.space8),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
 
             SectionTitle(stringResource(R.string.feature_spaces_chat_emoji))
             Hint(stringResource(R.string.feature_spaces_chat_emoji_hint))
-            FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(DsSpace.space4)) {
                 QuickEmojis.forEach { option ->
                     val isSelected = option == look.emoji
                     Surface(
                         shape = CircleShape,
                         color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.size(48.dp).selectable(selected = isSelected, role = Role.RadioButton) { onLook(look.copy(emoji = option)) },
+                        modifier = Modifier.size(DsSpace.sizeTargetTouch).selectable(selected = isSelected, role = Role.RadioButton) { onLook(look.copy(emoji = option)) },
                     ) {
                         Box(contentAlignment = Alignment.Center) { Text(option, style = MaterialTheme.typography.titleLarge) }
                     }
@@ -243,9 +244,9 @@ private fun Swatch(color: Int?, name: String, selected: Boolean, isCustom: Boole
         shape = CircleShape,
         color = if (plain) MaterialTheme.colorScheme.surfaceContainerHigh else fill,
         contentColor = if (plain) MaterialTheme.colorScheme.onSurface else onFill,
-        border = BorderStroke(2.dp, if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent),
+        border = BorderStroke(DsSpace.borderWidth2, if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent),
         modifier = Modifier
-            .size(48.dp)
+            .size(DsSpace.sizeTargetTouch)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = name },
     ) {

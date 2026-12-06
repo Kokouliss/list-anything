@@ -52,6 +52,7 @@ import com.kokouliss.listanything.core.ui.component.LoadingBox
 import com.kokouliss.listanything.core.ui.component.pageWidth
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ds.tokens.DsSpace
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -158,7 +159,7 @@ internal fun SearchScreen(
                     }
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(focusRequester),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = DsSpace.space16, vertical = DsSpace.space8).focusRequester(focusRequester),
             )
             when {
                 query.isBlank() -> Unit

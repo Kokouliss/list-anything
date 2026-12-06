@@ -125,6 +125,7 @@ import com.kokouliss.listanything.core.ui.component.ruledPaper
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
 import com.kokouliss.listanything.core.ui.theme.pageChange
 import com.kokouliss.listanything.core.ui.theme.rememberReducedMotion
+import ds.tokens.DsSpace
 import kotlinx.coroutines.launch
 
 private enum class SpaceDialog { None, NewList, NewDrawing, Rename, Leave, Delete, ResetCode, ChatLook }
@@ -297,7 +298,7 @@ internal fun SpaceDetailScreen(
                                         if (entry == SpaceTab.Chat && chatUnread && tab != SpaceTab.Chat) {
                                             Badge(
                                                 // Clear of the last letter of the word.
-                                                Modifier.offset(x = 6.dp).semantics { contentDescription = unread },
+                                                Modifier.offset(x = DsSpace.space6).semantics { contentDescription = unread },
                                                 containerColor = MaterialTheme.colorScheme.tertiary,
                                             )
                                         }
@@ -483,7 +484,7 @@ internal fun SpaceDetailScreen(
 private fun ListOfLists(lists: List<SharedList>, progress: Map<String, ListProgress>, onOpenList: (String) -> Unit) {
     val rule = MaterialTheme.colorScheme.outlineVariant
     // Bottom room so the last row is not hidden behind the floating button.
-    LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
+    LazyColumn(contentPadding = PaddingValues(bottom = DsSpace.space96)) {
         items(lists, key = { it.id }) { list ->
             val touch = remember { MutableInteractionSource() }
             // Written on the paper like the items of a list: each name sits on its own ruled line.
@@ -528,9 +529,9 @@ private fun DrawingGrid(drawings: List<Drawing>, onOpenDrawing: (String) -> Unit
     LazyVerticalGrid(
         columns = GridCells.Adaptive(150.dp),
         // Bottom room so the last row is not hidden behind the floating button.
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(start = DsSpace.space16, end = DsSpace.space16, top = DsSpace.space8, bottom = DsSpace.space96),
+        horizontalArrangement = Arrangement.spacedBy(DsSpace.space8),
+        verticalArrangement = Arrangement.spacedBy(DsSpace.space8),
     ) {
         items(drawings, key = { it.id }) { drawing ->
             val touch = remember { MutableInteractionSource() }
@@ -541,7 +542,7 @@ private fun DrawingGrid(drawings: List<Drawing>, onOpenDrawing: (String) -> Unit
             ) {
                 // Decoration: the title below says what it is.
                 DrawingPreview(drawing.strokes, Modifier.fillMaxWidth().aspectRatio(1f / PAGE_HEIGHT))
-                Column(Modifier.padding(12.dp)) {
+                Column(Modifier.padding(DsSpace.space12)) {
                     Text(drawing.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Hint(stringResource(R.string.feature_spaces_drawn_by, drawing.createdByName))
                 }
@@ -616,8 +617,8 @@ private fun MembersSheet(
                 Modifier
                     .imePadding()
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(start = DsSpace.space24, end = DsSpace.space24, bottom = DsSpace.space24),
+                verticalArrangement = Arrangement.spacedBy(DsSpace.space12),
             ) {
                 // Who is here comes first; the ways to bring someone in follow.
                 SectionTitle(stringResource(R.string.feature_spaces_members_title))
@@ -647,9 +648,9 @@ private fun MembersSheet(
                     )
                 }
                 // Wraps, so the buttons fit at a large font.
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), itemVerticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = onShareCode) {
-                        AppIcon(AppIcons.Share, null, Modifier.padding(end = 8.dp))
+                        AppIcon(AppIcons.Share, null, Modifier.padding(end = DsSpace.space8))
                         Text(stringResource(R.string.feature_spaces_share_code))
                     }
                     TextButton(onClick = { showQr = !showQr }) {
@@ -673,7 +674,7 @@ private fun MembersSheet(
                         AppIcon(AppIcons.Mail, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             email,
-                            Modifier.weight(1f).padding(horizontal = 12.dp),
+                            Modifier.weight(1f).padding(horizontal = DsSpace.space12),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -752,7 +753,7 @@ private fun EmailInviteField(onInviteEmail: (String) -> Unit) {
 private fun MemberRow(member: Member, isYou: Boolean, isSpaceOwner: Boolean, onRemove: (() -> Unit)?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         InitialAvatar(member.name, photo = member.photo)
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = DsSpace.space12)) {
             Text(
                 if (isYou) stringResource(R.string.feature_spaces_you, member.name) else member.name,
                 maxLines = 1,

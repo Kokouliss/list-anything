@@ -32,6 +32,7 @@ import com.kokouliss.listanything.core.ui.component.ListIcon
 import com.kokouliss.listanything.core.ui.component.LoadingBox
 import com.kokouliss.listanything.core.ui.component.pageWidth
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
+import ds.tokens.DsSpace
 
 @Composable
 internal fun ShareRoute(
@@ -96,7 +97,7 @@ internal fun ShareScreen(
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
-                                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
+                                .padding(start = DsSpace.space16, end = DsSpace.space16, top = DsSpace.space16, bottom = DsSpace.space4)
                                 .semantics { heading() },
                         )
                     }

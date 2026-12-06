@@ -43,6 +43,7 @@ import com.kokouliss.listanything.core.ui.R as CoreR
 import com.kokouliss.listanything.core.ui.component.AppLoader
 import com.kokouliss.listanything.core.ui.component.TornPaper
 import com.kokouliss.listanything.core.ui.theme.tabular
+import ds.tokens.DsSpace
 
 /**
  * The receipt line by line, in the order it is printed so it reads beside the paper, each with the
@@ -58,17 +59,17 @@ internal fun ReceiptSheet(
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, shape = TornPaper, containerColor = MaterialTheme.colorScheme.surfaceBright) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = DsSpace.space16)) {
             Text(
                 stringResource(R.string.feature_lists_receipt_title),
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
+                modifier = Modifier.padding(horizontal = DsSpace.space24).semantics { heading() },
             )
             Text(
                 stringResource(R.string.feature_lists_receipt_private),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = DsSpace.space24, vertical = DsSpace.space4),
             )
             when (check) {
                 ReceiptCheck.Reading -> Reading()
@@ -84,10 +85,10 @@ private fun Reading() {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(24.dp)
+            .padding(DsSpace.space24)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(DsSpace.space16),
     ) {
         AppLoader(Modifier.size(48.dp))
         Text(reading, style = MaterialTheme.typography.bodyLarge)
@@ -117,7 +118,7 @@ private fun Review(
     Text(
         stringResource(R.string.feature_lists_receipt_hint),
         style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = DsSpace.space24, end = DsSpace.space24, top = DsSpace.space12, bottom = DsSpace.space4),
     )
     matches.forEachIndexed { index, match ->
         val item = picks[index]?.let(byId::get)
@@ -142,13 +143,13 @@ private fun Review(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier
-                .padding(start = 24.dp, end = 24.dp, top = 16.dp)
+                .padding(start = DsSpace.space24, end = DsSpace.space24, top = DsSpace.space16)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
     Row(
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        Modifier.fillMaxWidth().padding(start = DsSpace.space24, end = DsSpace.space24, top = DsSpace.space16),
+        horizontalArrangement = Arrangement.spacedBy(DsSpace.space8, Alignment.End),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.core_ui_cancel)) }
@@ -171,9 +172,9 @@ private fun ReceiptRow(
 ) {
     var choosing by remember { mutableStateOf(false) }
     val pick = stringResource(R.string.feature_lists_receipt_pick)
-    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = DsSpace.space12, end = DsSpace.space24), verticalAlignment = Alignment.CenterVertically) {
         // A line with no item has nothing to check off, so it has no box; the space keeps the rows in line.
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(DsSpace.sizeTargetTouch), contentAlignment = Alignment.Center) {
             if (item != null) {
                 Checkbox(checked = ticked, onCheckedChange = onTick, modifier = Modifier.semantics { contentDescription = item.text })
             }
@@ -183,7 +184,7 @@ private fun ReceiptRow(
                 Modifier
                     .fillMaxWidth()
                     .clickable(onClickLabel = pick, role = Role.DropdownList) { choosing = true }
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = DsSpace.space8),
             ) {
                 Text(
                     item?.text ?: pick,
@@ -221,6 +222,6 @@ private fun ReceiptRow(
                 }
             }
         }
-        Text(price, style = MaterialTheme.typography.bodyMedium.tabular(), modifier = Modifier.padding(start = 12.dp))
+        Text(price, style = MaterialTheme.typography.bodyMedium.tabular(), modifier = Modifier.padding(start = DsSpace.space12))
     }
 }

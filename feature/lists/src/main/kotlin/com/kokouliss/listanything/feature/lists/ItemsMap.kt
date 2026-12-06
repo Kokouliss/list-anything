@@ -50,6 +50,7 @@ import com.kokouliss.listanything.core.domain.model.ListItem
 import com.kokouliss.listanything.core.ui.R as CoreR
 import com.kokouliss.listanything.core.ui.component.AppIcon
 import com.kokouliss.listanything.core.ui.component.AppIcons
+import ds.tokens.DsSpace
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -165,11 +166,11 @@ internal fun LocationPicker(
                 shape = MaterialTheme.shapes.large,
                 tonalElevation = 3.dp,
                 shadowElevation = 3.dp,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(DsSpace.space16),
             ) {
                 Column(
-                    Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    Modifier.padding(horizontal = DsSpace.space16, vertical = DsSpace.space12),
+                    verticalArrangement = Arrangement.spacedBy(DsSpace.space8),
                 ) {
                     Text(
                         text = stringResource(
@@ -251,9 +252,9 @@ private fun MapContainer(modifier: Modifier, onReady: (MapLibreMap, GeoJsonSourc
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
         if (!loaded) {
             Column(
-                Modifier.align(Alignment.Center).padding(32.dp),
+                Modifier.align(Alignment.Center).padding(DsSpace.space32),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(DsSpace.space8),
             ) {
                 if (failed) {
                     Text(stringResource(R.string.feature_lists_map_failed), textAlign = TextAlign.Center)

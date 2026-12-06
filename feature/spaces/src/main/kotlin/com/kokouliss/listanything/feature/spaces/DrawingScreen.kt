@@ -69,6 +69,7 @@ import com.kokouliss.listanything.core.ui.component.ConfirmDialog
 import com.kokouliss.listanything.core.ui.component.LoadingBox
 import com.kokouliss.listanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
+import ds.tokens.DsSpace
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.drawscope.Stroke as StrokeStyle
 
@@ -144,7 +145,7 @@ internal fun DrawingScreen(
         bottomBar = { if (ready != null) PenRow(selected = pen, onSelect = { pen = it }) },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).padding(16.dp),
+            Modifier.fillMaxSize().padding(padding).padding(DsSpace.space16),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (ready == null) {
@@ -163,7 +164,7 @@ internal fun DrawingScreen(
                 if (ready.isFull) {
                     Text(
                         stringResource(R.string.feature_spaces_page_full),
-                        Modifier.padding(top = 8.dp),
+                        Modifier.padding(top = DsSpace.space8),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -230,7 +231,7 @@ private fun PenRow(selected: Int, onSelect: (Int) -> Unit) {
     BottomAppBar {
         Row(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(DsSpace.space8, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Pens.forEachIndexed { index, (color, name) ->
@@ -243,9 +244,9 @@ private fun PenRow(selected: Int, onSelect: (Int) -> Unit) {
                         this.selected = isSelected
                     },
                 ) {
-                    val ring = if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier
-                    Box(Modifier.size(32.dp).then(ring), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(20.dp).clip(CircleShape).background(Color(color)))
+                    val ring = if (isSelected) Modifier.border(DsSpace.borderWidth2, MaterialTheme.colorScheme.primary, CircleShape) else Modifier
+                    Box(Modifier.size(DsSpace.sizeControlSm).then(ring), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(DsSpace.sizeIconMd).clip(CircleShape).background(Color(color)))
                     }
                 }
             }
@@ -271,7 +272,7 @@ private fun DrawingPage(
         shape = MaterialTheme.shapes.medium,
         // The day theme's white card in both themes: the pens are inks for white paper, like the QR code's.
         color = LightColors.surfaceContainerLowest,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(DsSpace.borderWidth1, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Canvas(
             Modifier

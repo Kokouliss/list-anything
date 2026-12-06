@@ -34,6 +34,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.kokouliss.listanything.core.domain.model.ImageData
 import com.kokouliss.listanything.core.ui.R
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
+import ds.tokens.DsSpace
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -62,7 +63,7 @@ fun PhotoDialog(image: ImageData?, isLoading: Boolean, description: String, onCl
                         stringResource(R.string.core_ui_photo_not_synced),
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(32.dp),
+                        modifier = Modifier.padding(DsSpace.space32),
                     )
                     else -> {
                         // Pinch to zoom and drag to look around; letting go at the smallest size centres it again.
@@ -90,7 +91,7 @@ fun PhotoDialog(image: ImageData?, isLoading: Boolean, description: String, onCl
                         )
                     }
                 }
-                IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) {
+                IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopEnd).padding(DsSpace.space8)) {
                     AppIcon(AppIcons.Close, stringResource(R.string.core_ui_close), tint = MaterialTheme.colorScheme.onSurface)
                 }
             }

@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kokouliss.listanything.core.ui.R
+import ds.tokens.DsSpace
 
 /** How much of Commissioner's flare the body text takes, from 0 (a plain sans) to 100. */
 private const val WritingFlare = 60f
@@ -62,10 +63,10 @@ private val AppTypography = Typography().run {
 
 // Corners a little tighter than the Material default, closer to cut paper.
 private val AppShapes = Shapes(
-    small = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(DsSpace.radius6),
     medium = RoundedCornerShape(10.dp),
     large = RoundedCornerShape(14.dp),
-    extraLarge = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(DsSpace.radius20),
 )
 
 /** The notepad look. Always these colours: the wallpaper colours of Android 12 would replace the paper. */

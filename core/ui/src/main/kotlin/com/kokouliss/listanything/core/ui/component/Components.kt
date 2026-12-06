@@ -78,6 +78,7 @@ import com.kokouliss.listanything.core.ui.R
 import com.kokouliss.listanything.core.ui.theme.Motion
 import com.kokouliss.listanything.core.ui.theme.bubbleColors
 import com.kokouliss.listanything.core.ui.theme.rememberReducedMotion
+import ds.tokens.DsSpace
 
 /**
  * What a screen shows while it waits: the logo with its bullets arriving. With animations off on the
@@ -91,7 +92,7 @@ fun LoadingBox(modifier: Modifier = Modifier) {
             contentDescription = loading
             liveRegion = LiveRegionMode.Polite
         },
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(DsSpace.space12, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         AppLoader(Modifier.size(120.dp))
@@ -119,8 +120,8 @@ fun EmptyState(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .heightIn(min = maxHeight)
-                .padding(32.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                .padding(DsSpace.space32),
+            verticalArrangement = Arrangement.spacedBy(DsSpace.space12, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (doodle != null) {
@@ -130,7 +131,7 @@ fun EmptyState(
                     Modifier.size(88.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AppIcon(icon, null, Modifier.size(40.dp), MaterialTheme.colorScheme.onSecondaryContainer)
+                    AppIcon(icon, null, Modifier.size(DsSpace.sizeControlMd), MaterialTheme.colorScheme.onSecondaryContainer)
                 }
             }
             Text(
@@ -200,7 +201,7 @@ fun PersonStamp(name: String, seed: Int, description: String, modifier: Modifier
     val (fill, ink) = bubbleColors(seed)
     val picture = rememberPicture(photo)
     Box(
-        modifier.size(24.dp).clip(CircleShape).background(fill).clearAndSetSemantics { contentDescription = description },
+        modifier.size(DsSpace.sizeIconLg).clip(CircleShape).background(fill).clearAndSetSemantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         if (picture != null) {
@@ -286,7 +287,7 @@ fun AnyKindWordmark(modifier: Modifier = Modifier) {
 /** The widest a page of content gets, so rows do not stretch across a tablet. Centred past that. */
 fun Modifier.pageWidth(): Modifier = fillMaxWidth().wrapContentWidth().widthIn(max = 840.dp).fillMaxWidth()
 
-private val RuledLineGap = 32.dp
+private val RuledLineGap = DsSpace.space32
 
 /**
  * Faint ruled lines behind a screen, like the paper of a notepad. Decoration only. [line] is drawn
@@ -297,14 +298,14 @@ fun Modifier.ruledPaper(line: Color, scrolled: () -> Float = { 0f }): Modifier =
     // The lines travel with the content: the first one starts where the scroll left it.
     var y = (scrolled() % gap + gap) % gap
     while (y < size.height) {
-        drawLine(line, Offset(0f, y), Offset(size.width, y), 1.dp.toPx(), alpha = 0.08f)
+        drawLine(line, Offset(0f, y), Offset(size.width, y), DsSpace.borderWidth1.toPx(), alpha = 0.08f)
         y += gap
     }
 }
 
 /** The line under a row that is written on the paper: the row brings its own rule, whatever its height. */
 fun Modifier.ruledLine(color: Color): Modifier = drawBehind {
-    drawLine(color, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+    drawLine(color, Offset(0f, size.height), Offset(size.width, size.height), DsSpace.borderWidth1.toPx())
 }
 
 /** Ruled lines that scroll with the list or column inside, so the writing does not slide over the paper. */
@@ -345,12 +346,12 @@ fun Modifier.paper(paper: Paper, line: Color, scroll: PaperScroll): Modifier = w
         } else {
             var y = top
             while (y < size.height) {
-                drawLine(line, Offset(0f, y), Offset(size.width, y), 1.dp.toPx(), alpha = 0.08f)
+                drawLine(line, Offset(0f, y), Offset(size.width, y), DsSpace.borderWidth1.toPx(), alpha = 0.08f)
                 y += gap
             }
             var x = gap
             while (x < size.width) {
-                drawLine(line, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx(), alpha = 0.08f)
+                drawLine(line, Offset(x, 0f), Offset(x, size.height), DsSpace.borderWidth1.toPx(), alpha = 0.08f)
                 x += gap
             }
         }

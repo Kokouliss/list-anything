@@ -73,6 +73,7 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import ds.tokens.DsSpace
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -154,7 +155,7 @@ private fun Widget(ref: ListRef?, loaded: Loaded?) {
             .appWidgetBackground()
             .background(GlanceTheme.colors.surface)
             .widgetCorners()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = DsSpace.space12, vertical = DsSpace.space8),
     ) {
         when {
             ref == null -> Text(
@@ -176,12 +177,12 @@ private fun Widget(ref: ListRef?, loaded: Loaded?) {
                     Image(
                         provider = ImageProvider(CoreR.drawable.core_ui_ic_add),
                         contentDescription = context.getString(R.string.widget_add),
-                        modifier = GlanceModifier.padding(8.dp).clickable(actionStartActivity(context.openList(ref, adding = true))),
+                        modifier = GlanceModifier.padding(DsSpace.space8).clickable(actionStartActivity(context.openList(ref, adding = true))),
                         colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
                     )
                 }
                 if (loaded.items.isEmpty()) {
-                    Text(context.getString(R.string.widget_all_done), GlanceModifier.padding(vertical = 8.dp), hint)
+                    Text(context.getString(R.string.widget_all_done), GlanceModifier.padding(vertical = DsSpace.space8), hint)
                 } else {
                     LazyColumn {
                         items(loaded.items, itemId = { it.id.hashCode().toLong() }) { item ->

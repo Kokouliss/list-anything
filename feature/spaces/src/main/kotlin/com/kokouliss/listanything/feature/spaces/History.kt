@@ -29,6 +29,7 @@ import com.kokouliss.listanything.core.ui.component.LoadingBox
 import com.kokouliss.listanything.core.ui.component.ruledLine
 import com.kokouliss.listanything.core.ui.component.ruledPaper
 import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
+import ds.tokens.DsSpace
 
 /** The space's history, newest first, from `forMember`. Null while it is still loading. */
 @Composable
@@ -46,7 +47,7 @@ internal fun HistoryTab(lines: List<Activity>?, now: Long = System.currentTimeMi
         // Written on the paper like the lists of the first tab: each line of the history sits on its own rule.
         else -> {
             val rule = MaterialTheme.colorScheme.outlineVariant
-            LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
+            LazyColumn(contentPadding = PaddingValues(bottom = DsSpace.space16)) {
                 items(lines, key = { it.id }) {
                     Box(Modifier.animateItem().fillMaxWidth().ruledLine(rule)) { HistoryRow(it, now, photos[it.byId]) }
                 }

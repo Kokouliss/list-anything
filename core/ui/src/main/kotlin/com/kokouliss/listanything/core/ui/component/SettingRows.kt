@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import ds.tokens.DsSpace
 
 /** A setting as one row: its name, what it is set to, and an icon that says what a tap does. */
 @Composable
@@ -35,7 +36,7 @@ fun SettingRow(
     role: Role = Role.Button,
     @DrawableRes icon: Int? = null,
     hint: String? = null,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = DsSpace.space16, vertical = DsSpace.space12),
 ) {
     Row(
         modifier.fillMaxWidth().clickable(role = role, onClick = onClick).padding(contentPadding),
@@ -43,8 +44,8 @@ fun SettingRow(
     ) {
         val quiet = MaterialTheme.colorScheme.onSurfaceVariant
         // Decoration: the title next to it says the same.
-        icon?.let { AppIcon(it, null, Modifier.padding(end = 16.dp), tint = quiet) }
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+        icon?.let { AppIcon(it, null, Modifier.padding(end = DsSpace.space16), tint = quiet) }
+        Column(Modifier.weight(1f).padding(end = DsSpace.space16)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
             hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet) }
@@ -63,7 +64,7 @@ fun <T> ChoiceRow(
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int? = null,
     hint: String? = null,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = DsSpace.space16, vertical = DsSpace.space12),
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {

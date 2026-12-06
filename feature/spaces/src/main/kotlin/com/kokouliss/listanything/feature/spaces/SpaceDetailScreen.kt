@@ -69,7 +69,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -107,6 +106,7 @@ import com.kokouliss.listanything.core.ui.component.TornPaper
 import com.kokouliss.listanything.core.ui.component.EmptyState
 import com.kokouliss.listanything.core.ui.component.InitialAvatar
 import com.kokouliss.listanything.core.ui.component.ListEditorDialog
+import com.kokouliss.listanything.core.ui.component.ListIcon
 import com.kokouliss.listanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.listanything.core.ui.component.PopIn
 import com.kokouliss.listanything.core.ui.component.TextInputDialog
@@ -462,7 +462,7 @@ private fun ListOfLists(lists: List<SharedList>, progress: Map<String, ListProgr
                 ListItem(
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     // The icon is decoration; a screen reader gets the name alone.
-                    leadingContent = { Text(list.emoji, Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.headlineSmall) },
+                    leadingContent = { ListIcon(list.emoji) },
                     headlineContent = {
                         Text(
                             list.name,

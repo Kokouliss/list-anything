@@ -113,7 +113,7 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
         entries.forMember(
             userId = state.currentUserId,
             names = state.space.members.associate { it.id to it.name },
-            listNames = state.lists.associate { it.id to "${it.emoji} ${it.name}".trim() },
+            listNames = state.lists.associate { it.id to it.name },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

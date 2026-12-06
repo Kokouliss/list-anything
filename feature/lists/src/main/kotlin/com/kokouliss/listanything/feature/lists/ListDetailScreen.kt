@@ -753,13 +753,7 @@ internal fun ListDetailScreen(
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = paper),
                     title = {
-                        Text(
-                            ready?.list?.let { "${it.emoji} ${it.name}" }.orEmpty(),
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            // The icon is decoration; a screen reader gets the name alone.
-                            modifier = Modifier.semantics { contentDescription = listName },
-                        )
+                        Text(listName, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     },
                     navigationIcon = { BackButton(onBack) },
                     actions = {
@@ -2024,7 +2018,7 @@ private fun ListSettingsSheet(state: ListDetailUiState.Ready, onAction: (ListDet
             var renaming by rememberSaveable { mutableStateOf(false) }
             SettingRow(
                 title = stringResource(R.string.feature_lists_name_and_icon),
-                value = "${list.emoji} ${list.name}",
+                value = list.name,
                 trailingIcon = AppIcons.Edit,
                 onClick = { renaming = true },
                 contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),

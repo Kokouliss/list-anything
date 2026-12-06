@@ -138,8 +138,8 @@ fun ConfirmDialog(
     )
 }
 
-/** Emoji a list can use as its icon. The first one is the default. */
-val ListEmojis = listOf("📝", "🛒", "🍽️", "🎁", "✅", "✈️", "🏠", "🎬", "📚", "💊", "🐾", "💡")
+/** The emoji a list can store as its icon, each drawn as one of [ListIcons]. The first one is the default. */
+val ListEmojis = ListIcons.keys.toList()
 
 /** The name of each kind of list, for the create dialog and the list settings. */
 fun ListKind.label(): Int = when (this) {
@@ -221,7 +221,7 @@ fun ListEditorDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ListEmojis.forEach { option ->
+                    ListIcons.forEach { (option, drawn) ->
                         val isSelected = option == emoji
                         Surface(
                             shape = CircleShape,
@@ -231,7 +231,8 @@ fun ListEditorDialog(
                                 .selectable(selected = isSelected, role = Role.RadioButton) { emoji = option },
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Text(option, style = MaterialTheme.typography.titleLarge)
+                                // A drawing has no name of its own, so each option says what it shows.
+                                AppIcon(drawn.first, stringResource(drawn.second))
                             }
                         }
                     }

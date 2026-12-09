@@ -39,6 +39,7 @@ import com.kokouliss.listanything.core.ui.theme.Motion
 import com.kokouliss.listanything.core.ui.theme.pageChange
 import com.kokouliss.listanything.core.ui.theme.rememberReducedMotion
 import com.kokouliss.listanything.feature.auth.FirstNamePrompt
+import com.kokouliss.listanything.feature.auth.HelpKey
 import com.kokouliss.listanything.feature.auth.ProfileKey
 import com.kokouliss.listanything.feature.auth.SignInRoute
 import com.kokouliss.listanything.feature.auth.profileEntries
@@ -185,7 +186,7 @@ private fun SignedInNavigation(launch: Launch, onLaunchHandled: () -> Unit) {
                 },
                 onPinToHome = if (canPin) { spaceId, listId -> pinListWidget(context, ListRef(spaceId, listId)) } else null,
             )
-            profileEntries(onBack = goBack)
+            profileEntries(onBack = goBack, onOpenHelp = { backStack.add(HelpKey) })
         },
     )
 }

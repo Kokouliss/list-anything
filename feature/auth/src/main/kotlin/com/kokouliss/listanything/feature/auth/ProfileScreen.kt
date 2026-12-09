@@ -1,5 +1,8 @@
 package com.kokouliss.listanything.feature.auth
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -20,7 +23,11 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -84,6 +91,7 @@ private val NightModes = listOf(
 @Composable
 internal fun ProfileRoute(
     onBack: () -> Unit,
+    onOpenHelp: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel(),
     nameViewModel: NameViewModel = hiltViewModel(),
 ) {
@@ -130,6 +138,7 @@ internal fun ProfileRoute(
         onChangeName = nameViewModel::open,
         photoFailed = photoFailed,
         onSetPhoto = viewModel::setPhoto,
+        onOpenHelp = onOpenHelp,
     )
     NameDialog(nameState, user?.name, onSave = nameViewModel::save, onClose = nameViewModel::close)
 }
@@ -153,8 +162,10 @@ internal fun ProfileScreen(
     onChangeName: () -> Unit = {},
     photoFailed: Boolean = false,
     onSetPhoto: (photoUri: String?) -> Unit = {},
+    onOpenHelp: () -> Unit = {},
 ) {
     val title = stringResource(R.string.feature_auth_profile_title)
+    val snackbarHostState = remember { SnackbarHostState() }
     // The system's own photo picker, which needs no permission.
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) onSetPhoto(uri.toString())
@@ -172,6 +183,7 @@ internal fun ProfileScreen(
                 navigationIcon = { BackButton(onBack) },
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         Column(Modifier.padding(padding).pageWidth().verticalScroll(rememberScrollState())) {
             val name = user?.name.orEmpty()
@@ -246,6 +258,9 @@ internal fun ProfileScreen(
                 supportingContent = { Text(stringResource(R.string.feature_auth_daily_reminder_hint)) },
                 modifier = Modifier.clickable(role = Role.Button, onClick = { pickingHour = true }),
             )
+            HorizontalDivider(Modifier.padding(top = DsSpace.space8))
+
+            AboutRows(snackbarHostState, onOpenHelp)
             HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
             ListItem(
@@ -354,6 +369,53 @@ internal fun ProfileScreen(
             onDismiss = { confirmSignOut = false },
         )
     }
+}
+
+/** Help, the store page and the legal pages: the rows about the app, not about the account. */
+@Composable
+private fun AboutRows(snackbarHostState: SnackbarHostState, onOpenHelp: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val noApp = stringResource(R.string.feature_auth_no_app)
+    val start = { intent: Intent ->
+        try {
+            context.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            scope.launch { snackbarHostState.showSnackbar(noApp) }
+        }
+    }
+    val open = { url: String -> start(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    // On a phone with Google Play this link opens the Play app on the page where stars are given.
+    val storePage = "https://play.google.com/store/apps/details?id=${context.packageName}"
+    val shareText = stringResource(R.string.feature_auth_share_app_text, storePage)
+    val privacyUrl = stringResource(R.string.feature_auth_privacy_url)
+    val termsUrl = stringResource(R.string.feature_auth_terms_url)
+    AboutRow(AppIcons.Help, R.string.feature_auth_help, onClick = onOpenHelp)
+    AboutRow(AppIcons.Star, R.string.feature_auth_rate, leavesApp = true) { open(storePage) }
+    AboutRow(AppIcons.Share, R.string.feature_auth_share_app) {
+        start(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText), null))
+    }
+    AboutRow(AppIcons.Policy, R.string.feature_auth_privacy, leavesApp = true) { open(privacyUrl) }
+    AboutRow(AppIcons.Description, R.string.feature_auth_terms, leavesApp = true) { open(termsUrl) }
+}
+
+@Composable
+private fun AboutRow(@DrawableRes icon: Int, @StringRes title: Int, leavesApp: Boolean = false, onClick: () -> Unit) {
+    ListItem(
+        leadingContent = { AppIcon(icon, null) },
+        headlineContent = { Text(stringResource(title)) },
+        // Says before the tap that the row leaves the app; a screen reader hears it in the click label.
+        trailingContent = if (leavesApp) {
+            { AppIcon(AppIcons.OpenInNew, null) }
+        } else {
+            null
+        },
+        modifier = Modifier.clickable(
+            role = Role.Button,
+            onClickLabel = if (leavesApp) stringResource(R.string.feature_auth_open_outside) else null,
+            onClick = onClick,
+        ),
+    )
 }
 
 @PreviewLightDark

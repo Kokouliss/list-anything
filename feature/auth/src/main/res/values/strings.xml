@@ -67,4 +67,38 @@
     <string name="feature_auth_daily_reminder">Items due today, at %1$s</string>
     <string name="feature_auth_daily_reminder_hint">One notification a day, on days when something is due.</string>
     <string name="feature_auth_remind_at">Remind me at</string>
+    <!-- The rows about the app, in the settings. -->
+    <string name="feature_auth_help">Help</string>
+    <string name="feature_auth_rate">Rate List Anything</string>
+    <string name="feature_auth_share_app">Share List Anything</string>
+    <string name="feature_auth_share_app_text">I keep my lists in List Anything and share them with the people I know. Try it: %1$s</string>
+    <string name="feature_auth_privacy">Privacy policy</string>
+    <string name="feature_auth_terms">Terms of use</string>
+    <!-- Read out after "double tap to", for a row that opens the browser or Google Play. -->
+    <string name="feature_auth_open_outside">open outside the app</string>
+    <string name="feature_auth_no_app">No app on this phone can open that.</string>
+    <!-- The pages hold English first and Greek under the #el anchor, so the Greek file links there. -->
+    <string name="feature_auth_privacy_url">https://anykind-apps.com/list-anything-privacy/</string>
+    <string name="feature_auth_terms_url">https://anykind-apps.com/list-anything-terms/</string>
+    <!-- Help. The answers name buttons of the app in quotes: change them when a button is renamed. -->
+    <string name="feature_auth_help_q_space">What is a space?</string>
+    <string name="feature_auth_help_a_space">A space is a group of people who share lists. Make one for home, one for a trip, one for work. Everyone in a space sees its lists, chat, drawings and history.</string>
+    <string name="feature_auth_help_q_invite">How do I share my lists with someone?</string>
+    <string name="feature_auth_help_a_invite">Open the space and tap “Members and invites”, the two people at the top. Send the invite code, show the QR code, or invite someone by their email address. The other person opens the app and taps “Join with a code”.</string>
+    <string name="feature_auth_help_q_offline">Does it work without internet?</string>
+    <string name="feature_auth_help_a_offline">Yes. Your changes are saved on the phone and go out when the connection is back.</string>
+    <string name="feature_auth_help_q_remind">How do I set a reminder?</string>
+    <string name="feature_auth_help_a_remind">Open an item and tap “Add a due date”, then “Remind me” to pick a time. If you don\'t see “Add a due date”, tap the three dots on the list, open “List settings” and turn on “Due dates” under “This list uses”. Settings also sends one notification a day for the items due that day.</string>
+    <string name="feature_auth_help_q_quiet">How do I get fewer notifications?</string>
+    <string name="feature_auth_help_a_quiet">Open the list, tap the three dots, then “List settings”, and turn on “Quiet list”. It silences that list for you only.</string>
+    <string name="feature_auth_help_q_deleted">I deleted something by mistake</string>
+    <string name="feature_auth_help_a_deleted">Tap “Undo” right after you delete. Later, look at the bottom of the list: if “Keep deleted items” is on in “List settings”, deleted items wait there and anyone can bring them back.</string>
+    <string name="feature_auth_help_q_receipt">Where does the photo of my receipt go?</string>
+    <string name="feature_auth_help_a_receipt">Nowhere. “Check the receipt” reads the photo on your phone and then deletes it.</string>
+    <string name="feature_auth_help_q_home">Can I put a list on my home screen?</string>
+    <string name="feature_auth_help_a_home">Yes, on most phones. Open the list, tap the three dots and choose “Add to home screen”. You can check items off from there.</string>
+    <string name="feature_auth_help_q_account">How do I delete my account?</string>
+    <string name="feature_auth_help_a_account">Go to Settings and tap “Delete account”. You leave every space. A space with no other member is deleted with its lists. A space you share carries on without you.</string>
+    <string name="feature_auth_help_q_more">Need something else?</string>
+    <string name="feature_auth_help_a_more">Write to info@anykind-apps.com and we will help.</string>
 </resources>

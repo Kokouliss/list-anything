@@ -97,6 +97,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -2197,7 +2198,13 @@ private fun ItemEditorSheet(
     onOpenInMaps: () -> Unit,
     onOpenLink: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, shape = TornPaper, containerColor = MaterialTheme.colorScheme.surfaceBright) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        // Half open, the sheet's lower fields sat under the navigation bar and the keyboard.
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = TornPaper,
+        containerColor = MaterialTheme.colorScheme.surfaceBright,
+    ) {
         Box {
             SheetContent(item, state, snackbarHostState, onAction, onTakePhoto, onChoosePhoto, onPickPlace, onOpenInMaps, onOpenLink)
             SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))

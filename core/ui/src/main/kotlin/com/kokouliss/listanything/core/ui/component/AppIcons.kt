@@ -33,7 +33,11 @@ object AppIcons {
     val Hand = R.drawable.core_ui_ic_back_hand
     val Group = R.drawable.core_ui_ic_group
     val GroupAdd = R.drawable.core_ui_ic_group_add
+    val Description = R.drawable.core_ui_ic_description
+    val Help = R.drawable.core_ui_ic_help
     val History = R.drawable.core_ui_ic_history
+    val Policy = R.drawable.core_ui_ic_policy
+    val Star = R.drawable.core_ui_ic_star
     val Image = R.drawable.core_ui_ic_image
     val Language = R.drawable.core_ui_ic_language
     val Link = R.drawable.core_ui_ic_link

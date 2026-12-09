@@ -8,8 +8,15 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object ProfileKey : NavKey
 
-fun EntryProviderScope<NavKey>.profileEntries(onBack: () -> Unit) {
+/** The common questions, opened from the settings. */
+@Serializable
+data object HelpKey : NavKey
+
+fun EntryProviderScope<NavKey>.profileEntries(onBack: () -> Unit, onOpenHelp: () -> Unit) {
     entry<ProfileKey> {
-        ProfileRoute(onBack = onBack)
+        ProfileRoute(onBack = onBack, onOpenHelp = onOpenHelp)
+    }
+    entry<HelpKey> {
+        HelpScreen(onBack = onBack)
     }
 }

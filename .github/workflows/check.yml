@@ -1,0 +1,62 @@
+# Every pull request runs the unit tests, Android Lint, the Firestore rules tests and the Cloud
+# Functions tests, so a change that breaks one shows red before it is merged. The Release APK
+# workflow still builds and publishes the app on each merge to main.
+name: Check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to the same pull request stops the run of the push before it.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Unit tests and lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      # Debug unit tests of every Android module, the tests of the plain Kotlin module, and lint on
+      # the app, which checks its dependencies too (checkDependencies in build-logic).
+      - run: ./gradlew testDebugUnitTest :core:domain:test :app:lint --continue
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-and-lint-reports
+          path: |
+            **/build/reports/tests/
+            **/build/reports/lint-results*.html
+            **/build/test-results/
+          if-no-files-found: ignore
+
+  firebase:
+    name: Rules and functions tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The Firestore emulator runs on Java.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            firebase/package-lock.json
+            firebase/functions/package-lock.json
+      - run: npm ci && npm test
+        working-directory: firebase
+      - run: npm ci && npm test
+        working-directory: firebase/functions

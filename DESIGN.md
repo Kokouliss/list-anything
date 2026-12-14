@@ -512,7 +512,7 @@ Every rule, with its values, reasons and sources: `opendesigner/standards.md` (i
 
 ## Motion
 
-> Zoom: sketch (0 of 3), 3 decisions in this area. To zoom in, answer Q-motion-01.
+> Zoom: sketch (0 of 3), 5 decisions in this area. To zoom in, answer Q-motion-01.
 <!-- od:zoom area=motion level=0 -->
 
 **Most movements take 200ms.** They turn into fades when a person asks for less motion.
@@ -533,6 +533,8 @@ Designers: motion system: duration, easing, springs · Code: `motion.duration.*,
 | `motion.duration.medium-exit` | 160ms | derived: about 0.8 x medium |
 | `motion.duration.long-exit` | 200ms | derived: about 0.8 x long |
 | `motion.duration.drawer` | 500ms | set by house standard STD-enter-exit-origin-41 |
+| `motion.duration.dust-frame` | 33ms | your value |
+| `motion.duration.dust-loop` | 12000ms | your value |
 | `motion.duration.float-period` | 3600ms | your value |
 | `motion.duration.loader-loop` | 1000ms | your value |
 | `motion.duration.modal` | 250ms | set by house standard STD-enter-exit-origin-11 |
@@ -547,7 +549,7 @@ Designers: motion system: duration, easing, springs · Code: `motion.duration.*,
 - Springs are stored as damping and stiffness in `$extensions.opendesigner.spring` because DTCG 2025.10 has no spring type.
 - Haptics: medium intensity where the platform has them; sound: hook H-sound is pending.
 
-Decisions: D-0006 (34 values, standards), D-0010 (overrides.motion.duration.float-period), D-0011 (overrides.motion.float-reach), D-0012 (overrides.motion.duration.loader-loop).
+Decisions: D-0006 (34 values, standards), D-0010 (overrides.motion.duration.float-period), D-0011 (overrides.motion.float-reach), D-0012 (overrides.motion.duration.loader-loop), D-0057 (overrides.motion.duration.dust-loop), D-0058 (overrides.motion.duration.dust-frame).
 
 </details>
 
@@ -688,7 +690,7 @@ Decisions: D-0003 (answers.Q-plat-01).
 
 ## Decisions
 
-**56 decisions so far.** Each one says who set it and why.
+**58 decisions so far.** Each one says who set it and why.
 Designers: decision history with reasons · Code: `opendesigner/decisions.md`
 
 <details><summary>More</summary>
@@ -738,7 +740,7 @@ Your own decisions first (the newest value per path), then your changes to stand
 | D-0044 | `color.border.default` | {"colorSpace": "srgb", "components": [0.3725, 0.3529, 0.3059], "hex": "#5f5a4e"} | reference | the app's hand-picked outline by day |
 | D-0045 | `dark:color.border.default` | {"colorSpace": "srgb", "components": [0.6314, 0.6078, 0.5569], "hex": "#a19b8e"} | reference | the app's hand-picked outline at night |
 
-13 more in the full log.
+15 more in the full log.
 
 </details>
 
@@ -748,7 +750,7 @@ Your own decisions first (the newest value per path), then your changes to stand
 
 - Still defaults (zoom 0, sketch): Colors, Typography, Layout, Elevation & Depth, Shapes, Components, Motion, Modes and Themes, Iconography and Imagery, Content and Voice, Accessibility, Platforms and Devices
 - Assets not final: Logo, wordmark, symbol, lockups (H-logo): pending; App icon (H-appicon): pending; Favicon set (H-favicon): pending; Custom icons, pictograms, spot icons (H-icons): pending; Illustration, characters, empty-state art (H-illus): pending; Photography and art direction (H-photo): pending; Brand typeface files (H-type): pending; Fixed brand colors (H-color): pending; Motion signature and rich media (H-motion): pending; Graphic devices, patterns, textures, brand gradients, signature shape (H-motif): pending; UI sounds and sonic logo (H-sound): pending; Custom haptic patterns (H-haptic): pending; Voice and tone guide (H-voice): pending; Brand guidelines PDF (H-brandbook): pending
-- Answers taken on assumption or delegated: context.product (assumed), answers.Q-plat-01 (assumed), answers.Q-theme-01 (assumed), answers.Q-scope-07 (assumed), overrides.motion.duration.float-period (assumed), overrides.motion.float-reach (assumed), overrides.component.sheet.tear-bite (assumed), overrides.component.sheet.tear-pitch (assumed)
+- Answers taken on assumption or delegated: context.product (assumed), answers.Q-plat-01 (assumed), answers.Q-theme-01 (assumed), answers.Q-scope-07 (assumed), overrides.motion.duration.float-period (assumed), overrides.motion.float-reach (assumed), overrides.component.sheet.tear-bite (assumed), overrides.component.sheet.tear-pitch (assumed), overrides.motion.duration.dust-loop (assumed), overrides.motion.duration.dust-frame (assumed)
 - Waivers: none.
 - Licence risks: none found.
 - Validation: 0 errors, 0 warnings.

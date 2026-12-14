@@ -37,6 +37,12 @@ object Motion {
     /** How far a floating bubble rises and falls, in dp. */
     const val FLOAT_REACH = 5f
 
+    /** One round of the dust over an old item. Every speck falls and sways a whole number of times in it. */
+    const val DUST_LOOP = 12_000L
+
+    /** Dust drifts slowly, so it is drawn again this often, about 30 times a second, not on every frame. */
+    const val DUST_FRAME = 33L
+
     /** Fast at first, then settling. */
     val Enter = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
 
@@ -63,14 +69,17 @@ fun pageChange(forward: Boolean, slide: Boolean = true): ContentTransform {
 @Composable
 fun rememberReducedMotion(): Boolean = remember { !ValueAnimator.areAnimatorsEnabled() }
 
-/** Milliseconds since its first frame, for motion that never ends. Stays 0 while [moving] is false. */
+/**
+ * Milliseconds since its first frame, for motion that never ends. Stays 0 while [moving] is false.
+ * With a [step], it changes only that often, so slow motion is not drawn on every frame.
+ */
 @Composable
-fun rememberEndlessMillis(moving: Boolean): LongState {
+fun rememberEndlessMillis(moving: Boolean, step: Long = 1): LongState {
     val millis = remember { mutableLongStateOf(0L) }
     // Counted from its own first frame, so a loader always starts at the start of its loop.
     if (moving) LaunchedEffect(Unit) {
         val start = withInfiniteAnimationFrameMillis { it }
-        while (true) withInfiniteAnimationFrameMillis { millis.longValue = it - start }
+        while (true) withInfiniteAnimationFrameMillis { millis.longValue = (it - start) / step * step }
     }
     return millis
 }

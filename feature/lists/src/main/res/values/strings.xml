@@ -211,7 +211,7 @@
     <string name="feature_lists_background_picture">A picture from your phone</string>
     <string name="feature_lists_picture_failed">Could not use that picture. Try another one.</string>
     <string name="feature_lists_aging">Show how long items wait</string>
-    <string name="feature_lists_aging_hint">Items left open for days yellow, gather dust and curl. For everyone.</string>
+    <string name="feature_lists_aging_hint">Items left open for days yellow, gather dust and grow a cobweb. For everyone.</string>
     <plurals name="feature_lists_waiting">
         <item quantity="one">Waiting for %1$d day</item>
         <item quantity="other">Waiting for %1$d days</item>

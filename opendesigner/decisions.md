@@ -576,3 +576,13 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 - reason: his answer on the audience in November 2026
 - quote: "private use first"
 - previous value: ""
+
+## D-0057 · overrides.motion.duration.dust-loop = {"value": 12000, "unit": "ms"}
+- set_by: assumed · locked: no · date: 2026-12-14 · supersedes: none · source_ref: none
+- reason: One round of the dust drifting down over an item that has waited. Every speck falls once or twice in it, slowly enough to read as dust settling, and the loop has no seam.
+- new duration token in primitives.tokens.json
+
+## D-0058 · overrides.motion.duration.dust-frame = {"value": 33, "unit": "ms"}
+- set_by: assumed · locked: no · date: 2026-12-14 · supersedes: none · source_ref: none
+- reason: How often the drifting dust is drawn again: about 30 times a second. It moves slowly, so drawing it on every frame of a fast screen would only cost battery.
+- new duration token in primitives.tokens.json

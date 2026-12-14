@@ -3059,6 +3059,32 @@
           }
         }
       },
+      "dust-frame": {
+        "$value": {
+          "value": 33,
+          "unit": "ms"
+        },
+        "$type": "duration",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
+      },
+      "dust-loop": {
+        "$value": {
+          "value": 12000,
+          "unit": "ms"
+        },
+        "$type": "duration",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
+      },
       "float-period": {
         "$value": {
           "value": 3600,

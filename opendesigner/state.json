@@ -665,6 +665,14 @@
         0.2
       ],
       "hex": "#2b2d33"
+    },
+    "motion.duration.dust-loop": {
+      "value": 12000,
+      "unit": "ms"
+    },
+    "motion.duration.dust-frame": {
+      "value": 33,
+      "unit": "ms"
     }
   },
   "answers": {
@@ -836,7 +844,7 @@
   "taste": {},
   "research": {},
   "hashes": {
-    "DESIGN.md": "c11af86a3ddeaea0",
+    "DESIGN.md": "86845cce69f4c4d5",
     "PRODUCT.md": "90e48be62683121f"
   },
   "exports": {
@@ -3168,5 +3176,12 @@
       "by": "owner",
       "date": "2026-12-06"
     }
-  ]
+  ],
+  "checkins": {
+    "last": {
+      "date": "2026-12-14",
+      "decisions": 57,
+      "rounds": 1
+    }
+  }
 }

@@ -226,6 +226,8 @@ import com.kokouliss.listanything.core.ui.theme.ColorNames
 import com.kokouliss.listanything.core.ui.theme.listPaper
 import com.kokouliss.listanything.core.ui.theme.marginLineColor
 import com.kokouliss.listanything.core.ui.theme.pictureVeil
+import com.kokouliss.listanything.core.ui.theme.rememberEndlessMillis
+import com.kokouliss.listanything.core.ui.theme.rememberReducedMotion
 import ds.tokens.DsSpace
 import java.io.File
 import java.time.Instant
@@ -245,7 +247,7 @@ internal const val MAX_PLACE_NAME_LENGTH = 80
 private const val MILLIS_PER_DAY = 86_400_000L
 
 /** Where the red margin line of the page runs: right after the checkboxes. */
-private val PageMargin = 52.dp
+internal val PageMargin = 52.dp
 
 /** The room between the margin line and the writing, about what the checkbox leaves on its side. */
 private val MarginGap = DsSpace.space12
@@ -1134,6 +1136,11 @@ private fun ItemList(
 
     // When the items were last looked at; a row ages no further while the screen is open.
     val now = remember(state.items) { System.currentTimeMillis() }
+    // One clock for all the dust on the page. It runs only while something is old, and not on a phone with animations off.
+    val still = rememberReducedMotion()
+    val dusty = showsAge && rows.any { it.wear(now) > 0f }
+    val dustClock = rememberEndlessMillis(moving = dusty && !still, step = Motion.DUST_FRAME)
+    val dustMillis = if (still) null else { { dustClock.longValue } }
     // Plain paper has no lines under its rows either.
     val ruleColor = if (paper == Paper.Plain) Color.Transparent else MaterialTheme.colorScheme.outlineVariant
     val marginColor = marginLineColor()
@@ -1258,6 +1265,7 @@ private fun ItemList(
                             memberPhotos = state.memberPhotos,
                             isFlashing = item.id == flashItemId,
                             wear = if (showsAge) item.wear(now) else 0f,
+                            dustMillis = dustMillis,
                             now = now,
                             modifier = rowModifier.background(
                                 if (seeThrough && dismiss.dismissDirection == SwipeToDismissBoxValue.Settled) Color.Transparent else rowPaper,
@@ -1433,6 +1441,8 @@ private fun ItemRow(
     isFlashing: Boolean = false,
     /** How long the item has waited, from 0 (new) to 1 (as old as it gets). */
     wear: Float = 0f,
+    /** The clock the dust in the air over an old item moves by. Null on a phone with animations off. */
+    dustMillis: (() -> Long)? = null,
     now: Long = 0L,
 ) {
     // A found row lights up and fades back to the paper.
@@ -1447,7 +1457,7 @@ private fun ItemRow(
     Row(
         modifier
             .fillMaxWidth()
-            .aged(wear, item.id.hashCode(), MaterialTheme.colorScheme)
+            .aged(wear, item.id.hashCode(), MaterialTheme.colorScheme, dustMillis)
             .then(if (wear > 0f) Modifier.semantics { stateDescription = waiting } else Modifier)
             .background(flash)
             // In the shop the row itself is the box to tick; the checkbox inside says what it is.

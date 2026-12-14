@@ -348,6 +348,8 @@ object DsType {
 object DsMotion {
     const val toastDurationMs = 4000
     const val durationDrawerMs = 500
+    const val durationDustFrameMs = 33
+    const val durationDustLoopMs = 12000
     const val durationExtraMs = 660
     const val durationFloatPeriodMs = 3600
     const val durationInstantMs = 0

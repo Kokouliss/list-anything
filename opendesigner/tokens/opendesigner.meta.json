@@ -779,6 +779,20 @@
       },
       "override": true
     },
+    "motion.duration.dust-frame": {
+      "value": {
+        "value": 33,
+        "unit": "ms"
+      },
+      "override": true
+    },
+    "motion.duration.dust-loop": {
+      "value": {
+        "value": 12000,
+        "unit": "ms"
+      },
+      "override": true
+    },
     "motion.duration.float-period": {
       "value": {
         "value": 3600,
@@ -3986,6 +4000,8 @@
     "primitives.tokens.json:font.size.input",
     "semantic.tokens.json:motion.blur.crossfade",
     "primitives.tokens.json:motion.duration.drawer",
+    "primitives.tokens.json:motion.duration.dust-frame",
+    "primitives.tokens.json:motion.duration.dust-loop",
     "primitives.tokens.json:motion.duration.float-period",
     "primitives.tokens.json:motion.duration.instant",
     "primitives.tokens.json:motion.duration.loader-loop",
@@ -4123,12 +4139,12 @@
       "S-L15-038"
     ]
   },
-  "stateHash": "8c8978223a688257",
+  "stateHash": "d6164dd179242102",
   "fileHashes": {
     "motion.reduced.tokens.json": "d646a96de314ea27",
     "motion.standard.tokens.json": "74134143dccc82a3",
     "opendesigner.resolver.json": "823c92929abfd176",
-    "primitives.tokens.json": "7866096c56692c14",
+    "primitives.tokens.json": "09ebcd17b48bc704",
     "semantic.color.dark.tokens.json": "94c6c8b8dee763dd",
     "semantic.color.light.tokens.json": "9a5c63623a76f795",
     "semantic.density.comfortable.tokens.json": "8c5970452704eeb0",

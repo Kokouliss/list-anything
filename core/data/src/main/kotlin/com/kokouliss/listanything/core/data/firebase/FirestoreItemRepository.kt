@@ -169,6 +169,40 @@ internal class FirestoreItemRepository @Inject constructor(
     override suspend fun setOrder(list: ListRef, itemId: String, order: Double) =
         setField(list, itemId, Fields.ORDER, order)
 
+    override suspend fun setOrders(list: ListRef, orders: Map<String, Double>) = batched(list, orders.keys, "move section") { id ->
+        mapOf(Fields.ORDER to orders.getValue(id))
+    }
+
+    // The three below are written on their own: until the rules that know these fields are published, only they are turned down.
+    override suspend fun setPinned(list: ListRef, itemId: String, pinned: Boolean) =
+        setField(list, itemId, Fields.PINNED, true.takeIf { pinned })
+
+    override suspend fun setProgress(list: ListRef, itemId: String, progress: Int?) =
+        setField(list, itemId, Fields.PROGRESS, progress?.coerceIn(0, 100))
+
+    override suspend fun setArchived(list: ListRef, itemIds: List<String>, archived: Boolean) = batched(list, itemIds, "archive section") {
+        mapOf(Fields.ARCHIVED to if (archived) true else FieldValue.delete())
+    }
+
+    override suspend fun addCopies(list: ListRef, items: List<ListItem>) {
+        val user = auth.requireUser()
+        items.chunked(450).forEach { chunk ->
+            val batch = db.batch()
+            chunk.forEach { batch.set(db.items(list).document(), it.copyMap(user)) }
+            batch.commit().logFailure("copy items")
+        }
+        activity.note(list, ActivityKind.ADDED, items.filter { !it.isHeader }.map { it.text })
+    }
+
+    /** One write for many rows, in batches under Firestore's 500-write limit. */
+    private fun batched(list: ListRef, itemIds: Collection<String>, action: String, fields: (itemId: String) -> Map<String, Any>) {
+        itemIds.chunked(450).forEach { chunk ->
+            val batch = db.batch()
+            chunk.forEach { batch.update(item(list, it), fields(it)) }
+            batch.commit().logFailure(action)
+        }
+    }
+
     override suspend fun setClaimed(list: ListRef, itemId: String, claimed: Boolean) {
         val user = auth.requireUser()
         item(list, itemId)
@@ -186,6 +220,8 @@ internal class FirestoreItemRepository @Inject constructor(
         val spaces = db.collection(Collections.SPACES).whereArrayContains(Fields.MEMBER_IDS, userId).get().await()
         return spaces.documents.flatMap { space ->
             space.reference.collection(Collections.LISTS).get().await().documents.flatMap { list ->
+                // A list in the trash or put away for everyone reminds nobody.
+                if (list.get(Fields.DELETED_AT) != null || list.getBoolean(Fields.ARCHIVED) == true) return@flatMap emptyList()
                 // A quiet list reminds nobody who muted it.
                 if ((list.get(Fields.MUTED_BY) as? List<*>)?.contains(userId) == true) return@flatMap emptyList()
                 list.reference.collection(Collections.ITEMS)
@@ -199,7 +235,7 @@ internal class FirestoreItemRepository @Inject constructor(
                         uncheckForNextRound(ref, item, back)
                         item.copy(isChecked = false, dueDay = back)
                     }
-                    .filter { !it.isChecked && !it.isDeleted }
+                    .filter { !it.isChecked && !it.isDeleted && !it.isArchived }
             }
         }
     }

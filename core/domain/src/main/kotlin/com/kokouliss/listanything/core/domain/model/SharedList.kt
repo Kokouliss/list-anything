@@ -36,7 +36,13 @@ data class SharedList(
     val hasPicture: Boolean = false,
     /** Open items show how long they have waited. */
     val showsAge: Boolean = true,
+    /** Put away for everyone in the space: off the page of lists until someone brings it back. */
+    val isArchived: Boolean = false,
+    /** When the list was thrown away. Set while it waits in the trash of its space. */
+    val deletedAtMillis: Long? = null,
 ) {
+    val isDeleted: Boolean get() = deletedAtMillis != null
+
     /** What the list is set up for, read from its features. A mix nobody named counts as everything. */
     val kind: ListKind get() = ListKind.entries.firstOrNull { it.features == features } ?: ListKind.EVERYTHING
 }
@@ -57,10 +63,20 @@ enum class ListFeature(val key: String) {
     VOICE("voice"),
     CLAIM("claim"),
     VOTE("vote"),
+
+    /** The due day is shown as days left or days since: a list of birthdays, trips and other days to count. */
+    COUNTDOWN("countdown"),
 }
 
-/** What a list has when nobody chose: all but the votes, which a list gets only when someone turns them on. */
-val DEFAULT_FEATURES: Set<ListFeature> = ListFeature.entries.toSet() - ListFeature.VOTE
+/** A list thrown away stays in the trash of its space this long, then goes for good. */
+const val TRASH_DAYS = 30
+
+/** The lists in the trash whose [TRASH_DAYS] are over. */
+fun List<SharedList>.expiredTrash(nowMillis: Long): List<SharedList> =
+    filter { list -> list.deletedAtMillis?.let { it + TRASH_DAYS * 86_400_000L <= nowMillis } == true }
+
+/** What a list has when nobody chose: all but the votes and the counting of days, which a list gets only when someone turns them on. */
+val DEFAULT_FEATURES: Set<ListFeature> = ListFeature.entries.toSet() - ListFeature.VOTE - ListFeature.COUNTDOWN
 
 /** This list with [features]. A list that stops using votes cannot stay ordered by them. */
 fun SharedList.withFeatures(features: Set<ListFeature>): SharedList =
@@ -73,12 +89,20 @@ enum class ListKind(val emoji: String, val features: Set<ListFeature>) {
     WISH_LIST("🎁", setOf(ListFeature.PRICE, ListFeature.LINK, ListFeature.PHOTO, ListFeature.CLAIM)),
     PLACES("✈️", setOf(ListFeature.PLACE, ListFeature.LINK, ListFeature.PHOTO, ListFeature.VOICE)),
     NOTES("💡", emptySet()),
+    DATES("🎂", setOf(ListFeature.DUE_DATE, ListFeature.COUNTDOWN, ListFeature.PHOTO)),
     EVERYTHING("📝", DEFAULT_FEATURES),
 }
 
 enum class CheckedPlacement(val key: String) { BOTTOM("bottom"), IN_PLACE("inPlace"), HIDDEN("hidden") }
 
-enum class ListSort(val key: String) { MANUAL("manual"), ALPHABETICAL("alpha"), DUE_DATE("due"), VOTES("votes") }
+enum class ListSort(val key: String) {
+    MANUAL("manual"),
+    ALPHABETICAL("alpha"),
+    DUE_DATE("due"),
+    VOTES("votes"),
+    NEWEST("newest"),
+    PERSON("person"),
+}
 
 /** Address of a list. Items are always reached through their list. */
 data class ListRef(

@@ -149,6 +149,7 @@ fun ListKind.label(): Int = when (this) {
     ListKind.WISH_LIST -> R.string.core_ui_kind_wish_list
     ListKind.PLACES -> R.string.core_ui_kind_places
     ListKind.NOTES -> R.string.core_ui_kind_notes
+    ListKind.DATES -> R.string.core_ui_kind_dates
     ListKind.EVERYTHING -> R.string.core_ui_kind_everything
 }
 

@@ -71,6 +71,20 @@ object AppIcons {
     val ThumbDown = R.drawable.core_ui_ic_thumb_down
     val ThumbUp = R.drawable.core_ui_ic_thumb_up
     val Undo = R.drawable.core_ui_ic_undo
+    val Pin = R.drawable.core_ui_ic_keep
+    val Archive = R.drawable.core_ui_ic_archive
+    val Unarchive = R.drawable.core_ui_ic_unarchive
+    val Board = R.drawable.core_ui_ic_view_column
+    val Sync = R.drawable.core_ui_ic_sync
+    val Lock = R.drawable.core_ui_ic_lock
+    val TextSize = R.drawable.core_ui_ic_format_size
+    val ExpandMore = R.drawable.core_ui_ic_expand_more
+    val ExpandLess = R.drawable.core_ui_ic_expand_less
+    val Download = R.drawable.core_ui_ic_download
+    val New = R.drawable.core_ui_ic_new_releases
+    val Feedback = R.drawable.core_ui_ic_feedback
+    val Sound = R.drawable.core_ui_ic_volume_up
+    val Swipe = R.drawable.core_ui_ic_swipe
 
     // The icons a list can take, beside Notes, ShoppingCart, Gift and Checklist above.
     val Restaurant = R.drawable.core_ui_ic_restaurant

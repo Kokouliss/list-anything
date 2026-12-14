@@ -83,6 +83,7 @@ import com.kokouliss.listanything.core.ui.component.AppIcon
 import com.kokouliss.listanything.core.ui.component.AppIcons
 import com.kokouliss.listanything.core.ui.component.Doodle
 import com.kokouliss.listanything.core.ui.component.EmptyState
+import com.kokouliss.listanything.core.ui.devicePrefs
 import com.kokouliss.listanything.core.ui.component.InitialAvatar
 import com.kokouliss.listanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.listanything.core.ui.component.PopIn
@@ -136,6 +137,13 @@ internal fun SpacesRoute(
 
     UndoSnackbar(viewModel.declines, snackbarHostState) {
         resources.getString(R.string.feature_spaces_invitation_declined, it.name)
+    }
+    // Once, for someone with nothing yet. Not for someone who came by an invite: they are on their way into a space.
+    val ready = uiState as? SpacesUiState.Ready
+    if (ready != null && ready.spaces.isEmpty() && ready.invitations.isEmpty() && inviteCode == null &&
+        ready.join == JoinState.Idle && !devicePrefs().onboarded
+    ) {
+        FirstRunDialog()
     }
     LaunchedEffect(notice) {
         if (notice != null) {

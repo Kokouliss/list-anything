@@ -110,6 +110,8 @@ internal class FakeAuthRepository : AuthRepository {
     override suspend fun registerDevice() = Unit
     override suspend fun signOut() = Unit
     override suspend fun deleteAccount(idToken: String) = true
+    override suspend fun signInAsGuest() = true
+    override suspend fun keepGuestLists(idToken: String) = true
     override suspend fun signInWithEmail(email: String, password: String) = EmailAuthResult.Success
     override suspend fun createAccount(name: String, email: String, password: String) = EmailAuthResult.Success
     override suspend fun sendPasswordReset(email: String) = EmailAuthResult.Success

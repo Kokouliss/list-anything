@@ -1,0 +1,480 @@
+package com.kokouliss.listanything.feature.auth
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.text.format.DateUtils
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.core.app.NotificationManagerCompat
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.kokouliss.listanything.core.domain.model.exportJson
+import com.kokouliss.listanything.core.domain.model.readAll
+import com.kokouliss.listanything.core.domain.repository.ItemRepository
+import com.kokouliss.listanything.core.domain.repository.ListRepository
+import com.kokouliss.listanything.core.domain.repository.SpaceRepository
+import com.kokouliss.listanything.core.domain.repository.SyncRepository
+import com.kokouliss.listanything.core.ui.PaperTone
+import com.kokouliss.listanything.core.ui.RowDensity
+import com.kokouliss.listanything.core.ui.SwipeAction
+import com.kokouliss.listanything.core.ui.component.AppIcons
+import com.kokouliss.listanything.core.ui.component.BackButton
+import com.kokouliss.listanything.core.ui.component.ChoiceRow
+import com.kokouliss.listanything.core.ui.component.ConfirmDialog
+import com.kokouliss.listanything.core.ui.component.SettingRow
+import com.kokouliss.listanything.core.ui.component.ToggleRow
+import com.kokouliss.listanything.core.ui.component.pageWidth
+import com.kokouliss.listanything.core.ui.devicePrefs
+import com.kokouliss.listanything.core.ui.label
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ds.tokens.DsSpace
+import java.io.IOException
+import java.time.LocalDate
+import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** Where the feedback mail goes. The same address the help page names. */
+private const val FEEDBACK_ADDRESS = "info@anykind-apps.com"
+
+/** How many times the app is opened before it asks, once, for a rating. */
+private const val RATING_AFTER_OPENS = 7
+
+/** The build number and the version name of the installed app. */
+internal fun appVersion(context: Context): Pair<Int, String> =
+    context.packageManager.getPackageInfo(context.packageName, 0).let { it.longVersionCode.toInt() to it.versionName.orEmpty() }
+
+internal fun storePage(context: Context) = "https://play.google.com/store/apps/details?id=${context.packageName}"
+
+/** False when no app on the phone takes [intent]. */
+internal fun Context.open(intent: Intent): Boolean = try {
+    startActivity(intent)
+    true
+} catch (e: ActivityNotFoundException) {
+    false
+}
+
+/** A mail to the makers that already says which app, phone and Android it comes from. */
+internal fun feedbackMail(context: Context, subject: String, ask: String): Intent {
+    val (build, version) = appVersion(context)
+    val about = "List Anything $version ($build)\nAndroid ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +
+        "${Build.MANUFACTURER} ${Build.MODEL}\n${context.resources.configuration.locales[0].toLanguageTag()}"
+    return Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+        .putExtra(Intent.EXTRA_EMAIL, arrayOf(FEEDBACK_ADDRESS))
+        .putExtra(Intent.EXTRA_SUBJECT, subject)
+        .putExtra(Intent.EXTRA_TEXT, "$ask\n\n\n---\n$about")
+}
+
+@Composable
+private fun SettingsPage(
+    @StringRes title: Int,
+    onBack: () -> Unit,
+    snackbarHostState: SnackbarHostState? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val name = stringResource(title)
+    Scaffold(
+        modifier = Modifier.semantics { paneTitle = name },
+        topBar = { TopAppBar(title = { Text(name) }, navigationIcon = { BackButton(onBack) }) },
+        snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },
+    ) { padding ->
+        Column(Modifier.padding(padding).pageWidth().verticalScroll(rememberScrollState()), content = content)
+    }
+}
+
+/** The labels of [com.kokouliss.listanything.core.ui.TextScales], in the same order. */
+internal val TextSizeLabels = listOf(
+    R.string.feature_auth_text_size_small,
+    R.string.feature_auth_text_size_normal,
+    R.string.feature_auth_text_size_large,
+    R.string.feature_auth_text_size_larger,
+    R.string.feature_auth_text_size_largest,
+)
+
+private val RowDensity.label
+    get() = when (this) {
+        RowDensity.COMPACT -> R.string.feature_auth_row_compact
+        RowDensity.NORMAL -> R.string.feature_auth_row_normal
+        RowDensity.ROOMY -> R.string.feature_auth_row_roomy
+    }
+
+private val SwipeAction.label
+    get() = when (this) {
+        SwipeAction.NONE -> R.string.feature_auth_swipe_none
+        SwipeAction.DELETE -> R.string.feature_auth_swipe_delete
+        SwipeAction.CHECK -> R.string.feature_auth_swipe_check
+        SwipeAction.PIN -> R.string.feature_auth_swipe_pin
+        SwipeAction.EDIT -> R.string.feature_auth_swipe_edit
+    }
+
+/** How lists look and answer to a finger on this phone. */
+@Composable
+internal fun LookScreen(onBack: () -> Unit) {
+    val prefs = devicePrefs()
+    SettingsPage(R.string.feature_auth_look, onBack) {
+        ChoiceRow(
+            title = stringResource(R.string.feature_auth_row_height),
+            options = RowDensity.entries.map { it to stringResource(it.label) },
+            selected = prefs.density,
+            onSelect = { prefs.density = it },
+            icon = AppIcons.DragHandle,
+        )
+        ChoiceRow(
+            title = stringResource(R.string.feature_auth_paper),
+            options = PaperTone.entries.map { it to stringResource(it.label()) },
+            selected = prefs.paperTone,
+            onSelect = { prefs.paperTone = it },
+            icon = AppIcons.Palette,
+            hint = stringResource(R.string.feature_auth_paper_hint),
+        )
+        // The phone hands out wallpaper colours from Android 12 on.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            ToggleRow(
+                title = stringResource(R.string.feature_auth_wallpaper_colors),
+                checked = prefs.wallpaperColors,
+                onChange = { prefs.wallpaperColors = it },
+                icon = AppIcons.Image,
+                hint = stringResource(R.string.feature_auth_wallpaper_colors_hint),
+            )
+        }
+        HorizontalDivider(Modifier.padding(vertical = DsSpace.space8))
+        val swipes = SwipeAction.entries.map { it to stringResource(it.label) }
+        ChoiceRow(
+            title = stringResource(R.string.feature_auth_swipe_left),
+            options = swipes,
+            selected = prefs.swipeLeft,
+            onSelect = { prefs.swipeLeft = it },
+            icon = AppIcons.Swipe,
+        )
+        ChoiceRow(
+            title = stringResource(R.string.feature_auth_swipe_right),
+            options = swipes,
+            selected = prefs.swipeRight,
+            onSelect = { prefs.swipeRight = it },
+            icon = AppIcons.Swipe,
+        )
+        ToggleRow(
+            title = stringResource(R.string.feature_auth_tick_sound),
+            checked = prefs.tickSound,
+            onChange = { prefs.tickSound = it },
+            icon = AppIcons.Sound,
+        )
+    }
+}
+
+/** What this phone's maker is known to do to apps in the background, or null for the others. */
+private fun brandStep(): Int? = when (Build.MANUFACTURER.lowercase()) {
+    "samsung" -> R.string.feature_auth_reminders_samsung
+    "xiaomi", "redmi", "poco" -> R.string.feature_auth_reminders_xiaomi
+    "huawei", "honor" -> R.string.feature_auth_reminders_huawei
+    "oneplus", "oppo", "realme" -> R.string.feature_auth_reminders_oppo
+    else -> null
+}
+
+@Composable
+private fun Step(@StringRes title: Int, body: String, action: Int? = null, onAction: () -> Unit = {}) {
+    Column(Modifier.padding(horizontal = DsSpace.space16)) {
+        Text(
+            stringResource(title),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = DsSpace.space24).semantics { heading() },
+        )
+        Text(
+            body,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = DsSpace.space4).semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        if (action != null) {
+            OutlinedButton(onClick = onAction, modifier = Modifier.padding(top = DsSpace.space8)) { Text(stringResource(action)) }
+        }
+    }
+}
+
+/** The usual reasons a reminder does not come, each with the button that fixes it, and a test at the end. */
+@Composable
+internal fun RemindersHelpScreen(onBack: () -> Unit, onTestNotification: () -> Unit) {
+    val context = LocalContext.current
+    val prefs = devicePrefs()
+    var allowed by remember { mutableStateOf(true) }
+    // Read again on every return, for example from the phone's settings.
+    LifecycleResumeEffect(Unit) {
+        allowed = NotificationManagerCompat.from(context).areNotificationsEnabled()
+        onPauseOrDispose {}
+    }
+    SettingsPage(R.string.feature_auth_reminders_help, onBack) {
+        Step(
+            R.string.feature_auth_reminders_step_allow,
+            stringResource(if (allowed) R.string.feature_auth_reminders_allowed else R.string.feature_auth_reminders_blocked),
+            R.string.feature_auth_reminders_open_notifications,
+        ) {
+            context.open(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+        }
+        val brand = brandStep()?.let { "\n\n" + stringResource(it) + " " + stringResource(R.string.feature_auth_reminders_names_differ) }.orEmpty()
+        Step(
+            R.string.feature_auth_reminders_step_battery,
+            stringResource(R.string.feature_auth_reminders_battery_body) + brand,
+            R.string.feature_auth_reminders_open_battery,
+        ) {
+            context.open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+        Step(R.string.feature_auth_reminders_step_dnd, stringResource(R.string.feature_auth_reminders_dnd_body))
+        Step(
+            R.string.feature_auth_reminders_step_test,
+            stringResource(R.string.feature_auth_reminders_test_body),
+            R.string.feature_auth_reminders_test,
+            onTestNotification,
+        )
+        HorizontalDivider(Modifier.padding(top = DsSpace.space24))
+        ChoiceRow(
+            title = stringResource(R.string.feature_auth_badge),
+            options = listOf(
+                true to stringResource(R.string.feature_auth_badge_due),
+                false to stringResource(R.string.feature_auth_badge_notifications),
+            ),
+            selected = prefs.badgeCountsDue,
+            onSelect = { prefs.badgeCountsDue = it },
+            icon = AppIcons.Notifications,
+            hint = stringResource(R.string.feature_auth_badge_hint),
+        )
+    }
+}
+
+/** What came with the installed version. Opening the page marks it as seen. */
+@Composable
+internal fun WhatsNewScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val prefs = devicePrefs()
+    LaunchedEffect(Unit) { prefs.seenVersion = appVersion(context).first }
+    SettingsPage(R.string.feature_auth_whats_new, onBack) {
+        Column(Modifier.padding(horizontal = DsSpace.space16, vertical = DsSpace.space8)) {
+            stringArrayResource(R.array.feature_auth_whats_new_items).forEach { line ->
+                Text(line, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = DsSpace.space8))
+            }
+        }
+    }
+}
+
+/** Asked once, after the app has been opened a few times. Either answer ends it. */
+@Composable
+fun RatingPrompt() {
+    val prefs = devicePrefs()
+    val context = LocalContext.current
+    if (prefs.ratingAsked || prefs.opens < RATING_AFTER_OPENS) return
+    // shortcut: opens the Play page instead of Google's in-app review sheet, which needs the Play review library. Add it if few people follow the link.
+    AlertDialog(
+        onDismissRequest = { prefs.ratingAsked = true },
+        title = { Text(stringResource(R.string.feature_auth_rating_title)) },
+        text = { Text(stringResource(R.string.feature_auth_rating_text)) },
+        confirmButton = {
+            TextButton(onClick = {
+                prefs.ratingAsked = true
+                context.open(Intent(Intent.ACTION_VIEW, Uri.parse(storePage(context))))
+            }) { Text(stringResource(R.string.feature_auth_rating_yes)) }
+        },
+        dismissButton = {
+            TextButton(onClick = { prefs.ratingAsked = true }) { Text(stringResource(R.string.feature_auth_rating_later)) }
+        },
+    )
+}
+
+internal enum class SyncState { Idle, Working, Sent, Failed }
+
+@HiltViewModel
+internal class DataViewModel @Inject constructor(
+    private val sync: SyncRepository,
+    private val spaces: SpaceRepository,
+    private val lists: ListRepository,
+    private val items: ItemRepository,
+) : ViewModel() {
+
+    /** When this phone last knew that everything was in the cloud. 0: never. */
+    val lastSync: StateFlow<Long> = sync.lastSyncMillis.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0L)
+
+    private val _state = MutableStateFlow(SyncState.Idle)
+    val state: StateFlow<SyncState> = _state.asStateFlow()
+
+    fun syncNow() {
+        viewModelScope.launch {
+            _state.value = SyncState.Working
+            _state.value = if (sync.sendPending()) SyncState.Sent else SyncState.Failed
+        }
+    }
+
+    /** Nothing is cleared while changes still wait on this phone. [onCleared]: the app must start again. */
+    fun downloadAgain(onCleared: () -> Unit) {
+        viewModelScope.launch {
+            _state.value = SyncState.Working
+            if (sync.clearLocalCopy()) onCleared() else _state.value = SyncState.Failed
+        }
+    }
+
+    /** Every space, list and item as one text, or null when they could not be read. */
+    suspend fun export(): String? = try {
+        exportJson(readAll(spaces, lists, items), System.currentTimeMillis())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+}
+
+private fun restart(context: Context) {
+    val launcher = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+    context.startActivity(Intent.makeRestartActivityTask(launcher.component))
+    // Firestore's local copy can only be cleared while it is shut, and it opens once per process.
+    Runtime.getRuntime().exit(0)
+}
+
+/** Whether this phone and the cloud agree, and copies of the lists to keep outside the app. */
+@Composable
+internal fun DataScreen(onBack: () -> Unit, viewModel: DataViewModel = hiltViewModel()) {
+    val context = LocalContext.current
+    val prefs = devicePrefs()
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val lastSync by viewModel.lastSync.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
+    val saved = stringResource(R.string.feature_auth_export_saved)
+    val failed = stringResource(R.string.feature_auth_export_failed)
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val text = viewModel.export()
+                val done = text != null && withContext(Dispatchers.IO) {
+                    try {
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) } != null
+                    } catch (e: IOException) {
+                        false
+                    }
+                }
+                snackbarHostState.showSnackbar(if (done) saved else failed)
+            }
+        }
+    }
+    val readWrite = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            // Kept across restarts, so the weekly copy can write there without asking again.
+            context.contentResolver.takePersistableUriPermission(uri, readWrite)
+            prefs.backupFolder = uri.toString()
+        }
+    }
+    SettingsPage(R.string.feature_auth_data, onBack, snackbarHostState) {
+        SettingRow(
+            title = stringResource(R.string.feature_auth_sync_now),
+            value = when (state) {
+                SyncState.Working -> stringResource(R.string.feature_auth_sync_working)
+                SyncState.Sent -> stringResource(R.string.feature_auth_sync_sent)
+                SyncState.Failed -> stringResource(R.string.feature_auth_sync_failed)
+                SyncState.Idle -> if (lastSync == 0L) {
+                    stringResource(R.string.feature_auth_last_sync_never)
+                } else {
+                    stringResource(R.string.feature_auth_last_sync, DateUtils.getRelativeTimeSpanString(lastSync).toString())
+                }
+            },
+            trailingIcon = AppIcons.Sync,
+            onClick = { if (state != SyncState.Working) viewModel.syncNow() },
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            icon = AppIcons.Sync,
+        )
+        SettingRow(
+            title = stringResource(R.string.feature_auth_resync),
+            value = "",
+            trailingIcon = AppIcons.Refresh,
+            onClick = { confirmClear = true },
+            icon = AppIcons.Refresh,
+            hint = stringResource(R.string.feature_auth_resync_hint),
+        )
+        HorizontalDivider(Modifier.padding(vertical = DsSpace.space8))
+        SettingRow(
+            title = stringResource(R.string.feature_auth_export),
+            value = "",
+            trailingIcon = AppIcons.Download,
+            onClick = { save.launch("list-anything-${LocalDate.now()}.json") },
+            icon = AppIcons.Download,
+            hint = stringResource(R.string.feature_auth_export_hint),
+        )
+        val folder = prefs.backupFolder
+        SettingRow(
+            title = stringResource(R.string.feature_auth_backup),
+            value = stringResource(if (folder == null) R.string.feature_auth_backup_off else R.string.feature_auth_backup_on),
+            trailingIcon = AppIcons.Archive,
+            onClick = { pickFolder.launch(null) },
+            icon = AppIcons.Archive,
+        )
+        if (folder != null) {
+            TextButton(
+                onClick = {
+                    try {
+                        context.contentResolver.releasePersistableUriPermission(Uri.parse(folder), readWrite)
+                    } catch (e: SecurityException) {
+                        // The folder was already taken away in the phone's settings.
+                    }
+                    prefs.backupFolder = null
+                },
+                modifier = Modifier.padding(horizontal = DsSpace.space8),
+            ) { Text(stringResource(R.string.feature_auth_backup_stop)) }
+        }
+    }
+    if (confirmClear) {
+        ConfirmDialog(
+            title = stringResource(R.string.feature_auth_resync),
+            text = stringResource(R.string.feature_auth_resync_confirm),
+            confirmLabel = stringResource(R.string.feature_auth_resync_action),
+            onConfirm = {
+                confirmClear = false
+                viewModel.downloadAgain { restart(context) }
+            },
+            onDismiss = { confirmClear = false },
+        )
+    }
+}

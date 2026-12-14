@@ -13,6 +13,18 @@ interface AuthRepository {
      */
     suspend fun signInWithGoogle(idToken: String): Boolean
 
+    /**
+     * Starts without an account: a guest whose lists live on this phone's sign-in only. Returns false
+     * when the server could not be reached or guests are not turned on in the Firebase console.
+     */
+    suspend fun signInAsGuest(): Boolean
+
+    /**
+     * Gives a guest the Google account behind [idToken], so the lists made so far stay with it.
+     * Returns false when that Google account already has lists of its own here, or the server could not be reached.
+     */
+    suspend fun keepGuestLists(idToken: String): Boolean
+
     suspend fun signInWithEmail(email: String, password: String): EmailAuthResult
 
     /** Makes an email and password account named [name], signs in and emails a link to confirm the address. */

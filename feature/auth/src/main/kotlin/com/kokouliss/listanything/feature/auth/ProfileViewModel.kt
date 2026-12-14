@@ -71,6 +71,15 @@ internal class ProfileViewModel @Inject constructor(
         viewModelScope.launch { _photoFailed.value = !authRepository.setPhoto(photoUri) }
     }
 
+    /** True after a Google account could not be added to a guest, until the next try. */
+    val keepFailed: StateFlow<Boolean> get() = _keepFailed
+    private val _keepFailed = MutableStateFlow(false)
+
+    /** Gives a guest a Google account, with their lists. [idToken] is null when Google handed none over. */
+    fun keepLists(idToken: String?) {
+        viewModelScope.launch { _keepFailed.value = idToken == null || !authRepository.keepGuestLists(idToken) }
+    }
+
     init {
         // Opening Settings after tapping the link shows the address as confirmed right away.
         viewModelScope.launch { authRepository.refreshEmailVerification() }

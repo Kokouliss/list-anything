@@ -26,6 +26,7 @@ class ListAnythingApplication : Application() {
             ),
         )
         DueReminderWorker.schedule(this)
+        BackupWorker.schedule(this)
     }
 
     private fun channel(id: String, name: Int) =

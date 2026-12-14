@@ -56,6 +56,23 @@
                     android:pathPrefix="/join/"
                     android:scheme="https" />
             </intent-filter>
+
+            <!-- Links to a list, copied from the list's Share menu. Only a member of its space gets in:
+                 the security rules decide. Keep the host and the path in step with ListLink. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="list-anything-12208.web.app"
+                    android:pathPrefix="/list/"
+                    android:scheme="https" />
+            </intent-filter>
+
+            <!-- What holding the app icon offers. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- One list on the home screen, placed from the list's menu or the launcher's widget picker. -->

@@ -28,6 +28,7 @@
     <string name="core_ui_kind_places">Places</string>
     <string name="core_ui_kind_notes">Notes</string>
     <string name="core_ui_kind_everything">Everything</string>
+    <string name="core_ui_kind_dates">Days to count</string>
     <string name="core_ui_at_limit">Character limit: %1$d</string>
     <string name="core_ui_error_generic">Check your connection and try again.</string>
     <string name="core_ui_close">Close</string>
@@ -38,4 +39,9 @@
     <string name="core_ui_color_mauve">Mauve</string>
     <string name="core_ui_color_green">Green</string>
     <string name="core_ui_color_graphite">Graphite</string>
+    <string name="core_ui_paper_manila">Manila</string>
+    <string name="core_ui_paper_white">White</string>
+    <string name="core_ui_paper_sky">Sky</string>
+    <string name="core_ui_paper_rose">Rose</string>
+    <string name="core_ui_paper_mint">Mint</string>
 </resources>

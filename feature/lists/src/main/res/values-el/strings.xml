@@ -15,7 +15,7 @@
     <string name="feature_lists_uncheck_all">Ξεκίνα από την αρχή</string>
     <string name="feature_lists_uncheck_all_confirm_text">Όλα τα τσεκαρισμένα στοιχεία θα ξετσεκαριστούν, για όλους στον χώρο.</string>
     <string name="feature_lists_delete_list">Διαγραφή λίστας</string>
-    <string name="feature_lists_delete_list_confirm_text">Η λίστα και όλα τα στοιχεία της θα διαγραφούν για όλους στον χώρο. Η ενέργεια δεν αναιρείται.</string>
+    <string name="feature_lists_delete_list_confirm_text">Η λίστα πηγαίνει στον κάδο του χώρου, για όλους. Από εκεί επανέρχεται για 30 μέρες και μετά διαγράφεται οριστικά.</string>
 
     <string name="feature_lists_item_label">Στοιχείο</string>
     <string name="feature_lists_edit_item">Επεξεργασία στοιχείου</string>
@@ -235,4 +235,45 @@
         <item quantity="one">%1$d στοιχείο τσεκαρίστηκε από την απόδειξη</item>
         <item quantity="other">%1$d στοιχεία τσεκαρίστηκαν από την απόδειξη</item>
     </plurals>
+    <string name="feature_lists_duplicated">Ένα αντίγραφο της λίστας είναι σε αυτόν τον χώρο.</string>
+    <string name="feature_lists_link_copied">Ο σύνδεσμος αντιγράφηκε.</string>
+    <string name="feature_lists_duplicate_list">Αντίγραφο λίστας</string>
+    <string name="feature_lists_keep_ticks">Κράτα τα τσεκ</string>
+    <string name="feature_lists_keep_ticks_hint">Κλειστό: όλα τα στοιχεία του αντιγράφου ξεκινούν ανοιχτά.</string>
+    <string name="feature_lists_duplicate">Αντιγραφή</string>
+    <string name="feature_lists_archive_list">Αρχειοθέτηση λίστας</string>
+    <string name="feature_lists_archive_list_text">Μια αρχειοθετημένη λίστα φεύγει από τη σελίδα με τις λίστες και κρατά ό,τι έχει μέσα. Τη φέρνεις πίσω από το Αρχείο, στο κάτω μέρος του χώρου.</string>
+    <string name="feature_lists_archive_everyone">Για όλους</string>
+    <string name="feature_lists_archive_me">Μόνο για μένα</string>
+    <string name="feature_lists_archived_sections">Αρχειοθετημένες ενότητες</string>
+    <string name="feature_lists_unarchive_section">Επαναφορά: %1$s</string>
+    <string name="feature_lists_fold_section">Σύμπτυξη: %1$s</string>
+    <string name="feature_lists_unfold_section">Ανάπτυξη: %1$s</string>
+    <string name="feature_lists_count_today">Σήμερα</string>
+    <plurals name="feature_lists_count_left">
+        <item quantity="one">Σε %1$d μέρα</item>
+        <item quantity="other">Σε %1$d μέρες</item>
+    </plurals>
+    <plurals name="feature_lists_count_since">
+        <item quantity="one">Πριν από %1$d μέρα</item>
+        <item quantity="other">Πριν από %1$d μέρες</item>
+    </plurals>
+    <string name="feature_lists_progress_value">Έγινε το %1$d%%</string>
+    <string name="feature_lists_progress_label">Πρόοδος: %1$d%%</string>
+    <string name="feature_lists_pinned">Καρφιτσωμένο</string>
+    <string name="feature_lists_pin">Καρφίτσωμα στην κορυφή</string>
+    <string name="feature_lists_unpin">Ξεκαρφίτσωμα</string>
+    <string name="feature_lists_duplicate_item">Αντίγραφο στοιχείου</string>
+    <string name="feature_lists_section_up">Ενότητα προς τα πάνω</string>
+    <string name="feature_lists_section_down">Ενότητα προς τα κάτω</string>
+    <string name="feature_lists_duplicate_section">Αντίγραφο ενότητας</string>
+    <string name="feature_lists_archive_section">Αρχειοθέτηση ενότητας</string>
+    <string name="feature_lists_copy_link">Αντιγραφή συνδέσμου της λίστας</string>
+    <string name="feature_lists_show_as_board">Προβολή ως πίνακας</string>
+    <string name="feature_lists_show_as_list">Προβολή ως λίστα</string>
+    <string name="feature_lists_add_shortcut">Συντόμευση στην αρχική οθόνη</string>
+    <string name="feature_lists_sort_newest">Πρώτα τα πιο πρόσφατα</string>
+    <string name="feature_lists_sort_person">Ανά άτομο που το πρόσθεσε</string>
+    <string name="feature_lists_feature_countdown">Μέτρημα ημερών</string>
+    <string name="feature_lists_board_no_section">Χωρίς ενότητα</string>
 </resources>

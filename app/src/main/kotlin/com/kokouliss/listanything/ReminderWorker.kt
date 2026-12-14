@@ -21,6 +21,7 @@ import java.time.Duration
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.first
+import com.kokouliss.listanything.core.ui.DevicePrefs
 import com.kokouliss.listanything.core.ui.R as CoreR
 
 /** Rings once about one item at the moment its reminder was set for, unless the item is done or gone by then. */
@@ -59,7 +60,7 @@ internal class ReminderWorker(context: Context, params: WorkerParameters) : Coro
         )
         val notification = NotificationCompat.Builder(context, DueReminderWorker.CHANNEL)
             .setSmallIcon(CoreR.drawable.core_ui_ic_alarm)
-            .setContentTitle(item.text)
+            .setContentTitle(if (DevicePrefs.of(context).hideReminderText) context.getString(R.string.reminder_hidden_title) else item.text)
             .setContentText(context.getString(R.string.reminder_body))
             .setContentIntent(tap)
             .setAutoCancel(true)

@@ -29,6 +29,25 @@ object InviteCode {
         text.trim().takeIf { it.startsWith(LINK_PREFIX) }?.removePrefix(LINK_PREFIX)?.let(::normalize)?.takeIf(::isValid)
 }
 
+/** A web link that opens one list in the app of someone who is in its space. Anyone else gets nothing: the security rules decide. */
+object ListLink {
+    // Keep the host and the path in step with the intent filter in app/src/main/AndroidManifest.xml.
+    private const val PREFIX = "https://list-anything-12208.web.app/list/"
+
+    /** As the last part of a link: open the list with the add bar out. */
+    const val ADD = "add"
+
+    private val PART = Regex("[A-Za-z0-9_-]{1,64}")
+
+    /** [last] is an item of the list to open, or [ADD]. */
+    fun of(spaceId: String, listId: String, last: String? = null): String =
+        PREFIX + listOfNotNull(spaceId, listId, last).joinToString("/")
+
+    /** The space id, the list id and maybe a third part, or null when [text] is something else. */
+    fun parse(text: String): List<String>? =
+        text.trim().takeIf { it.startsWith(PREFIX) }?.removePrefix(PREFIX)?.split('/')?.takeIf { it.size in 2..3 && it.all(PART::matches) }
+}
+
 private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
 /** Returns the address in the form it is stored and matched (trimmed, lower case), or null if it is not an email. */

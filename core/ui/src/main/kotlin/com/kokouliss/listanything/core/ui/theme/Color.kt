@@ -6,7 +6,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import com.kokouliss.listanything.core.ui.PaperTone
 import com.kokouliss.listanything.core.domain.model.chatFill
 import com.kokouliss.listanything.core.domain.model.readsDarkOn
 import com.kokouliss.listanything.core.ui.R
@@ -65,6 +67,32 @@ val LightColors = lightColorScheme(
     onTertiaryFixed = Color(0xFF3F0900),
     onTertiaryFixedVariant = Color(0xFF7A1F12),
 )
+
+// The other papers a person can pick for the day: the paper itself and the shades cut from it change,
+// the ink and the pen stay. The night keeps its one paper.
+private val Papers = mapOf(
+    PaperTone.WHITE to Color(0xFFFAFAF7),
+    PaperTone.SKY to Color(0xFFE8EFF6),
+    PaperTone.ROSE to Color(0xFFF6E9E6),
+    PaperTone.MINT to Color(0xFFE7F1E8),
+)
+
+/** [LightColors] on the paper of [tone]. ColorContrastTest checks every tone like the first one. */
+fun lightColors(tone: PaperTone): ColorScheme {
+    val paper = Papers[tone] ?: return LightColors
+    // Each shade is the paper with a little of the ink in it, as the manila shades are.
+    fun shade(ink: Float) = lerp(paper, LightColors.onSurface, ink)
+    return LightColors.copy(
+        background = paper,
+        surface = paper,
+        surfaceVariant = shade(0.10f),
+        surfaceDim = shade(0.14f),
+        surfaceBright = lerp(paper, Color.White, 0.5f),
+        surfaceContainer = shade(0.04f),
+        surfaceContainerHigh = shade(0.07f),
+        surfaceContainerHighest = shade(0.10f),
+    )
+}
 
 // The same notepad at night: the ink of the AnyKind logos as paper, bright writing, and the pad
 // yellow kept at full strength.

@@ -11,4 +11,6 @@ data class User(
     val emailVerified: Boolean = true,
     /** The profile photo the others see, or null while the person has none. */
     val photo: ImageData? = null,
+    /** Using the app without an account: nothing ties the lists to a person until they sign in. */
+    val isGuest: Boolean = false,
 )

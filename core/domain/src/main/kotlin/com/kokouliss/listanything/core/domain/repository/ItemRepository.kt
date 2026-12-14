@@ -62,6 +62,25 @@ interface ItemRepository {
     /** [order] comes from `orderAfterMove`. */
     suspend fun setOrder(list: ListRef, itemId: String, order: Double)
 
+    /** Moves several rows at once, each to its new position by id: a whole section changing place. */
+    suspend fun setOrders(list: ListRef, orders: Map<String, Double>)
+
+    /** Keeps the item at the top of its section for everyone, or lets it go again. */
+    suspend fun setPinned(list: ListRef, itemId: String, pinned: Boolean)
+
+    /** How far along the item is, from 0 to 100. Null takes the progress away. */
+    suspend fun setProgress(list: ListRef, itemId: String, progress: Int?)
+
+    /**
+     * Adds a copy of each of [items] to the list, added by the signed-in user: text, details, tick
+     * and position as given, so the caller decides where the copies go and whether they keep their
+     * ticks. Photos, voice notes and who takes what are not copied.
+     */
+    suspend fun addCopies(list: ListRef, items: List<ListItem>)
+
+    /** Puts the rows away with their section, or brings them back. [itemIds] come from `section`. */
+    suspend fun setArchived(list: ListRef, itemIds: List<String>, archived: Boolean)
+
     /**
      * Open items in any of the user's lists that are due on [throughDay] or earlier. Checked items
      * that repeat and whose day has come are unchecked first and count as due. Needs a connection.

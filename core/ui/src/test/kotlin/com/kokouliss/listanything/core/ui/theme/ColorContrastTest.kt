@@ -2,6 +2,7 @@ package com.kokouliss.listanything.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.kokouliss.listanything.core.ui.PaperTone
 import kotlin.test.assertTrue
 import org.junit.Test
 
@@ -16,7 +17,7 @@ class ColorContrastTest {
 
     @Test
     fun textAndIconsKeepAtLeast4_5to1() {
-        for (colors in listOf(LightColors, DarkColors)) {
+        for (colors in PaperTone.entries.map(::lightColors) + DarkColors) {
             val pairs = with(colors) {
                 listOf(
                     onPrimary to primary,
@@ -47,7 +48,7 @@ class ColorContrastTest {
 
     @Test
     fun outlinesAndBubblesKeepAtLeast3to1() {
-        for (colors in listOf(LightColors, DarkColors)) {
+        for (colors in PaperTone.entries.map(::lightColors) + DarkColors) {
             assertTrue(contrast(colors.outline, colors.surface) >= 3f)
             // Chip borders take the outline, and chips sit on white cards and sheets as well as on paper.
             assertTrue(contrast(colors.outline, colors.surfaceContainerLow) >= 3f)

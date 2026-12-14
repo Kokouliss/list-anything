@@ -12,11 +12,40 @@ data object ProfileKey : NavKey
 @Serializable
 data object HelpKey : NavKey
 
-fun EntryProviderScope<NavKey>.profileEntries(onBack: () -> Unit, onOpenHelp: () -> Unit) {
+/** Row height, paper, swipes and the tick sound. */
+@Serializable
+data object LookKey : NavKey
+
+/** Sync with the cloud, export and backups. */
+@Serializable
+data object DataKey : NavKey
+
+/** Why a reminder may not come, with a test. */
+@Serializable
+data object RemindersHelpKey : NavKey
+
+/** What came with the installed version. */
+@Serializable
+data object WhatsNewKey : NavKey
+
+/** [onOpen] opens one of the keys above. [onTestNotification] shows a notification the way a reminder would. */
+fun EntryProviderScope<NavKey>.profileEntries(onBack: () -> Unit, onOpen: (NavKey) -> Unit, onTestNotification: () -> Unit) {
     entry<ProfileKey> {
-        ProfileRoute(onBack = onBack, onOpenHelp = onOpenHelp)
+        ProfileRoute(onBack = onBack, onOpen = onOpen)
     }
     entry<HelpKey> {
         HelpScreen(onBack = onBack)
+    }
+    entry<LookKey> {
+        LookScreen(onBack = onBack)
+    }
+    entry<DataKey> {
+        DataScreen(onBack = onBack)
+    }
+    entry<RemindersHelpKey> {
+        RemindersHelpScreen(onBack = onBack, onTestNotification = onTestNotification)
+    }
+    entry<WhatsNewKey> {
+        WhatsNewScreen(onBack = onBack)
     }
 }

@@ -58,8 +58,17 @@ interface ListRepository {
      * of. Photos, voice notes, the picture behind the page, who checked what and who takes what
      * stay behind.
      */
-    suspend fun copyList(from: ListRef, toSpaceId: String)
+    suspend fun copyList(from: ListRef, toSpaceId: String, keepTicks: Boolean = true, name: String? = null)
 
-    /** Deletes the list together with its items, their photos and the picture behind its page. */
+    /** The lists of the space that wait in its trash, newest first. [observeLists] leaves them out. */
+    fun observeTrash(spaceId: String): Flow<List<SharedList>>
+
+    /** Moves the list to the trash of its space, where it stays for `TRASH_DAYS`, or with [trashed] false brings it back. */
+    suspend fun setTrashed(ref: ListRef, trashed: Boolean)
+
+    /** Puts the list away for everyone in the space, or brings it back. */
+    suspend fun setArchived(ref: ListRef, archived: Boolean)
+
+    /** Deletes the list for good, together with its items, their photos and the picture behind its page. */
     suspend fun deleteList(ref: ListRef)
 }

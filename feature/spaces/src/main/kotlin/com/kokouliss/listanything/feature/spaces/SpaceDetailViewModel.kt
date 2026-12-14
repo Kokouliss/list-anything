@@ -9,6 +9,8 @@ import com.kokouliss.listanything.core.domain.model.ListRef
 import com.kokouliss.listanything.core.domain.model.SharedList
 import com.kokouliss.listanything.core.domain.model.ListKind
 import com.kokouliss.listanything.core.domain.model.Space
+import com.kokouliss.listanything.core.domain.model.TRASH_DAYS
+import com.kokouliss.listanything.core.domain.model.expiredTrash
 import com.kokouliss.listanything.core.domain.model.normalizeEmail
 import com.kokouliss.listanything.core.domain.model.forMember
 import com.kokouliss.listanything.core.domain.model.progress
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -48,6 +51,8 @@ internal sealed interface SpaceDetailUiState {
         val currentUserId: String,
         /** How far each list is, by list id. A list whose items have not arrived yet is missing. */
         val progress: Map<String, ListProgress> = emptyMap(),
+        /** The deleted lists, kept for [TRASH_DAYS] days. */
+        val trash: List<SharedList> = emptyList(),
     ) : SpaceDetailUiState {
         val isOwner: Boolean get() = space.ownerId == currentUserId
     }
@@ -84,6 +89,16 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
         }
     }
 
+    private val trash = listRepository.observeTrash(key.spaceId).catch { emit(emptyList()) }
+
+    init {
+        // A list whose days in the trash are over goes for good the next time a member opens the space.
+        // shortcut: runs on a phone, so a space nobody opens keeps its trash; move to a scheduled function if storage matters.
+        viewModelScope.launch {
+            trash.first().expiredTrash(System.currentTimeMillis()).forEach { deleteForever(it) }
+        }
+    }
+
     /** Email invites taken off the list at once and cancelled only once their Undo snackbar is gone. */
     val cancelledInvites = Undoable<String>(viewModelScope) { spaceRepository.cancelEmailInvite(key.spaceId, it) }
 
@@ -92,13 +107,13 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
         lists,
         drawingRepository.observeDrawings(key.spaceId).catch { emit(emptyList()) },
         authRepository.currentUser,
-        combine(cancelledInvites.pending, progress) { cancelled, progress -> cancelled to progress },
-    ) { space, lists, drawings, user, (cancelled, progress) ->
+        combine(cancelledInvites.pending, progress, trash) { cancelled, progress, trash -> Triple(cancelled, progress, trash) },
+    ) { space, lists, drawings, user, (cancelled, progress, trash) ->
         if (space == null || user == null) {
             SpaceDetailUiState.Gone
         } else {
             val invited = space.invitedEmails.filter { it != cancelled?.removal }
-            SpaceDetailUiState.Ready(space.copy(invitedEmails = invited), lists, drawings, user.id, progress)
+            SpaceDetailUiState.Ready(space.copy(invitedEmails = invited), lists, drawings, user.id, progress, trash)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SpaceDetailUiState.Loading)
 
@@ -146,6 +161,16 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
     fun resetInviteCode() {
         val space = space ?: return
         viewModelScope.launch { spaceRepository.resetInviteCode(space) }
+    }
+
+    /** Out of the trash or out of the archive, whichever the list was in. */
+    fun bringBack(list: SharedList) {
+        val ref = ListRef(key.spaceId, list.id)
+        viewModelScope.launch { if (list.isDeleted) listRepository.setTrashed(ref, false) else listRepository.setArchived(ref, false) }
+    }
+
+    fun deleteForever(list: SharedList) {
+        viewModelScope.launch { listRepository.deleteList(ListRef(key.spaceId, list.id)) }
     }
 
     fun leaveSpace() {

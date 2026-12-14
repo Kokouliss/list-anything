@@ -100,6 +100,14 @@
         <item quantity="other">Μένουν %1$d από %2$d</item>
     </plurals>
     <string name="feature_spaces_all_done">Όλα έτοιμα</string>
+    <!-- Το τέλος των λιστών: %1$d είναι πόσες λίστες έχει μέσα. -->
+    <string name="feature_spaces_archived">Αρχειοθετημένες (%1$d)</string>
+    <string name="feature_spaces_trash">Κάδος (%1$d)</string>
+    <string name="feature_spaces_trash_hint">Μια λίστα μένει εδώ 30 μέρες και μετά διαγράφεται οριστικά.</string>
+    <string name="feature_spaces_bring_back">Επαναφορά</string>
+    <string name="feature_spaces_delete_forever">Οριστική διαγραφή</string>
+    <string name="feature_spaces_delete_forever_title">Οριστική διαγραφή της «%1$s»;</string>
+    <string name="feature_spaces_delete_forever_body">Η λίστα και ό,τι έχει μέσα χάνεται για όλους. Δεν αναιρείται.</string>
 
     <!-- Η καρτέλα Ιστορικό: %1$s ποιος, %2$s τι (ονόματα στοιχείων ή το όνομα μιας λίστας), %3$s το παλιό όνομα ενός στοιχείου. -->
     <string name="feature_spaces_tab_history">Ιστορικό</string>
@@ -166,4 +174,20 @@
     <string name="feature_spaces_chat_emoji">Γρήγορο emoji</string>
     <string name="feature_spaces_chat_emoji_hint">Με ένα πάτημα στη συνομιλία το στέλνεις.</string>
     <string name="feature_spaces_chat_emoji_own">Ή γράψε άλλο emoji</string>
+
+    <!-- Οι ερωτήσεις στην πρώτη εκκίνηση. -->
+    <string name="feature_spaces_first_run_title">Καλώς ήρθες στο List Anything</string>
+    <string name="feature_spaces_first_run_lists">Τι λίστες θα κρατάς; Ό,τι διαλέξεις ξεκινά ως λίστα.</string>
+    <string name="feature_spaces_first_run_paper">Διάλεξε χαρτί</string>
+    <string name="feature_spaces_first_run_later">Όλα αυτά αλλάζουν αργότερα, στις Ρυθμίσεις.</string>
+    <string name="feature_spaces_first_run_sample">Πρόσθεσε μια λίστα για δοκιμές</string>
+    <string name="feature_spaces_first_run_start">Ξεκίνα</string>
+    <string name="feature_spaces_first_run_skip">Παράλειψη</string>
+    <string name="feature_spaces_first_run_space">Οι λίστες μου</string>
+    <string name="feature_spaces_first_run_sample_name">Δοκίμασέ με</string>
+    <string-array name="feature_spaces_first_run_sample_items">
+        <item>Τσέκαρέ με</item>
+        <item>Πάτησέ με για να βάλεις σημείωση, φωτογραφία ή ημερομηνία</item>
+        <item>Σύρε με αριστερά για να με διαγράψεις</item>
+    </string-array>
 </resources>

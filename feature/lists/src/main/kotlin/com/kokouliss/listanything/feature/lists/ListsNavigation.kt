@@ -12,6 +12,8 @@ data class ListDetailKey(
     val listId: String,
     /** Opens with the add bar out, for the plus on the home-screen widget. */
     val adding: Boolean = false,
+    /** Opens with the sheet of this item, for a link to it. */
+    val itemId: String? = null,
 ) : NavKey
 
 /** Asks which list gets a link that another app shared. [text] becomes the item, [link] its link. */
@@ -25,6 +27,10 @@ fun EntryProviderScope<NavKey>.listsEntries(
     onGone: (message: String) -> Unit,
     /** Puts a widget of the list on the home screen. Null when the launcher cannot place widgets on request. */
     onPinToHome: ((spaceId: String, listId: String) -> Unit)? = null,
+    /** A list is on screen: the app icon's shortcuts follow the lists that are used. */
+    onListShown: ((spaceId: String, listId: String, name: String, emoji: String) -> Unit)? = null,
+    /** Puts a shortcut to the list on the home screen. Null when the launcher cannot take one on request. */
+    onPinShortcut: ((spaceId: String, listId: String, name: String, emoji: String) -> Unit)? = null,
 ) {
     entry<ShareKey> { key ->
         ShareRoute(key = key, onAdded = onSharedItemAdded, onBack = onBack)
@@ -36,6 +42,9 @@ fun EntryProviderScope<NavKey>.listsEntries(
             onGone = onGone,
             startAdding = key.adding,
             onPinToHome = onPinToHome?.let { pin -> { pin(key.spaceId, key.listId) } },
+            startItemId = key.itemId,
+            onShown = onListShown?.let { shown -> { name, emoji -> shown(key.spaceId, key.listId, name, emoji) } },
+            onPinShortcut = onPinShortcut?.let { pin -> { name, emoji -> pin(key.spaceId, key.listId, name, emoji) } },
         )
     }
 }

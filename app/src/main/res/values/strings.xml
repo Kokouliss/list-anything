@@ -8,6 +8,16 @@
     <string name="channel_due">Items that are due</string>
     <string name="channel_chat">Chat messages</string>
     <string name="reminder_body">You asked to be reminded about this item.</string>
+    <string name="reminder_hidden_title">A reminder from List Anything</string>
+    <string name="test_notification_title">Reminders work</string>
+    <string name="test_notification_body">This is how a reminder reaches you.</string>
+    <!-- Under the app icon. %1$s is a list's name. -->
+    <string name="shortcut_search">Search</string>
+    <string name="shortcut_add_to">Add to %1$s</string>
+    <!-- The app lock. -->
+    <string name="lock_title">List Anything is locked</string>
+    <string name="lock_body">Unlock with the phone\'s fingerprint, pattern or PIN.</string>
+    <string name="lock_unlock">Unlock</string>
     <plurals name="due_reminder_title">
         <item quantity="one">%d item is due</item>
         <item quantity="other">%d items are due</item>

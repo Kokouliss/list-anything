@@ -108,6 +108,34 @@ class ListDetailViewModelTest {
     }
 
     @Test
+    fun `deleting a list moves it to the trash`() = runTest {
+        viewModel.onAction(ListDetailAction.DeleteList)
+
+        assertThat(lists.trashed).containsExactly(true)
+    }
+
+    @Test
+    fun `duplicating a section copies its heading and items, open, and leaves the rest alone`() = runTest {
+        items.items.value = listOf(
+            item("Dairy", isHeader = true, createdAt = 1),
+            item("milk", isChecked = true, createdAt = 2),
+            item("Bakery", isHeader = true, createdAt = 3),
+            item("bread", createdAt = 4),
+        )
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+            viewModel.onAction(ListDetailAction.Duplicate("Dairy"))
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        assertThat(items.copies.map { it.text }).containsExactly("Dairy (2)", "milk").inOrder()
+        assertThat(items.copies.none { it.isChecked }).isTrue()
+        // Between the copied section and the next heading.
+        assertThat(items.copies.all { it.sortKey > 2.0 && it.sortKey < 3.0 }).isTrue()
+    }
+
+    @Test
     fun `blank items are not added and text is trimmed`() = runTest {
         viewModel.onAction(ListDetailAction.AddItem("   "))
         viewModel.onAction(ListDetailAction.AddItem("  Shampoo "))
@@ -532,7 +560,15 @@ private class FakeListRepository : ListRepository {
     }
 
     override suspend fun setMuted(ref: ListRef, muted: Boolean) = Unit
-    override suspend fun copyList(from: ListRef, toSpaceId: String) = Unit
+    val trashed = mutableListOf<Boolean>()
+
+    override suspend fun copyList(from: ListRef, toSpaceId: String, keepTicks: Boolean, name: String?) = Unit
+    override fun observeTrash(spaceId: String): Flow<List<SharedList>> = flowOf(emptyList())
+    override suspend fun setTrashed(ref: ListRef, trashed: Boolean) {
+        this.trashed += trashed
+    }
+
+    override suspend fun setArchived(ref: ListRef, archived: Boolean) = Unit
     override suspend fun deleteList(ref: ListRef) = Unit
     override suspend fun announceShopping(ref: ListRef) {
         shoppingTrips++
@@ -579,6 +615,17 @@ private class FakeItemRepository : ItemRepository {
         val at = if (deleted) System.currentTimeMillis() else null
         items.value = items.value.map { if (it.id in itemIds) it.copy(deletedAtMillis = at) else it }
     }
+
+    val copies = mutableListOf<ListItem>()
+
+    override suspend fun setOrders(list: ListRef, orders: Map<String, Double>) = Unit
+    override suspend fun setPinned(list: ListRef, itemId: String, pinned: Boolean) = Unit
+    override suspend fun setProgress(list: ListRef, itemId: String, progress: Int?) = Unit
+    override suspend fun addCopies(list: ListRef, items: List<ListItem>) {
+        copies += items
+    }
+
+    override suspend fun setArchived(list: ListRef, itemIds: List<String>, archived: Boolean) = Unit
 
     override suspend fun deleteItems(list: ListRef, itemIds: List<String>, quietly: Boolean) {
         deleted += itemIds
@@ -664,6 +711,8 @@ private class FakeAuthRepository : AuthRepository {
     override suspend fun registerDevice() = Unit
     override suspend fun signOut() = Unit
     override suspend fun deleteAccount(idToken: String) = true
+    override suspend fun signInAsGuest() = true
+    override suspend fun keepGuestLists(idToken: String) = true
     override suspend fun signInWithEmail(email: String, password: String) = EmailAuthResult.Success
     override suspend fun createAccount(name: String, email: String, password: String) = EmailAuthResult.Success
     override suspend fun sendPasswordReset(email: String) = EmailAuthResult.Success

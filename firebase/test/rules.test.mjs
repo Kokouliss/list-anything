@@ -682,3 +682,47 @@ test('members pin, archive and trash, and only with values of the right kind', a
   await assertSucceeds(list({ sort: 'person' }));
   await assertFails(updateDoc(doc(stranger(), LIST), { archived: true }));
 });
+
+test('a backup comes back as lists and items in a new space of the person alone', async () => {
+  const db = stranger();
+  await assertSucceeds(newSpace(db, 'stranger'));
+  const list = 'spaces/s2/lists/back';
+  // The settings of the list, then its name, its page and that it was put away.
+  await assertSucceeds(
+    setDoc(doc(db, list), {
+      keepDeletedSeconds: 0,
+      features: ['quantity', 'price', 'due', 'photo', 'voice'],
+      checkedItems: 'bottom',
+      clearCheckedSeconds: 0,
+      sort: 'manual',
+      currency: 'EUR',
+      name: 'Holiday',
+      emoji: '🏖️',
+      createdAt: serverTimestamp(),
+      backgroundColor: -1234,
+      archived: true,
+    }),
+  );
+  const row = { checked: false, createdByName: 'Me', createdById: 'stranger', createdAt: serverTimestamp() };
+  await assertSucceeds(
+    writeBatch(db)
+      .set(doc(db, `${list}/items/a`), { ...row, text: 'To pack', order: 1024, header: true, archived: true })
+      .set(doc(db, `${list}/items/b`), {
+        ...row,
+        text: 'Sunscreen',
+        checked: true,
+        order: 2048,
+        quantity: 2,
+        link: 'https://example.com/sunscreen',
+        note: 'Factor 50',
+        priceCents: 1299,
+        dueDay: 20650,
+        repeat: 'year',
+        location: { latitude: 35.5, longitude: 24, name: 'Chania' },
+        pinned: true,
+        progress: 40,
+      })
+      .commit(),
+  );
+  await assertFails(setDoc(doc(owner(), 'spaces/s2/lists/other'), { name: 'Theirs', emoji: '', createdAt: serverTimestamp() }));
+});

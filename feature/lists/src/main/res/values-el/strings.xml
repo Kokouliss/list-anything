@@ -276,4 +276,6 @@
     <string name="feature_lists_sort_person">Ανά άτομο που το πρόσθεσε</string>
     <string name="feature_lists_feature_countdown">Μέτρημα ημερών</string>
     <string name="feature_lists_board_no_section">Χωρίς ενότητα</string>
+    <string name="feature_lists_board_move_to">Μετακίνηση σε: %1$s</string>
+    <string name="feature_lists_board_move_out">Μετακίνηση εκτός ενοτήτων</string>
 </resources>

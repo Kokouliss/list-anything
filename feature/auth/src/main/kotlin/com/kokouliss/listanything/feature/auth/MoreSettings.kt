@@ -1,6 +1,7 @@
 package com.kokouliss.listanything.feature.auth
 
 import android.content.ActivityNotFoundException
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -48,13 +49,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.kokouliss.listanything.core.domain.model.BackupSpace
+import com.kokouliss.listanything.core.domain.model.ListRef
 import com.kokouliss.listanything.core.domain.model.exportJson
+import com.kokouliss.listanything.core.domain.model.photoPath
 import com.kokouliss.listanything.core.domain.model.readAll
+import com.kokouliss.listanything.core.domain.model.voicePath
 import com.kokouliss.listanything.core.domain.repository.ItemRepository
 import com.kokouliss.listanything.core.domain.repository.ListRepository
 import com.kokouliss.listanything.core.domain.repository.SpaceRepository
 import com.kokouliss.listanything.core.domain.repository.SyncRepository
 import com.kokouliss.listanything.core.ui.PaperTone
+import com.kokouliss.listanything.core.ui.R as CoreR
 import com.kokouliss.listanything.core.ui.RowDensity
 import com.kokouliss.listanything.core.ui.SwipeAction
 import com.kokouliss.listanything.core.ui.component.AppIcons
@@ -68,8 +74,11 @@ import com.kokouliss.listanything.core.ui.devicePrefs
 import com.kokouliss.listanything.core.ui.label
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ds.tokens.DsSpace
+import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import java.time.LocalDate
+import java.util.zip.ZipOutputStream
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -356,14 +365,118 @@ internal class DataViewModel @Inject constructor(
         }
     }
 
-    /** Every space, list and item as one text, or null when they could not be read. */
-    suspend fun export(): String? = try {
-        exportJson(readAll(spaces, lists, items), System.currentTimeMillis())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        null
+    private val _restore = MutableStateFlow(RestoreState.Idle)
+    val restore: StateFlow<RestoreState> = _restore.asStateFlow()
+
+    private val _picked = MutableStateFlow<PickedBackup?>(null)
+    val picked: StateFlow<PickedBackup?> = _picked.asStateFlow()
+
+    /**
+     * Writes every space, list and item to [out] as one zip file, with the photos and voice notes
+     * this phone has. False when they could not be read or written.
+     */
+    suspend fun export(out: OutputStream): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val all = readAll(spaces, lists, items)
+            ZipOutputStream(out).use { zip ->
+                zip.entry(BACKUP_LISTS, exportJson(all, System.currentTimeMillis(), withMedia = true).toByteArray())
+                all.forEach { (space, spaceLists) ->
+                    spaceLists.forEach { (list, rows) ->
+                        val ref = ListRef(space.id, list.id)
+                        rows.forEach { item ->
+                            // One that has not reached this phone yet is left out, though the text names it.
+                            if (item.thumbnail != null) items.loadPhoto(ref, item.id)?.let { zip.entry(photoPath(item.id), it.bytes) }
+                            if (item.voiceSeconds != null) items.loadVoiceNote(ref, item.id)?.let { zip.entry(voicePath(item.id), it) }
+                        }
+                    }
+                }
+            }
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
     }
+
+    /** Reads the lists in the file at [uri], for the question that comes before anything is added. */
+    fun pick(resolver: ContentResolver, uri: Uri) {
+        viewModelScope.launch {
+            _restore.value = RestoreState.Working
+            val found = withContext(Dispatchers.IO) {
+                try {
+                    resolver.openInputStream(uri)?.use(::readListsText)?.let(::parseBackup)
+                } catch (e: IOException) {
+                    null
+                } catch (e: SecurityException) {
+                    // The file's app took the permission back.
+                    null
+                }
+            }
+            if (found == null || found.all { it.lists.isEmpty() }) {
+                _restore.value = RestoreState.NoLists
+            } else {
+                _picked.value = PickedBackup(uri, found)
+                _restore.value = RestoreState.Idle
+            }
+        }
+    }
+
+    fun forgetPicked() {
+        _picked.value = null
+    }
+
+    /**
+     * Adds the picked spaces, then their photos and voice notes, each read out of the file by
+     * itself and through a file in [scratch] on its way to its item. One that cannot be read is
+     * left out, and the item comes back without it.
+     */
+    fun restorePicked(resolver: ContentResolver, scratch: File) {
+        val backup = _picked.value ?: return
+        _picked.value = null
+        viewModelScope.launch {
+            _restore.value = RestoreState.Working
+            val places = sync.restore(backup.spaces)
+            val seconds = backup.spaces.flatMap { it.lists }.flatMap { it.second }.associate { it.id to it.voiceSeconds }
+            withContext(Dispatchers.IO) {
+                try {
+                    resolver.openInputStream(backup.uri)?.use { file ->
+                        eachMedia(file) { path, bytes ->
+                            val id = path.substringAfter('/').substringBeforeLast('.')
+                            val (list, itemId) = places[id] ?: return@eachMedia
+                            val copy = File.createTempFile("restore", null, scratch)
+                            try {
+                                copy.writeBytes(bytes)
+                                when (path) {
+                                    photoPath(id) -> items.setPhoto(list, itemId, Uri.fromFile(copy).toString())
+                                    voicePath(id) -> seconds[id]?.let { items.setVoiceNote(list, itemId, copy.path, it) }
+                                }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                // Not a picture, or a recording longer than the app keeps.
+                            } finally {
+                                copy.delete()
+                            }
+                        }
+                    }
+                } catch (e: IOException) {
+                    // The file ends early. The lists are back; the photos after that point stay behind.
+                } catch (e: SecurityException) {
+                    // The file's app took the permission back.
+                }
+            }
+            _restore.value = RestoreState.Done
+        }
+    }
+}
+
+/** What picking a backup file led to. */
+internal enum class RestoreState { Idle, Working, NoLists, Done }
+
+/** The spaces found in the picked file at [uri], waiting for a yes. */
+internal class PickedBackup(val uri: Uri, val spaces: List<BackupSpace>) {
+    val lists: Int get() = spaces.sumOf { it.lists.size }
 }
 
 private fun restart(context: Context) {
@@ -385,13 +498,16 @@ internal fun DataScreen(onBack: () -> Unit, viewModel: DataViewModel = hiltViewM
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     val saved = stringResource(R.string.feature_auth_export_saved)
     val failed = stringResource(R.string.feature_auth_export_failed)
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+    val restore by viewModel.restore.collectAsStateWithLifecycle()
+    val picked by viewModel.picked.collectAsStateWithLifecycle()
+    // The app's own resolver: reading a large file outlasts a turn of the phone.
+    val resolver = context.applicationContext.contentResolver
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri != null) {
             scope.launch {
-                val text = viewModel.export()
-                val done = text != null && withContext(Dispatchers.IO) {
+                val done = withContext(Dispatchers.IO) {
                     try {
-                        context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) } != null
+                        resolver.openOutputStream(uri)?.use { viewModel.export(it) } == true
                     } catch (e: IOException) {
                         false
                     }
@@ -399,6 +515,9 @@ internal fun DataScreen(onBack: () -> Unit, viewModel: DataViewModel = hiltViewM
                 snackbarHostState.showSnackbar(if (done) saved else failed)
             }
         }
+    }
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.pick(resolver, uri)
     }
     val readWrite = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -424,14 +543,12 @@ internal fun DataScreen(onBack: () -> Unit, viewModel: DataViewModel = hiltViewM
             trailingIcon = AppIcons.Sync,
             onClick = { if (state != SyncState.Working) viewModel.syncNow() },
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            icon = AppIcons.Sync,
         )
         SettingRow(
             title = stringResource(R.string.feature_auth_resync),
             value = "",
             trailingIcon = AppIcons.Refresh,
             onClick = { confirmClear = true },
-            icon = AppIcons.Refresh,
             hint = stringResource(R.string.feature_auth_resync_hint),
         )
         HorizontalDivider(Modifier.padding(vertical = DsSpace.space8))
@@ -439,9 +556,22 @@ internal fun DataScreen(onBack: () -> Unit, viewModel: DataViewModel = hiltViewM
             title = stringResource(R.string.feature_auth_export),
             value = "",
             trailingIcon = AppIcons.Download,
-            onClick = { save.launch("list-anything-${LocalDate.now()}.json") },
-            icon = AppIcons.Download,
+            onClick = { save.launch("list-anything-${LocalDate.now()}.zip") },
             hint = stringResource(R.string.feature_auth_export_hint),
+        )
+        SettingRow(
+            title = stringResource(R.string.feature_auth_import),
+            value = when (restore) {
+                RestoreState.Working -> stringResource(R.string.feature_auth_import_working)
+                RestoreState.NoLists -> stringResource(R.string.feature_auth_import_none)
+                RestoreState.Done -> stringResource(R.string.feature_auth_import_done)
+                RestoreState.Idle -> ""
+            },
+            trailingIcon = AppIcons.Unarchive,
+            // Some file apps call a saved copy plain data, so that kind can be picked too.
+            onClick = { if (restore != RestoreState.Working) open.launch(arrayOf("application/zip", "application/json", "application/octet-stream")) },
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            hint = stringResource(R.string.feature_auth_import_hint),
         )
         val folder = prefs.backupFolder
         SettingRow(
@@ -449,7 +579,6 @@ internal fun DataScreen(onBack: () -> Unit, viewModel: DataViewModel = hiltViewM
             value = stringResource(if (folder == null) R.string.feature_auth_backup_off else R.string.feature_auth_backup_on),
             trailingIcon = AppIcons.Archive,
             onClick = { pickFolder.launch(null) },
-            icon = AppIcons.Archive,
         )
         if (folder != null) {
             TextButton(
@@ -464,6 +593,22 @@ internal fun DataScreen(onBack: () -> Unit, viewModel: DataViewModel = hiltViewM
                 modifier = Modifier.padding(horizontal = DsSpace.space8),
             ) { Text(stringResource(R.string.feature_auth_backup_stop)) }
         }
+    }
+    picked?.let { backup ->
+        // Nothing is lost by a yes, so the button is not the red one of ConfirmDialog.
+        AlertDialog(
+            onDismissRequest = viewModel::forgetPicked,
+            title = { Text(stringResource(R.string.feature_auth_import_confirm_title)) },
+            text = { Text(stringResource(R.string.feature_auth_import_confirm, backup.lists)) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.restorePicked(resolver, context.cacheDir) }) {
+                    Text(stringResource(R.string.feature_auth_import_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::forgetPicked) { Text(stringResource(CoreR.string.core_ui_cancel)) }
+            },
+        )
     }
     if (confirmClear) {
         ConfirmDialog(

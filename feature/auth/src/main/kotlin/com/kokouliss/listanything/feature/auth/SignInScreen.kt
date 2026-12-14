@@ -103,6 +103,7 @@ fun SignInRoute() {
         onEmailSignIn = viewModel::signInWithEmail,
         onCreateAccount = viewModel::createAccount,
         onResetPassword = viewModel::sendPasswordReset,
+        onGuest = viewModel::signInAsGuest,
     )
 }
 
@@ -113,6 +114,7 @@ internal fun SignInScreen(
     onEmailSignIn: (email: String, password: String) -> Unit,
     onCreateAccount: (name: String, email: String, password: String) -> Unit,
     onResetPassword: (email: String) -> Unit,
+    onGuest: () -> Unit = {},
 ) {
     var showEmail by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.feature_auth_title)
@@ -188,6 +190,7 @@ internal fun SignInScreen(
                                     SignInError.Rejected -> R.string.feature_auth_error_rejected
                                     SignInError.NotConfigured -> R.string.feature_auth_error_not_configured
                                     SignInError.Failed -> R.string.feature_auth_error_failed
+                                    SignInError.GuestFailed -> R.string.feature_auth_guest_failed
                                 },
                             ),
                             isError = true,
@@ -204,6 +207,9 @@ internal fun SignInScreen(
                         ) {
                             Text(stringResource(R.string.feature_auth_continue_with_email))
                         }
+                    }
+                    TextButton(onClick = onGuest, enabled = !uiState.isSigningIn, modifier = FieldWidth) {
+                        Text(stringResource(R.string.feature_auth_guest))
                     }
                 }
                 Spacer(Modifier.weight(1f))

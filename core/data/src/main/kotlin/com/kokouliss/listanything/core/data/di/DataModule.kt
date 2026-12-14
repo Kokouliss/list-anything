@@ -19,6 +19,8 @@ import com.kokouliss.listanything.core.domain.repository.ItemRepository
 import com.kokouliss.listanything.core.domain.repository.ListRepository
 import com.kokouliss.listanything.core.domain.repository.ReceiptReader
 import com.kokouliss.listanything.core.domain.repository.SpaceRepository
+import com.kokouliss.listanything.core.domain.repository.SyncRepository
+import com.kokouliss.listanything.core.data.firebase.FirestoreSyncRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -64,6 +66,10 @@ internal abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindChatRepository(impl: FirestoreChatRepository): ChatRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSyncRepository(impl: FirestoreSyncRepository): SyncRepository
 
     @Binds
     @Singleton

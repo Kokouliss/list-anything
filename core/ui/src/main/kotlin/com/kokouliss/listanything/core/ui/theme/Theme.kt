@@ -1,5 +1,6 @@
 package com.kokouliss.listanything.core.ui.theme
 
+import android.os.Build
 import androidx.annotation.FontRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -7,7 +8,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import com.kokouliss.listanything.core.ui.devicePrefs
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -69,20 +77,37 @@ private val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(DsSpace.radius20),
 )
 
-/** The notepad look. Always these colours: the wallpaper colours of Android 12 would replace the paper. */
+/**
+ * The notepad look, with what the person chose for this phone: the paper by day, the size of the
+ * text, and, only when they ask for it, the wallpaper colours of Android 12 in place of the paper.
+ */
 @Composable
 fun ListAnythingTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
+    val prefs = devicePrefs()
+    val context = LocalContext.current
+    val colors = when {
+        prefs.wallpaperColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        darkTheme -> DarkColors
+        else -> lightColors(prefs.paperTone)
+    }
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = colors,
         // Material's own parts (buttons, switches, sheets) move on springs with a little give.
         motionScheme = MotionScheme.expressive(),
         typography = AppTypography,
         shapes = AppShapes,
-        content = content,
-    )
+    ) {
+        // On top of the phone's own font size, so someone who set that large keeps it.
+        val density = LocalDensity.current
+        CompositionLocalProvider(
+            LocalDensity provides Density(density.density, density.fontScale * prefs.textScale),
+            content = content,
+        )
+    }
 }
 
 /** Figures of one width, for prices and totals that change while you look: the digits stay in place. */

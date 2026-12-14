@@ -39,7 +39,20 @@ import com.kokouliss.listanything.core.ui.theme.Motion
 import com.kokouliss.listanything.core.ui.theme.pageChange
 import com.kokouliss.listanything.core.ui.theme.rememberReducedMotion
 import com.kokouliss.listanything.feature.auth.FirstNamePrompt
-import com.kokouliss.listanything.feature.auth.HelpKey
+import com.kokouliss.listanything.feature.auth.RatingPrompt
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.scene.Scene
+import androidx.navigation3.scene.SceneStrategy
+import androidx.navigation3.scene.SceneStrategyScope
+import com.kokouliss.listanything.core.domain.repository.SyncRepository
 import com.kokouliss.listanything.feature.auth.ProfileKey
 import com.kokouliss.listanything.feature.auth.SignInRoute
 import com.kokouliss.listanything.feature.auth.profileEntries
@@ -67,7 +80,10 @@ import kotlinx.coroutines.launch
 internal enum class AuthState { Loading, SignedOut, SignedIn }
 
 @HiltViewModel
-internal class AppViewModel @Inject constructor(private val authRepository: AuthRepository) : ViewModel() {
+internal class AppViewModel @Inject constructor(
+    private val authRepository: AuthRepository,
+    private val syncRepository: SyncRepository,
+) : ViewModel() {
     val authState: StateFlow<AuthState> = authRepository.currentUser
         .map { user -> if (user == null) AuthState.SignedOut else AuthState.SignedIn }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AuthState.Loading)
@@ -82,12 +98,48 @@ internal class AppViewModel @Inject constructor(private val authRepository: Auth
     /** Each time the app comes back, for example from the mail app after tapping the confirmation link. */
     fun onAppStart() {
         viewModelScope.launch { authRepository.refreshEmailVerification() }
+        // Also notes the moment, for "Last sent to the cloud" under Sync and backup.
+        viewModelScope.launch { syncRepository.sendPending() }
+    }
+}
+
+/** From this width on, a space and the list opened from it stand side by side. Material calls such a window "expanded". */
+private const val TWO_PANE_MIN_WIDTH_DP = 840
+
+private data class TwoPaneScene(
+    override val key: Any,
+    val space: NavEntry<NavKey>,
+    val list: NavEntry<NavKey>,
+    override val previousEntries: List<NavEntry<NavKey>>,
+) : Scene<NavKey> {
+    override val entries = listOf(space, list)
+    override val content: @Composable () -> Unit = {
+        Row(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(2f)) { space.Content() }
+            VerticalDivider()
+            Box(Modifier.weight(3f)) { list.Content() }
+        }
+    }
+}
+
+/** On a wide window, a list opened from its space is shown beside the space. Everything else keeps one pane. */
+private class TwoPaneStrategy(private val keys: List<NavKey>, private val wide: Boolean) : SceneStrategy<NavKey> {
+    override fun SceneStrategyScope<NavKey>.calculateScene(entries: List<NavEntry<NavKey>>): Scene<NavKey>? {
+        // The entries are the screens of [keys], one for one.
+        if (!wide || entries.size < 2 || entries.size != keys.size) return null
+        val space = keys[keys.size - 2] as? SpaceDetailKey ?: return null
+        val list = keys.last() as? ListDetailKey ?: return null
+        if (list.spaceId != space.spaceId) return null
+        // The key names the space alone, so another list of it swaps the right pane and leaves the left one be.
+        return TwoPaneScene("two-pane" to space, entries[entries.size - 2], entries.last(), entries.dropLast(1))
     }
 }
 
 @Composable
 internal fun ListAnythingApp(launch: Launch, onLaunchHandled: () -> Unit, opened: Boolean, viewModel: AppViewModel = hiltViewModel()) {
     val authState by viewModel.authState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LaunchedEffect(authState) { if (authState == AuthState.SignedOut) forgetListShortcuts(context) }
     LifecycleStartEffect(Unit) {
         viewModel.onAppStart()
         onStopOrDispose {}
@@ -108,6 +160,7 @@ internal fun ListAnythingApp(launch: Launch, onLaunchHandled: () -> Unit, opened
             AuthState.SignedIn -> {
                 SignedInNavigation(launch, onLaunchHandled)
                 FirstNamePrompt()
+                RatingPrompt()
             }
         }
     }
@@ -118,6 +171,7 @@ private fun SignedInNavigation(launch: Launch, onLaunchHandled: () -> Unit) {
     val backStack = rememberNavBackStack(SpacesKey)
     val context = LocalContext.current
     val canPin = remember { canPinListWidget(context) }
+    val canPinShortcut = remember { canPinShortcut(context) }
     val goBack: () -> Unit = { backStack.removeLastOrNull() }
     // A screen that closes itself because its list or space is gone says so on the screen below it.
     var notice by remember { mutableStateOf<String?>(null) }
@@ -143,6 +197,7 @@ private fun SignedInNavigation(launch: Launch, onLaunchHandled: () -> Unit) {
         val screen = launch.list
             ?: launch.chatSpaceId?.let { SpaceDetailKey(it, chat = true) }
             ?: launch.shared?.let { ShareKey(it.text, it.link) }
+            ?: SearchKey.takeIf { launch.search }
         if (screen != null) {
             // A second tap on a notification about the screen on top opens nothing new.
             if (backStack.lastOrNull() != screen) backStack.add(screen)
@@ -156,6 +211,7 @@ private fun SignedInNavigation(launch: Launch, onLaunchHandled: () -> Unit) {
         backStack = backStack,
         onBack = goBack,
         transitionSpec = { pageChange(forward = true, slide) },
+        sceneStrategies = listOf(TwoPaneStrategy(backStack, LocalWindowInfo.current.containerSize.width / LocalDensity.current.density >= TWO_PANE_MIN_WIDTH_DP)),
         popTransitionSpec = { pageChange(forward = false, slide) },
         predictivePopTransitionSpec = { pageChange(forward = false, slide) },
         entryDecorators = listOf(
@@ -165,7 +221,11 @@ private fun SignedInNavigation(launch: Launch, onLaunchHandled: () -> Unit) {
         entryProvider = entryProvider {
             spacesEntries(
                 onOpenSpace = { spaceId -> backStack.add(SpaceDetailKey(spaceId)) },
-                onOpenList = { spaceId, listId -> backStack.add(ListDetailKey(spaceId, listId)) },
+                onOpenList = { spaceId, listId ->
+                    // Beside its space on a wide window, the next list takes the place of the one that is open.
+                    if (backStack.lastOrNull() is ListDetailKey) backStack.removeLastOrNull()
+                    backStack.add(ListDetailKey(spaceId, listId))
+                },
                 onOpenDrawing = { spaceId, drawingId -> backStack.add(DrawingKey(spaceId, drawingId)) },
                 onOpenProfile = { backStack.add(ProfileKey) },
                 onOpenSearch = { backStack.add(SearchKey) },
@@ -185,8 +245,18 @@ private fun SignedInNavigation(launch: Launch, onLaunchHandled: () -> Unit) {
                     backStack.add(ListDetailKey(spaceId, listId))
                 },
                 onPinToHome = if (canPin) { spaceId, listId -> pinListWidget(context, ListRef(spaceId, listId)) } else null,
+                onListShown = { spaceId, listId, name, emoji -> noteListShown(context, ListRef(spaceId, listId), name, emoji) },
+                onPinShortcut = if (canPinShortcut) {
+                    { spaceId, listId, name, emoji -> pinListShortcut(context, ListRef(spaceId, listId), name, emoji) }
+                } else {
+                    null
+                },
             )
-            profileEntries(onBack = goBack, onOpenHelp = { backStack.add(HelpKey) })
+            profileEntries(
+                onBack = goBack,
+                onOpen = { backStack.add(it) },
+                onTestNotification = { DueReminderWorker.showTest(context) },
+            )
         },
     )
 }

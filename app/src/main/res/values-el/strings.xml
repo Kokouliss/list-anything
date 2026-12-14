@@ -7,6 +7,14 @@
     <string name="channel_due">Στοιχεία με προθεσμία</string>
     <string name="channel_chat">Μηνύματα συνομιλίας</string>
     <string name="reminder_body">Ζήτησες υπενθύμιση για αυτό το στοιχείο.</string>
+    <string name="reminder_hidden_title">Υπενθύμιση από το List Anything</string>
+    <string name="test_notification_title">Οι υπενθυμίσεις δουλεύουν</string>
+    <string name="test_notification_body">Έτσι φτάνει σε σένα μια υπενθύμιση.</string>
+    <string name="shortcut_search">Αναζήτηση</string>
+    <string name="shortcut_add_to">Προσθήκη στη λίστα %1$s</string>
+    <string name="lock_title">Το List Anything είναι κλειδωμένο</string>
+    <string name="lock_body">Ξεκλείδωσε με το αποτύπωμα, το μοτίβο ή το PIN του κινητού.</string>
+    <string name="lock_unlock">Ξεκλείδωμα</string>
     <plurals name="due_reminder_title">
         <item quantity="one">%d στοιχείο έχει προθεσμία</item>
         <item quantity="other">%d στοιχεία έχουν προθεσμία</item>

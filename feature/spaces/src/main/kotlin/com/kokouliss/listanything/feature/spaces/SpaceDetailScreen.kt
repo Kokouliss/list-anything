@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -102,6 +103,7 @@ import com.kokouliss.listanything.core.domain.model.Space
 import com.kokouliss.listanything.core.domain.model.normalizeEmail
 import com.kokouliss.listanything.core.domain.model.photos
 import com.kokouliss.listanything.core.ui.R as CoreR
+import com.kokouliss.listanything.core.ui.devicePrefs
 import com.kokouliss.listanything.core.ui.component.AppIcon
 import com.kokouliss.listanything.core.ui.component.AppIcons
 import com.kokouliss.listanything.core.ui.component.BackButton
@@ -195,6 +197,8 @@ internal fun SpaceDetailRoute(
         onRemoveMember = viewModel::removeMember,
         onLeaveSpace = viewModel::leaveSpace,
         onDeleteSpace = viewModel::deleteSpace,
+        onBringBack = viewModel::bringBack,
+        onDeleteForever = viewModel::deleteForever,
         // Collected here, inside the tab, so the history is read only while it is open.
         historyTab = {
             HistoryTab(
@@ -246,6 +250,8 @@ internal fun SpaceDetailScreen(
     onRemoveMember: (memberId: String) -> Unit,
     onLeaveSpace: () -> Unit,
     onDeleteSpace: () -> Unit,
+    onBringBack: (SharedList) -> Unit = {},
+    onDeleteForever: (SharedList) -> Unit = {},
     historyTab: @Composable () -> Unit = {},
     startOnChat: Boolean = false,
     chatTab: @Composable () -> Unit = {},
@@ -257,6 +263,7 @@ internal fun SpaceDetailScreen(
     onChatSeen: () -> Unit = {},
 ) {
     var dialog by rememberSaveable { mutableStateOf(SpaceDialog.None) }
+    val prefs = devicePrefs()
     var tab by rememberSaveable { mutableStateOf(if (startOnChat) SpaceTab.Chat else SpaceTab.Lists) }
     var showMembers by rememberSaveable { mutableStateOf(false) }
     var memberToRemove by rememberSaveable { mutableStateOf<String?>(null) }
@@ -367,7 +374,7 @@ internal fun SpaceDetailScreen(
                             } else {
                                 DrawingGrid(ready.drawings, onOpenDrawing)
                             }
-                            ready.lists.isEmpty() -> EmptyState(
+                            ready.lists.isEmpty() && ready.trash.isEmpty() -> EmptyState(
                                 icon = AppIcons.Checklist,
                                 title = stringResource(R.string.feature_spaces_lists_empty_title),
                                 body = stringResource(R.string.feature_spaces_lists_empty_body),
@@ -377,7 +384,22 @@ internal fun SpaceDetailScreen(
                                     Text(stringResource(R.string.feature_spaces_new_list))
                                 }
                             }
-                            else -> ListOfLists(ready.lists, ready.progress, onOpenList)
+                            else -> {
+                                // Archived for everyone, or put away on this phone alone.
+                                val (archived, shown) = ready.lists.partition { it.isArchived || it.id in prefs.archivedLists }
+                                ListOfLists(
+                                    lists = shown,
+                                    progress = ready.progress,
+                                    onOpenList = onOpenList,
+                                    archived = archived,
+                                    trash = ready.trash,
+                                    onBringBack = { list ->
+                                        prefs.archivedLists -= list.id
+                                        if (list.isArchived || list.isDeleted) onBringBack(list)
+                                    },
+                                    onDeleteForever = onDeleteForever,
+                                )
+                            }
                         }
                     }
                 }
@@ -481,8 +503,28 @@ internal fun SpaceDetailScreen(
 }
 
 @Composable
-private fun ListOfLists(lists: List<SharedList>, progress: Map<String, ListProgress>, onOpenList: (String) -> Unit) {
+private fun ListOfLists(
+    lists: List<SharedList>,
+    progress: Map<String, ListProgress>,
+    onOpenList: (String) -> Unit,
+    archived: List<SharedList> = emptyList(),
+    trash: List<SharedList> = emptyList(),
+    onBringBack: (SharedList) -> Unit = {},
+    onDeleteForever: (SharedList) -> Unit = {},
+) {
     val rule = MaterialTheme.colorScheme.outlineVariant
+    var showArchived by rememberSaveable { mutableStateOf(false) }
+    var showTrash by rememberSaveable { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf<SharedList?>(null) }
+    deleting?.let { list ->
+        ConfirmDialog(
+            title = stringResource(R.string.feature_spaces_delete_forever_title, list.name),
+            text = stringResource(R.string.feature_spaces_delete_forever_body),
+            confirmLabel = stringResource(R.string.feature_spaces_delete_forever),
+            onConfirm = { onDeleteForever(list); deleting = null },
+            onDismiss = { deleting = null },
+        )
+    }
     // Bottom room so the last row is not hidden behind the floating button.
     LazyColumn(contentPadding = PaddingValues(bottom = DsSpace.space96)) {
         items(lists, key = { it.id }) { list ->
@@ -517,6 +559,55 @@ private fun ListOfLists(lists: List<SharedList>, progress: Map<String, ListProgr
                                 pluralStringResource(R.plurals.feature_spaces_left, left.open, left.open, left.total)
                             },
                         )
+                    }
+                },
+            )
+        }
+        shelf(R.string.feature_spaces_archived, AppIcons.Archive, archived, showArchived, { showArchived = !showArchived }, onBringBack)
+        shelf(R.string.feature_spaces_trash, AppIcons.Delete, trash, showTrash, { showTrash = !showTrash }, onBringBack) { deleting = it }
+    }
+}
+
+/** A folded row at the foot of the lists, with the lists put away in it: the archive, or the trash. */
+private fun LazyListScope.shelf(
+    title: Int,
+    icon: Int,
+    lists: List<SharedList>,
+    open: Boolean,
+    onToggle: () -> Unit,
+    onBringBack: (SharedList) -> Unit,
+    onDeleteForever: ((SharedList) -> Unit)? = null,
+) {
+    if (lists.isEmpty()) return
+    item(key = title) {
+        ListItem(
+            modifier = Modifier.animateItem().clickable(role = Role.Button, onClick = onToggle),
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            leadingContent = { AppIcon(icon, contentDescription = null) },
+            headlineContent = { Text(stringResource(title, lists.size), style = MaterialTheme.typography.titleSmall) },
+            supportingContent = if (open && onDeleteForever != null) {
+                { Text(stringResource(R.string.feature_spaces_trash_hint)) }
+            } else {
+                null
+            },
+            trailingContent = { AppIcon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, contentDescription = null) },
+        )
+    }
+    if (open) {
+        items(lists, key = { "$title-${it.id}" }) { list ->
+            ListItem(
+                modifier = Modifier.animateItem(),
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                leadingContent = { ListIcon(list.emoji) },
+                headlineContent = { Text(list.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                supportingContent = {
+                    Row {
+                        TextButton(onClick = { onBringBack(list) }) { Text(stringResource(R.string.feature_spaces_bring_back)) }
+                        if (onDeleteForever != null) {
+                            TextButton(onClick = { onDeleteForever(list) }) {
+                                Text(stringResource(R.string.feature_spaces_delete_forever), color = MaterialTheme.colorScheme.error)
+                            }
+                        }
                     }
                 },
             )

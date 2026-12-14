@@ -42,8 +42,25 @@ internal class FirestoreListRepository @Inject constructor(
 
     override fun observeLists(spaceId: String): Flow<List<SharedList>> =
         db.lists(spaceId).orderBy(Fields.CREATED_AT).snapshots().map { snapshot ->
-            snapshot.documents.mapNotNull { it.toSharedList(spaceId) }
+            snapshot.documents.mapNotNull { it.toSharedList(spaceId) }.filter { !it.isDeleted }
         }
+
+    override fun observeTrash(spaceId: String): Flow<List<SharedList>> =
+        db.lists(spaceId).orderBy(Fields.CREATED_AT).snapshots().map { snapshot ->
+            snapshot.documents.mapNotNull { it.toSharedList(spaceId) }.filter { it.isDeleted }.sortedByDescending { it.deletedAtMillis }
+        }
+
+    // Written on their own, like the background: until the rules that know these fields are published, only they are turned down.
+    override suspend fun setTrashed(ref: ListRef, trashed: Boolean) {
+        activity.noteList(ref, if (trashed) ActivityKind.LIST_DELETED else ActivityKind.LIST_ADDED)
+        db.list(ref)
+            .update(Fields.DELETED_AT, if (trashed) FieldValue.serverTimestamp() else FieldValue.delete())
+            .logFailure("move list to or from the trash")
+    }
+
+    override suspend fun setArchived(ref: ListRef, archived: Boolean) {
+        db.list(ref).update(Fields.ARCHIVED, if (archived) true else FieldValue.delete()).logFailure("archive list")
+    }
 
     override fun observeList(ref: ListRef): Flow<SharedList?> =
         db.list(ref).snapshots()
@@ -132,16 +149,16 @@ internal class FirestoreListRepository @Inject constructor(
             .logFailure("say going shopping")
     }
 
-    override suspend fun copyList(from: ListRef, toSpaceId: String) {
+    override suspend fun copyList(from: ListRef, toSpaceId: String, keepTicks: Boolean, name: String?) {
         try {
             val user = auth.requireUser()
             // Both reads come from the local cache when offline, like deleteList.
             val list = db.list(from).get().await().toSharedList(from.spaceId) ?: return
-            val items = db.items(from).get().await().documents.mapNotNull { it.toListItem() }.filter { !it.isDeleted }
+            val items = db.items(from).get().await().documents.mapNotNull { it.toListItem() }.filter { !it.isDeleted && !it.isArchived }
             val copy = db.lists(toSpaceId).document()
             copy.set(
                 list.settingsMap() + mapOf(
-                    Fields.NAME to list.name,
+                    Fields.NAME to (name ?: list.name),
                     Fields.EMOJI to list.emoji,
                     Fields.CREATED_AT to FieldValue.serverTimestamp(),
                 ),
@@ -155,7 +172,10 @@ internal class FirestoreListRepository @Inject constructor(
             activity.noteList(ListRef(toSpaceId, copy.id), ActivityKind.LIST_ADDED)
             items.chunked(450).forEach { chunk ->
                 val batch = db.batch()
-                chunk.forEach { batch.set(copy.collection(Collections.ITEMS).document(), it.copyMap(user)) }
+                chunk.forEach { item ->
+                    val fields = item.copy(isChecked = item.isChecked && keepTicks).copyMap(user)
+                    batch.set(copy.collection(Collections.ITEMS).document(), fields)
+                }
                 batch.commit().logFailure("copy items")
             }
         } catch (e: FirebaseFirestoreException) {
@@ -165,7 +185,7 @@ internal class FirestoreListRepository @Inject constructor(
 
     override suspend fun deleteList(ref: ListRef) {
         try {
-            activity.noteList(ref, ActivityKind.LIST_DELETED)
+            // The history has it since it went to the trash.
             // Reads from the local cache when offline, so this also works without a connection.
             val items = db.items(ref).get().await().documents.map { it.reference }
             db.deleteItems(items)

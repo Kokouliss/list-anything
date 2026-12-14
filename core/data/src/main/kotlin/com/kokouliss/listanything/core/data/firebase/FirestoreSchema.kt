@@ -49,7 +49,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 //                                           features?[], checkedItems?, clearCheckedSeconds?, sort?, currency?, mutedBy?[],
 //                                           shopping?{by, name, at}: who last said "I'm going shopping", and when,
 //                                           backgroundColor? (ARGB) or backgroundPicture? (true), aging? (false: open
-//                                           items do not show their age)
+//                                           items do not show their age), archived? (true: put away for everyone),
+//                                           deletedAt? (in the trash of the space since then)
 // .../lists/{listId}/background/full        data (JPEG bytes): the picture behind the page of the list
 // .../lists/{listId}/items/{itemId}         text, checked, checkedByName?, createdByName, thumbnail?, location?{latitude, longitude, name?}, link?,
 //                                           note?, quantity?, priceCents?, dueDay?, claimedById?, claimedByName?, header?, order?,
@@ -57,6 +58,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 //                                           or unchecked), remindAt?, remindById?, repeat?,
 //                                           watchedBy?[]: who hears at once when someone else checks it
 //                                           votesUp?[], votesDown?[]: who voted for and against it
+//                                           pinned? (true: on top of its section), progress? (0 to 100),
+//                                           archived? (true: put away with its section)
 // .../items/{itemId}/photo/full             data (JPEG bytes)
 // .../items/{itemId}/voice/full             data (AAC bytes in an MP4 container); the item has voiceSeconds? while it exists
 // spaces/{spaceId}/drawings/{drawingId}     title, strokes[{color, points[]}], createdByName, createdAt
@@ -169,6 +172,9 @@ internal object Fields {
     const val BACKGROUND_COLOR = "backgroundColor"
     const val BACKGROUND_PICTURE = "backgroundPicture"
     const val AGING = "aging"
+    const val PINNED = "pinned"
+    const val PROGRESS = "progress"
+    const val ARCHIVED = "archived"
 }
 
 internal fun DocumentSnapshot.toSpace(): Space? {
@@ -240,6 +246,8 @@ internal fun DocumentSnapshot.toSharedList(spaceId: String): SharedList? {
         backgroundColor = getLong(Fields.BACKGROUND_COLOR)?.toInt(),
         hasPicture = getBoolean(Fields.BACKGROUND_PICTURE) == true,
         showsAge = getBoolean(Fields.AGING) != false,
+        isArchived = getBoolean(Fields.ARCHIVED) == true,
+        deletedAtMillis = getTimestamp(Fields.DELETED_AT, ServerTimestampBehavior.ESTIMATE)?.toDate()?.time,
     )
 }
 
@@ -279,6 +287,8 @@ internal fun ListItem.copyMap(user: FirebaseUser): Map<String, Any> = buildMap {
     dueDay?.let { put(Fields.DUE_DAY, it) }
     repeat?.let { put(Fields.REPEAT, it.key) }
     location?.let { put(Fields.LOCATION, it.toMap()) }
+    if (isPinned) put(Fields.PINNED, true)
+    progress?.let { put(Fields.PROGRESS, it) }
 }
 
 internal fun DocumentSnapshot.toListItem(): ListItem? {
@@ -323,6 +333,9 @@ internal fun DocumentSnapshot.toListItem(): ListItem? {
         votesUp = (get(Fields.VOTES_UP) as? List<*>)?.filterIsInstanceTo(HashSet<String>()) ?: emptySet(),
         votesDown = (get(Fields.VOTES_DOWN) as? List<*>)?.filterIsInstanceTo(HashSet<String>()) ?: emptySet(),
         isPending = metadata.hasPendingWrites(),
+        isPinned = getBoolean(Fields.PINNED) == true,
+        progress = getLong(Fields.PROGRESS)?.toInt()?.coerceIn(0, 100),
+        isArchived = getBoolean(Fields.ARCHIVED) == true,
     )
 }
 
@@ -360,7 +373,7 @@ internal fun FirebaseAuth.userFlow(): Flow<FirebaseUser?> = callbackFlow {
     val listener = FirebaseAuth.IdTokenListener { trySend(it.currentUser) }
     addIdTokenListener(listener)
     awaitClose { removeIdTokenListener(listener) }
-}.distinctUntilChangedBy { user -> user?.let { Triple(it.uid, it.displayName, it.isEmailVerified) } }
+}.distinctUntilChangedBy { user -> user?.let { listOf(it.uid, it.displayName, it.isEmailVerified, it.isAnonymous) } }
 
 internal fun FirebaseAuth.requireUser(): FirebaseUser = checkNotNull(currentUser) { "No user is signed in" }
 

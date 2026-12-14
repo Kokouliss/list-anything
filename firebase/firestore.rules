@@ -62,7 +62,7 @@ service cloud.firestore {
     function validList(list) {
       return list.keys().hasOnly(['name', 'emoji', 'giftForId', 'giftForName', 'createdAt', 'keepDeletedSeconds', 'features',
           'checkedItems', 'clearCheckedSeconds', 'sort', 'currency', 'mutedBy', 'pending', 'changedAt', 'shopping',
-          'backgroundColor', 'backgroundPicture', 'aging'])
+          'backgroundColor', 'backgroundPicture', 'aging', 'archived', 'deletedAt'])
         && list.name is string && list.name.size() > 0 && list.name.size() <= 60
         && list.emoji is string && list.emoji.size() <= 16
         && (!('giftForId' in list) || list.giftForId is string)
@@ -70,10 +70,10 @@ service cloud.firestore {
         // How long deleted items stay on the list: 0 is right away, -1 is until someone removes them.
         && (!('keepDeletedSeconds' in list) || (list.keepDeletedSeconds is int && list.keepDeletedSeconds >= -1))
         && (!('features' in list)
-          || (list.features is list && list.features.hasOnly(['quantity', 'price', 'link', 'due', 'place', 'photo', 'voice', 'claim', 'vote'])))
+          || (list.features is list && list.features.hasOnly(['quantity', 'price', 'link', 'due', 'place', 'photo', 'voice', 'claim', 'vote', 'countdown'])))
         && (!('checkedItems' in list) || list.checkedItems in ['bottom', 'inPlace', 'hidden'])
         && (!('clearCheckedSeconds' in list) || (list.clearCheckedSeconds is int && list.clearCheckedSeconds >= 0))
-        && (!('sort' in list) || list.sort in ['manual', 'alpha', 'due', 'votes'])
+        && (!('sort' in list) || list.sort in ['manual', 'alpha', 'due', 'votes', 'newest', 'person'])
         && (!('currency' in list) || (list.currency is string && list.currency.size() == 3))
         && (!('mutedBy' in list) || (list.mutedBy is list && list.mutedBy.size() <= 100))
         // The page of the list: a colour as a whole number, or a picture stored under the list.
@@ -81,6 +81,9 @@ service cloud.firestore {
         && (!('backgroundPicture' in list) || list.backgroundPicture is bool)
         // False when open items do not show how long they have waited.
         && (!('aging' in list) || list.aging is bool)
+        // True while the list is put away for everyone; a time while it waits in the trash of the space.
+        && (!('archived' in list) || list.archived is bool)
+        && (!('deletedAt' in list) || list.deletedAt is timestamp)
         // What changed since the last notification, written by firebase/functions only.
         && (!('pending' in list) || list.pending is map)
         && (!('changedAt' in list) || list.changedAt is timestamp)
@@ -124,7 +127,7 @@ service cloud.firestore {
       return item.keys().hasOnly(['text', 'checked', 'checkedByName', 'createdByName', 'thumbnail', 'location', 'link',
           'note', 'quantity', 'priceCents', 'dueDay', 'claimedById', 'claimedByName', 'header', 'order',
           'createdById', 'checkedById', 'createdAt', 'voiceSeconds', 'deletedAt', 'checkedAt', 'remindAt',
-          'remindById', 'repeat', 'watchedBy', 'votesUp', 'votesDown'])
+          'remindById', 'repeat', 'watchedBy', 'votesUp', 'votesDown', 'pinned', 'progress', 'archived'])
         && item.text is string && item.text.size() > 0 && item.text.size() <= 200
         && item.checked is bool
         && item.createdByName is string
@@ -153,6 +156,10 @@ service cloud.firestore {
         // Who voted for the item and who voted against it.
         && (!('votesUp' in item) || (item.votesUp is list && item.votesUp.size() <= 1000))
         && (!('votesDown' in item) || (item.votesDown is list && item.votesDown.size() <= 1000))
+        // On top of its section; how far along it is, in percent; put away with its section.
+        && (!('pinned' in item) || item.pinned is bool)
+        && (!('progress' in item) || (item.progress is int && item.progress >= 0 && item.progress <= 100))
+        && (!('archived' in item) || item.archived is bool)
         && (!('header' in item) || item.header is bool)
         && (!('order' in item) || item.order is number)
         // Who added and who checked it, so that person gets no notification about it.

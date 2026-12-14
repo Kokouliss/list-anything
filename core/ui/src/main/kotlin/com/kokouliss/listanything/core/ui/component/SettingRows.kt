@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,6 +53,35 @@ fun SettingRow(
             hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet) }
         }
         AppIcon(trailingIcon, null, tint = quiet)
+    }
+}
+
+/** A setting that is on or off, as one row. The whole row is the control. */
+@Composable
+fun ToggleRow(
+    title: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
+    hint: String? = null,
+    enabled: Boolean = true,
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = DsSpace.space16, vertical = DsSpace.space12),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+        icon?.let { AppIcon(it, null, Modifier.padding(end = DsSpace.space16), tint = quiet) }
+        Column(Modifier.weight(1f).padding(end = DsSpace.space16)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet) }
+        }
+        // A second click target inside the row would be read out twice.
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

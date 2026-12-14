@@ -66,6 +66,7 @@ internal class FirebaseAuthRepository @Inject constructor(
                         usesPassword = user.providerData.any { p -> p.providerId == EmailAuthProvider.PROVIDER_ID },
                         emailVerified = user.isEmailVerified,
                         photo = photo?.let { ImageData(it.toBytes()) },
+                        isGuest = user.isAnonymous,
                     )
                 }
         }
@@ -95,6 +96,35 @@ internal class FirebaseAuthRepository @Inject constructor(
         true
     } catch (e: FirebaseException) {
         Log.w("ListAnythingAuth", "Firebase rejected the Google sign-in", e)
+        false
+    }
+
+    override suspend fun signInAsGuest(): Boolean = try {
+        auth.signInAnonymously().await()
+        // A guest has no name yet, and the others in a space would see "?".
+        asksForName.value = true
+        true
+    } catch (e: FirebaseException) {
+        Log.w("ListAnythingAuth", "Could not start as a guest", e)
+        false
+    }
+
+    override suspend fun keepGuestLists(idToken: String): Boolean = try {
+        val user = auth.requireUser()
+        val linked = checkNotNull(user.linkWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await().user)
+        // The guest's own name stays; one who never gave a name takes the Google account's.
+        if (linked.displayName.isNullOrBlank()) {
+            val name = linked.providerData.firstNotNullOfOrNull { it.displayName?.takeIf(String::isNotBlank) }
+            if (name != null) {
+                linked.updateProfile(userProfileChangeRequest { displayName = name }).await()
+                spaces.renameMe(name)
+            }
+        }
+        // A new token, so the signed-in screens stop saying "guest".
+        linked.getIdToken(true).await()
+        true
+    } catch (e: FirebaseException) {
+        Log.w("ListAnythingAuth", "Could not give the guest a Google account", e)
         false
     }
 
@@ -161,6 +191,9 @@ internal class FirebaseAuthRepository @Inject constructor(
     }
 
     override suspend fun signOut() {
+        // A guest can never sign in again, so their lists would be left behind with nobody to reach them.
+        // shortcut: offline this fails and the guest's lists stay on the server unreachable; a scheduled clean-up of old anonymous accounts would catch those.
+        if (auth.currentUser?.isAnonymous == true && deleteAccountAfter(null)) return
         // shortcut: waits a moment for the server, so signing out also works offline. Then this
         // device keeps getting the person's notifications until someone signs in on it again.
         withTimeoutOrNull(3_000) {
@@ -185,11 +218,11 @@ internal class FirebaseAuthRepository @Inject constructor(
         return deleteAccountAfter(EmailAuthProvider.getCredential(email, password))
     }
 
-    private suspend fun deleteAccountAfter(proof: AuthCredential): Boolean = try {
+    private suspend fun deleteAccountAfter(proof: AuthCredential?): Boolean = try {
         val user = auth.requireUser()
         // Firebase wants a fresh sign-in right before an account is deleted. First, so that being
         // offline, another Google account or a wrong password stops everything before any space changes.
-        user.reauthenticate(proof).await()
+        proof?.let { user.reauthenticate(it).await() }
         spaces.loadMySpaces().forEach { spaces.leaveForGood(it) }
         val tokens = db.collection(Collections.USERS).document(user.uid).collection(Collections.TOKENS).get().await()
         val batch = db.batch().delete(db.profile(user.uid))

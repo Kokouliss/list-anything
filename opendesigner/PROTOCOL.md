@@ -3,7 +3,7 @@
 How work runs in this project. Every agent follows it. Written by OpenDesigner on 2026-11-16; edit it to fit.
 
 <!-- od:now: the engine rewrites this block after each command that changes the system; engine.py status prints it -->
-**Now:** step 2 Research. **Waiting for the owner:** a yes at gate 2 on the competitor table, the positioning the owner confirmed, and the direction board (`research directions board`). **Next:** engine.py research plan (or research skip --why "..."). Last engine command: `design-md` (2026-12-14).
+**Now:** step 2 Research. **Waiting for the owner:** a yes at gate 2 on the competitor table, the positioning the owner confirmed, and the direction board (`research directions board`). **Next:** engine.py research plan (or research skip --why "..."). Last engine command: `feedback` (2026-12-14).
 <!-- /od:now -->
 
 After a context reset or in a new session, read the Now line first. The engine keeps it current; everything else here is yours to edit.

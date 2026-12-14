@@ -28,6 +28,7 @@
     <string name="core_ui_kind_places">Τοποθεσίες</string>
     <string name="core_ui_kind_notes">Σημειώσεις</string>
     <string name="core_ui_kind_everything">Όλα</string>
+    <string name="core_ui_kind_dates">Μέρες που μετράω</string>
     <string name="core_ui_at_limit">Όριο χαρακτήρων: %1$d</string>
     <string name="core_ui_error_generic">Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>
     <string name="core_ui_close">Κλείσιμο</string>
@@ -38,4 +39,9 @@
     <string name="core_ui_color_mauve">Μοβ</string>
     <string name="core_ui_color_green">Πράσινο</string>
     <string name="core_ui_color_graphite">Γραφίτης</string>
+    <string name="core_ui_paper_manila">Μανίλα</string>
+    <string name="core_ui_paper_white">Λευκό</string>
+    <string name="core_ui_paper_sky">Ουρανί</string>
+    <string name="core_ui_paper_rose">Ροζ</string>
+    <string name="core_ui_paper_mint">Μέντα</string>
 </resources>

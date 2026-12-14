@@ -77,6 +77,8 @@ private class FakeAuthRepository : AuthRepository {
     override suspend fun registerDevice() = Unit
     override suspend fun signOut() = Unit
     override suspend fun deleteAccount(idToken: String) = true
+    override suspend fun signInAsGuest() = true
+    override suspend fun keepGuestLists(idToken: String) = true
     override suspend fun deleteAccountWithPassword(password: String) = true
     override suspend fun setPhoto(photoUri: String?) = true
 }

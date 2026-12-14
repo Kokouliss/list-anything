@@ -57,7 +57,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kokouliss.listanything.core.domain.model.User
 import com.kokouliss.listanything.core.ui.component.AnyKindWordmark
+import android.app.KeyguardManager
+import androidx.navigation3.runtime.NavKey
 import com.kokouliss.listanything.core.ui.R as CoreR
+import com.kokouliss.listanything.core.ui.TextScales
+import com.kokouliss.listanything.core.ui.component.ToggleRow
+import com.kokouliss.listanything.core.ui.devicePrefs
 import com.kokouliss.listanything.core.ui.component.AppIcon
 import com.kokouliss.listanything.core.ui.component.AppIcons
 import com.kokouliss.listanything.core.ui.component.ChoiceRow
@@ -91,7 +96,7 @@ private val NightModes = listOf(
 @Composable
 internal fun ProfileRoute(
     onBack: () -> Unit,
-    onOpenHelp: () -> Unit,
+    onOpen: (NavKey) -> Unit,
     viewModel: ProfileViewModel = hiltViewModel(),
     nameViewModel: NameViewModel = hiltViewModel(),
 ) {
@@ -101,6 +106,7 @@ internal fun ProfileRoute(
     val verificationSent by viewModel.verificationSent.collectAsStateWithLifecycle()
     val reminderHour by viewModel.reminderHour.collectAsStateWithLifecycle()
     val photoFailed by viewModel.photoFailed.collectAsStateWithLifecycle()
+    val keepFailed by viewModel.keepFailed.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
@@ -138,7 +144,14 @@ internal fun ProfileRoute(
         onChangeName = nameViewModel::open,
         photoFailed = photoFailed,
         onSetPhoto = viewModel::setPhoto,
-        onOpenHelp = onOpenHelp,
+        onOpen = onOpen,
+        keepFailed = keepFailed,
+        onKeepLists = {
+            scope.launch {
+                val result = activity?.let { requestGoogleIdToken(it) }
+                if (result != GoogleSignInResult.Cancelled) viewModel.keepLists((result as? GoogleSignInResult.Success)?.idToken)
+            }
+        },
     )
     NameDialog(nameState, user?.name, onSave = nameViewModel::save, onClose = nameViewModel::close)
 }
@@ -162,8 +175,15 @@ internal fun ProfileScreen(
     onChangeName: () -> Unit = {},
     photoFailed: Boolean = false,
     onSetPhoto: (photoUri: String?) -> Unit = {},
-    onOpenHelp: () -> Unit = {},
+    onOpen: (NavKey) -> Unit = {},
+    keepFailed: Boolean = false,
+    onKeepLists: () -> Unit = {},
 ) {
+    val prefs = devicePrefs()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val noScreenLock = stringResource(R.string.feature_auth_app_lock_no_screen_lock)
+    val isGuest = user?.isGuest == true
     val title = stringResource(R.string.feature_auth_profile_title)
     val snackbarHostState = remember { SnackbarHostState() }
     // The system's own photo picker, which needs no permission.
@@ -220,8 +240,23 @@ internal fun ProfileScreen(
                     onClick = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 ),
             )
+            // A guest's lists live with this install alone until an account takes them over.
+            if (isGuest) {
+                ListItem(
+                    leadingContent = { AppIcon(AppIcons.Lock, null) },
+                    headlineContent = { Text(stringResource(R.string.feature_auth_keep_lists)) },
+                    supportingContent = {
+                        Text(
+                            stringResource(if (keepFailed) R.string.feature_auth_keep_lists_failed else R.string.feature_auth_keep_lists_text),
+                            color = if (keepFailed) MaterialTheme.colorScheme.error else Color.Unspecified,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    },
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onKeepLists),
+                )
+            }
             // Invites by email only reach a confirmed address, so an unconfirmed one says so here.
-            if (user != null && !user.emailVerified) {
+            if (user != null && !user.emailVerified && !isGuest) {
                 ListItem(
                     leadingContent = { AppIcon(AppIcons.Mail, null) },
                     headlineContent = { Text(stringResource(R.string.feature_auth_confirm_email)) },
@@ -245,6 +280,14 @@ internal fun ProfileScreen(
                 icon = AppIcons.Palette,
             )
             ChoiceRow(
+                title = stringResource(R.string.feature_auth_text_size),
+                options = TextScales.zip(TextSizeLabels) { scale, label -> scale to stringResource(label) },
+                selected = prefs.textScale,
+                onSelect = { prefs.textScale = it },
+                icon = AppIcons.TextSize,
+            )
+            AboutRow(AppIcons.Swipe, R.string.feature_auth_look) { onOpen(LookKey) }
+            ChoiceRow(
                 title = stringResource(R.string.feature_auth_language),
                 options = listOf(SYSTEM_LANGUAGE to stringResource(R.string.feature_auth_same_as_phone)) + Languages,
                 selected = languageTag,
@@ -258,9 +301,34 @@ internal fun ProfileScreen(
                 supportingContent = { Text(stringResource(R.string.feature_auth_daily_reminder_hint)) },
                 modifier = Modifier.clickable(role = Role.Button, onClick = { pickingHour = true }),
             )
+            AboutRow(AppIcons.Help, R.string.feature_auth_reminders_help) { onOpen(RemindersHelpKey) }
+            HorizontalDivider(Modifier.padding(vertical = DsSpace.space8))
+
+            ToggleRow(
+                title = stringResource(R.string.feature_auth_app_lock),
+                checked = prefs.appLock,
+                onChange = { on ->
+                    // Without a screen lock on the phone there is nothing to ask for.
+                    if (on && context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure != true) {
+                        scope.launch { snackbarHostState.showSnackbar(noScreenLock) }
+                    } else {
+                        prefs.appLock = on
+                    }
+                },
+                icon = AppIcons.Lock,
+                hint = stringResource(R.string.feature_auth_app_lock_hint),
+            )
+            ToggleRow(
+                title = stringResource(R.string.feature_auth_hide_reminder_text),
+                checked = prefs.hideReminderText,
+                onChange = { prefs.hideReminderText = it },
+                icon = AppIcons.NotificationsOff,
+                hint = stringResource(R.string.feature_auth_hide_reminder_text_hint),
+            )
+            AboutRow(AppIcons.Sync, R.string.feature_auth_data) { onOpen(DataKey) }
             HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
-            AboutRows(snackbarHostState, onOpenHelp)
+            AboutRows(snackbarHostState, onOpen)
             HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
             ListItem(
@@ -269,7 +337,8 @@ internal fun ProfileScreen(
                 modifier = Modifier.clickable(role = Role.Button, onClick = { confirmSignOut = true }),
             )
             val deleting = deleteState == DeleteState.Deleting
-            ListItem(
+            // A guest has no account to delete: signing out already takes their lists with it.
+            if (!isGuest) ListItem(
                 leadingContent = { AppIcon(AppIcons.Delete, null, tint = MaterialTheme.colorScheme.error) },
                 headlineContent = { Text(stringResource(R.string.feature_auth_delete_account), color = MaterialTheme.colorScheme.error) },
                 supportingContent = if (deleteState == DeleteState.Failed) {
@@ -360,7 +429,7 @@ internal fun ProfileScreen(
     if (confirmSignOut) {
         ConfirmDialog(
             title = stringResource(R.string.feature_auth_sign_out),
-            text = stringResource(R.string.feature_auth_sign_out_confirm_text),
+            text = stringResource(if (isGuest) R.string.feature_auth_sign_out_guest_text else R.string.feature_auth_sign_out_confirm_text),
             confirmLabel = stringResource(R.string.feature_auth_sign_out),
             onConfirm = {
                 confirmSignOut = false
@@ -373,8 +442,9 @@ internal fun ProfileScreen(
 
 /** Help, the store page and the legal pages: the rows about the app, not about the account. */
 @Composable
-private fun AboutRows(snackbarHostState: SnackbarHostState, onOpenHelp: () -> Unit) {
+private fun AboutRows(snackbarHostState: SnackbarHostState, onOpen: (NavKey) -> Unit) {
     val context = LocalContext.current
+    val devicePrefs = devicePrefs()
     val scope = rememberCoroutineScope()
     val noApp = stringResource(R.string.feature_auth_no_app)
     val start = { intent: Intent ->
@@ -386,15 +456,21 @@ private fun AboutRows(snackbarHostState: SnackbarHostState, onOpenHelp: () -> Un
     }
     val open = { url: String -> start(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
     // On a phone with Google Play this link opens the Play app on the page where stars are given.
-    val storePage = "https://play.google.com/store/apps/details?id=${context.packageName}"
+    val storePage = storePage(context)
+    val feedback = feedbackMail(context, stringResource(R.string.feature_auth_feedback_subject), stringResource(R.string.feature_auth_feedback_ask))
+    val unseen = remember { devicePrefs.seenVersion < appVersion(context).first }
     val shareText = stringResource(R.string.feature_auth_share_app_text, storePage)
     val privacyUrl = stringResource(R.string.feature_auth_privacy_url)
     val termsUrl = stringResource(R.string.feature_auth_terms_url)
-    AboutRow(AppIcons.Help, R.string.feature_auth_help, onClick = onOpenHelp)
+    AboutRow(AppIcons.New, if (unseen) R.string.feature_auth_whats_new_unseen else R.string.feature_auth_whats_new) { onOpen(WhatsNewKey) }
+    AboutRow(AppIcons.Help, R.string.feature_auth_help) { onOpen(HelpKey) }
     AboutRow(AppIcons.Star, R.string.feature_auth_rate, leavesApp = true) { open(storePage) }
     AboutRow(AppIcons.Share, R.string.feature_auth_share_app) {
         start(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText), null))
     }
+    AboutRow(AppIcons.Feedback, R.string.feature_auth_feedback, leavesApp = true) { start(feedback) }
+    // Play's own page for joining the test versions of an app.
+    AboutRow(AppIcons.Download, R.string.feature_auth_beta, leavesApp = true) { open("https://play.google.com/apps/testing/${context.packageName}") }
     AboutRow(AppIcons.Policy, R.string.feature_auth_privacy, leavesApp = true) { open(privacyUrl) }
     AboutRow(AppIcons.Description, R.string.feature_auth_terms, leavesApp = true) { open(termsUrl) }
 }

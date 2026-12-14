@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-internal enum class SignInError { NoAccount, Rejected, NotConfigured, Failed }
+internal enum class SignInError { NoAccount, Rejected, NotConfigured, Failed, GuestFailed }
 
 internal data class SignInUiState(
     val isSigningIn: Boolean = false,
@@ -36,6 +36,15 @@ internal class SignInViewModel @Inject constructor(
         if (_uiState.value.isSigningIn) return
         _uiState.value = SignInUiState(isSigningIn = true)
         viewModelScope.launch { onGoogleResult(requestGoogleIdToken(activity)) }
+    }
+
+    /** Starts without an account. A Google account can take the lists over later, from Settings. */
+    fun signInAsGuest() {
+        if (_uiState.value.isSigningIn) return
+        _uiState.value = SignInUiState(isSigningIn = true)
+        viewModelScope.launch {
+            _uiState.value = if (authRepository.signInAsGuest()) SignInUiState() else SignInUiState(error = SignInError.GuestFailed)
+        }
     }
 
     fun signInWithEmail(email: String, password: String) = runEmail { authRepository.signInWithEmail(email, password) }

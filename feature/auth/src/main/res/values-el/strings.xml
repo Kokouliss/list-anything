@@ -95,4 +95,110 @@
     <string name="feature_auth_help_a_account">Πήγαινε στις Ρυθμίσεις και πάτησε «Διαγραφή λογαριασμού». Φεύγεις από όλους τους χώρους. Ένας χώρος χωρίς άλλο μέλος διαγράφεται μαζί με τις λίστες του. Ένας χώρος που μοιράζεσαι συνεχίζει χωρίς εσένα.</string>
     <string name="feature_auth_help_q_more">Χρειάζεσαι κάτι άλλο;</string>
     <string name="feature_auth_help_a_more">Γράψε στο info@anykind-apps.com και θα σε βοηθήσουμε.</string>
+    <!-- Χρήση χωρίς λογαριασμό. -->
+    <string name="feature_auth_guest">Συνέχεια χωρίς λογαριασμό</string>
+    <string name="feature_auth_guest_failed">Δεν έγινε η έναρξη χωρίς λογαριασμό. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</string>
+    <string name="feature_auth_keep_lists">Κράτα τις λίστες σου</string>
+    <string name="feature_auth_keep_lists_text">Χρησιμοποιείς την εφαρμογή χωρίς λογαριασμό. Πρόσθεσε τον λογαριασμό σου Google, για να έρθουν οι λίστες σου και σε νέο κινητό.</string>
+    <string name="feature_auth_keep_lists_failed">Δεν έγινε. Ίσως αυτός ο λογαριασμός Google έχει ήδη τις δικές του λίστες.</string>
+    <string name="feature_auth_sign_out_guest_text">Δεν έχεις λογαριασμό, άρα η αποσύνδεση διαγράφει οριστικά τις λίστες σου. Για να τις κρατήσεις, πρόσθεσε πρώτα τον λογαριασμό σου Google.</string>
+
+    <!-- Πώς φαίνεται και πώς φέρεται η εφαρμογή σε αυτό το κινητό. -->
+    <string name="feature_auth_text_size">Μέγεθος γραμμάτων</string>
+    <string name="feature_auth_text_size_small">Μικρά</string>
+    <string name="feature_auth_text_size_normal">Κανονικά</string>
+    <string name="feature_auth_text_size_large">Μεγάλα</string>
+    <string name="feature_auth_text_size_larger">Μεγαλύτερα</string>
+    <string name="feature_auth_text_size_largest">Τα πιο μεγάλα</string>
+    <string name="feature_auth_look">Γραμμές, χαρτί και σύρσιμο</string>
+    <string name="feature_auth_row_height">Ύψος γραμμής</string>
+    <string name="feature_auth_row_compact">Πυκνό</string>
+    <string name="feature_auth_row_normal">Κανονικό</string>
+    <string name="feature_auth_row_roomy">Άνετο</string>
+    <string name="feature_auth_paper">Χαρτί</string>
+    <string name="feature_auth_paper_hint">Την ημέρα. Τη νύχτα το χαρτί μένει σκούρο.</string>
+    <string name="feature_auth_wallpaper_colors">Χρώματα από την ταπετσαρία μου</string>
+    <string name="feature_auth_wallpaper_colors_hint">Η εφαρμογή παίρνει τα χρώματά της από την ταπετσαρία του κινητού, αντί για το χαρτί.</string>
+    <string name="feature_auth_swipe_left">Σύρσιμο στοιχείου αριστερά</string>
+    <string name="feature_auth_swipe_right">Σύρσιμο στοιχείου δεξιά</string>
+    <string name="feature_auth_swipe_none">Τίποτα</string>
+    <string name="feature_auth_swipe_delete">Διαγραφή</string>
+    <string name="feature_auth_swipe_check">Τσεκάρισμα</string>
+    <string name="feature_auth_swipe_pin">Καρφίτσωμα στην κορυφή</string>
+    <string name="feature_auth_swipe_edit">Άνοιγμα</string>
+    <string name="feature_auth_tick_sound">Ήχος όταν τσεκάρεται ένα στοιχείο</string>
+    <string name="feature_auth_app_lock">Κλείδωμα της εφαρμογής</string>
+    <string name="feature_auth_app_lock_hint">Ζητά το αποτύπωμα, το μοτίβο ή το PIN του κινητού όταν ανοίγει η εφαρμογή.</string>
+    <string name="feature_auth_app_lock_no_screen_lock">Βάλε πρώτα κλείδωμα οθόνης στο κινητό.</string>
+    <string name="feature_auth_hide_reminder_text">Απόκρυψη ονομάτων στις υπενθυμίσεις</string>
+    <string name="feature_auth_hide_reminder_text_hint">Οι υπενθυμίσεις που φτιάχνονται σε αυτό το κινητό λένε μόνο ότι κάτι λήγει. Οι ειδοποιήσεις για όσα έκαναν οι άλλοι δείχνουν ακόμα ονόματα.</string>
+
+    <!-- Δεν έρχονται οι υπενθυμίσεις; -->
+    <string name="feature_auth_reminders_help">Δεν έρχονται οι υπενθυμίσεις;</string>
+    <string name="feature_auth_reminders_step_allow">1. Επίτρεψε τις ειδοποιήσεις</string>
+    <string name="feature_auth_reminders_allowed">Οι ειδοποιήσεις είναι ανοιχτές για το List Anything.</string>
+    <string name="feature_auth_reminders_blocked">Οι ειδοποιήσεις είναι κλειστές για το List Anything. Άνοιξέ τες.</string>
+    <string name="feature_auth_reminders_open_notifications">Άνοιγμα ρυθμίσεων ειδοποιήσεων</string>
+    <string name="feature_auth_reminders_step_battery">2. Άφησε την εφαρμογή να δουλεύει στο παρασκήνιο</string>
+    <string name="feature_auth_reminders_battery_body">Κάποια κινητά σταματούν τις εφαρμογές για να κρατήσουν μπαταρία, και τότε οι υπενθυμίσεις αργούν ή δεν έρχονται. Βρες το List Anything στη λίστα και διάλεξε «Χωρίς βελτιστοποίηση» ή «Χωρίς περιορισμούς».</string>
+    <string name="feature_auth_reminders_samsung">Σε Samsung: Ρυθμίσεις, Μπαταρία, Όρια χρήσης στο παρασκήνιο, Εφαρμογές που δεν αδρανοποιούνται ποτέ, και πρόσθεσε το List Anything.</string>
+    <string name="feature_auth_reminders_xiaomi">Σε Xiaomi, Redmi ή POCO: Ρυθμίσεις, Εφαρμογές, Διαχείριση εφαρμογών, List Anything. Άνοιξε την Αυτόματη εκκίνηση και βάλε την Εξοικονόμηση μπαταρίας στο «Χωρίς περιορισμούς».</string>
+    <string name="feature_auth_reminders_huawei">Σε Huawei ή Honor: Ρυθμίσεις, Μπαταρία, Εκκίνηση εφαρμογών. Βάλε το List Anything σε χειροκίνητη διαχείριση και άφησε ανοιχτούς και τους τρεις διακόπτες.</string>
+    <string name="feature_auth_reminders_oppo">Σε OnePlus, Oppo ή realme: Ρυθμίσεις, Μπαταρία, Βελτιστοποίηση μπαταρίας, List Anything, Χωρίς βελτιστοποίηση. Επίτρεψε και την αυτόματη εκκίνηση.</string>
+    <string name="feature_auth_reminders_names_differ">Τα ονόματα αλλάζουν λίγο από έκδοση σε έκδοση του λογισμικού του κινητού.</string>
+    <string name="feature_auth_reminders_open_battery">Άνοιγμα ρυθμίσεων μπαταρίας</string>
+    <string name="feature_auth_reminders_step_dnd">3. Έλεγξε το «Μην ενοχλείτε»</string>
+    <string name="feature_auth_reminders_dnd_body">Όσο είναι ανοιχτό το «Μην ενοχλείτε» ή μια λειτουργία ύπνου, το κινητό κρατά πίσω τις ειδοποιήσεις.</string>
+    <string name="feature_auth_reminders_step_test">4. Δοκίμασέ το</string>
+    <string name="feature_auth_reminders_test_body">Η δοκιμή πρέπει να φανεί αμέσως. Αν όχι, πέρνα ξανά τα βήματα από πάνω.</string>
+    <string name="feature_auth_reminders_test">Στείλε δοκιμαστική ειδοποίηση</string>
+    <string name="feature_auth_badge">Αριθμός στο εικονίδιο της εφαρμογής</string>
+    <string name="feature_auth_badge_due">Όσα λήγουν σήμερα</string>
+    <string name="feature_auth_badge_notifications">Ειδοποιήσεις που περιμένουν</string>
+    <string name="feature_auth_badge_hint">Μόνο κάποιες αρχικές οθόνες δείχνουν αριθμό, όπως της Samsung.</string>
+
+    <!-- Συγχρονισμός και αντίγραφα. Το %1$s στο last_sync είναι χρόνος όπως «πριν από 5 λεπτά». -->
+    <string name="feature_auth_data">Συγχρονισμός και αντίγραφα</string>
+    <string name="feature_auth_sync_now">Συγχρονισμός τώρα</string>
+    <string name="feature_auth_last_sync">Τελευταία αποστολή στο cloud %1$s</string>
+    <string name="feature_auth_last_sync_never">Δεν έχει ελεγχθεί ακόμα σε αυτό το κινητό</string>
+    <string name="feature_auth_sync_working">Γίνεται αποστολή…</string>
+    <string name="feature_auth_sync_sent">Ό,τι έχει αυτό το κινητό είναι στο cloud.</string>
+    <string name="feature_auth_sync_failed">Το cloud δεν απαντά. Οι αλλαγές σου περιμένουν στο κινητό και θα ανέβουν μόλις επιστρέψει.</string>
+    <string name="feature_auth_resync">Κατέβασέ τα όλα ξανά</string>
+    <string name="feature_auth_resync_hint">Σβήνει το αντίγραφο αυτού του κινητού και φέρνει όλες τις λίστες από την αρχή.</string>
+    <string name="feature_auth_resync_confirm">Πρώτα στέλνεται ό,τι περιμένει σε αυτό το κινητό. Μετά η εφαρμογή ξεκινά ξανά και φορτώνει τις λίστες σου.</string>
+    <string name="feature_auth_resync_action">Σβήσιμο και επανεκκίνηση</string>
+    <string name="feature_auth_export">Αποθήκευση αντιγράφου όλων των λιστών μου</string>
+    <string name="feature_auth_export_hint">Ένα αρχείο με κάθε χώρο, λίστα και στοιχείο. Οι φωτογραφίες, τα φωνητικά, τα σχέδια και η συνομιλία δεν είναι μέσα.</string>
+    <string name="feature_auth_export_saved">Αποθηκεύτηκε.</string>
+    <string name="feature_auth_export_failed">Το αντίγραφο δεν αποθηκεύτηκε.</string>
+    <string name="feature_auth_backup">Αντίγραφο κάθε εβδομάδα, σε φάκελο</string>
+    <string name="feature_auth_backup_off">Κλειστό. Πάτα για να διαλέξεις φάκελο.</string>
+    <string name="feature_auth_backup_on">Ανοιχτό. Νέο αρχείο κάθε εβδομάδα.</string>
+    <string name="feature_auth_backup_stop">Διακοπή του εβδομαδιαίου αντιγράφου</string>
+
+    <!-- Τι νέο υπάρχει, σχόλια και βαθμολογία. -->
+    <string name="feature_auth_whats_new">Τι νέο υπάρχει</string>
+    <string name="feature_auth_whats_new_unseen">Τι νέο έχει αυτή η έκδοση</string>
+    <string-array name="feature_auth_whats_new_items">
+        <item>Καρφίτσωσε ένα στοιχείο στην κορυφή και πες πόσο έχει προχωρήσει.</item>
+        <item>Δίπλωσε, μετακίνησε, αντίγραψε και αρχειοθέτησε ενότητες. Αντίγραψε στοιχεία και ολόκληρες λίστες.</item>
+        <item>Αρχειοθέτησε μια λίστα, για όλους ή μόνο για σένα. Οι διαγραμμένες λίστες μένουν 30 μέρες στον κάδο.</item>
+        <item>Δες μια λίστα σαν πίνακα, με μια στήλη για κάθε ενότητα.</item>
+        <item>Λίστες που μετρούν τις μέρες ως μια ημερομηνία, και από τότε.</item>
+        <item>Μέγεθος γραμμάτων, ύψος γραμμής, χρώματα χαρτιού και δικό σου σύρσιμο, στις Ρυθμίσεις.</item>
+        <item>Κλείδωσε την εφαρμογή και κράτα τα ονόματα έξω από τις υπενθυμίσεις.</item>
+        <item>Χρησιμοποίησε την εφαρμογή χωρίς λογαριασμό και πρόσθεσε έναν αργότερα.</item>
+        <item>Αποθήκευσε αντίγραφο όλων των λιστών σου, μία φορά ή κάθε εβδομάδα.</item>
+        <item>Κράτα πατημένο το εικονίδιο για συντομεύσεις και αντίγραψε σύνδεσμο προς μια λίστα.</item>
+    </string-array>
+    <string name="feature_auth_feedback">Στείλε σχόλια</string>
+    <string name="feature_auth_feedback_subject">Σχόλια για το List Anything</string>
+    <string name="feature_auth_feedback_ask">Γράψε εδώ τι έγινε ή τι σου λείπει.</string>
+    <string name="feature_auth_beta">Δοκίμασε νωρίτερα τις νέες εκδόσεις</string>
+    <string name="feature_auth_rating_title">Σου αρέσει το List Anything;</string>
+    <string name="feature_auth_rating_text">Μια βαθμολογία στο Google Play βοηθά κι άλλους να το βρουν.</string>
+    <string name="feature_auth_rating_yes">Βαθμολόγησε</string>
+    <string name="feature_auth_rating_later">Όχι τώρα</string>
 </resources>

@@ -100,6 +100,14 @@
         <item quantity="other">%1$d of %2$d left</item>
     </plurals>
     <string name="feature_spaces_all_done">All done</string>
+    <!-- The foot of the lists: %1$d is how many lists are in there. -->
+    <string name="feature_spaces_archived">Archived (%1$d)</string>
+    <string name="feature_spaces_trash">Trash (%1$d)</string>
+    <string name="feature_spaces_trash_hint">A list stays here for 30 days, then it is deleted for good.</string>
+    <string name="feature_spaces_bring_back">Bring back</string>
+    <string name="feature_spaces_delete_forever">Delete forever</string>
+    <string name="feature_spaces_delete_forever_title">Delete “%1$s” forever?</string>
+    <string name="feature_spaces_delete_forever_body">The list and everything in it is gone for everyone. This cannot be undone.</string>
 
     <!-- The History tab: %1$s is who, %2$s what (item names, or a list's name), %3$s an item's old name. -->
     <string name="feature_spaces_tab_history">History</string>
@@ -166,4 +174,20 @@
     <string name="feature_spaces_chat_emoji">Quick emoji</string>
     <string name="feature_spaces_chat_emoji_hint">One tap on it in the chat sends it.</string>
     <string name="feature_spaces_chat_emoji_own">Or type another emoji</string>
+
+    <!-- The questions at the first start. -->
+    <string name="feature_spaces_first_run_title">Welcome to List Anything</string>
+    <string name="feature_spaces_first_run_lists">What will you keep lists of? Each one you pick starts as a list.</string>
+    <string name="feature_spaces_first_run_paper">Pick a paper</string>
+    <string name="feature_spaces_first_run_later">All of this can be changed later, in Settings.</string>
+    <string name="feature_spaces_first_run_sample">Add a list to try things on</string>
+    <string name="feature_spaces_first_run_start">Start</string>
+    <string name="feature_spaces_first_run_skip">Skip</string>
+    <string name="feature_spaces_first_run_space">My lists</string>
+    <string name="feature_spaces_first_run_sample_name">Try me</string>
+    <string-array name="feature_spaces_first_run_sample_items">
+        <item>Tick me off</item>
+        <item>Tap me to add a note, a photo or a date</item>
+        <item>Swipe me to the left to delete me</item>
+    </string-array>
 </resources>

@@ -6,6 +6,10 @@ import com.kokouliss.listanything.core.domain.model.ImageData
 import com.kokouliss.listanything.core.domain.model.ItemLocation
 import com.kokouliss.listanything.core.domain.model.ListFeature
 import com.kokouliss.listanything.core.domain.model.ListItem
+import com.kokouliss.listanything.core.domain.model.MAX_ITEM_LENGTH
+import com.kokouliss.listanything.core.domain.model.copiesAfter
+import com.kokouliss.listanything.core.domain.model.ordersAfterSectionMove
+import com.kokouliss.listanything.core.domain.model.section
 import com.kokouliss.listanything.core.domain.model.ListRef
 import com.kokouliss.listanything.core.domain.model.ReceiptMatch
 import com.kokouliss.listanything.core.domain.model.Repeat
@@ -92,6 +96,8 @@ internal sealed interface ListDetailUiState {
         /** The picture behind the page, once it has reached this device. */
         val picture: ImageData? = null,
         val receipt: ReceiptCheck? = null,
+        /** The rows put away with their sections: each heading with the items that were under it. */
+        val archivedItems: List<ListItem> = emptyList(),
     ) : ListDetailUiState {
         /** On the user's own wish list the app keeps who takes what a surprise. */
         val hidesClaims: Boolean get() = list.giftForId == currentUserId
@@ -148,6 +154,25 @@ internal sealed interface ListDetailAction {
     /** [order] comes from `orderAfterMove`. */
     data class SetOrder(val itemId: String, val order: Double) : ListDetailAction
     data class SetGiftForMe(val enabled: Boolean) : ListDetailAction
+    data class SetPinned(val itemId: String, val pinned: Boolean) : ListDetailAction
+
+    /** From 0 to 100, or null to take the progress away. */
+    data class SetProgress(val itemId: String, val progress: Int?) : ListDetailAction
+
+    /** An open copy right under the item. Of a section heading: a copy of the whole section under it. */
+    data class Duplicate(val itemId: String) : ListDetailAction
+
+    /** Swaps the section with the one above it, or below it. */
+    data class MoveSection(val headerId: String, val up: Boolean) : ListDetailAction
+
+    /** Puts the section away with its items, or brings it back. */
+    data class ArchiveSection(val headerId: String, val archived: Boolean) : ListDetailAction
+
+    /** A second list like this one in the same space, called [name]. */
+    data class DuplicateList(val name: String, val keepTicks: Boolean) : ListDetailAction
+
+    /** Puts the list away for everyone in the space. */
+    data object ArchiveList : ListDetailAction
     data class OpenPhoto(val itemId: String) : ListDetailAction
     data object ClosePhoto : ListDetailAction
     data object ClearChecked : ListDetailAction
@@ -193,6 +218,9 @@ internal sealed interface ListDetailEvent {
 
     /** The list was copied into the space called [spaceName]. */
     data class Copied(val spaceName: String) : ListDetailEvent
+
+    /** A second list like this one now stands beside it. */
+    data object Duplicated : ListDetailEvent
 
     /**
      * What was typed is on the list already, as the item [itemId]. [broughtBack] says it was checked
@@ -304,7 +332,8 @@ internal class ListDetailViewModel @AssistedInject constructor(
         overlays,
         authRepository.currentUser,
     ) { (list, photos), items, busy, (viewer, playing, picture, check), user ->
-        if (list == null) {
+        // A list in the trash is gone for whoever has it open, like a deleted one.
+        if (list == null || list.isDeleted) {
             ListDetailUiState.Gone
         } else {
             val (deleted, live) = items.partition { it.isDeleted }
@@ -325,9 +354,10 @@ internal class ListDetailViewModel @AssistedInject constructor(
             // A checked item that repeats comes back on its day, open and due again.
             val returning = live.returning(LocalDate.now().toEpochDay())
             if (returning.isNotEmpty()) launch { returning.forEach { (item, day) -> uncheckForNextRound(ref, item, day) } }
+            val (putAway, onPage) = (live - stale.toSet()).partition { it.isArchived }
             ListDetailUiState.Ready(
                 list,
-                (live - stale.toSet()).sortedForDisplay(list.sort, list.checkedPlacement),
+                onPage.sortedForDisplay(list.sort, list.checkedPlacement),
                 busy,
                 viewer,
                 user?.id.orEmpty(),
@@ -336,6 +366,7 @@ internal class ListDetailViewModel @AssistedInject constructor(
                 memberPhotos = photos,
                 picture = picture,
                 receipt = check,
+                archivedItems = putAway,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ListDetailUiState.Loading)
@@ -424,7 +455,29 @@ internal class ListDetailViewModel @AssistedInject constructor(
                 }
             }
             is ListDetailAction.SetShowsAge -> viewModelScope.launch { listRepository.setShowsAge(ref, action.showsAge) }
-            ListDetailAction.DeleteList -> viewModelScope.launch { listRepository.deleteList(ref) }
+            // To the trash of the space, where it can be brought back.
+            ListDetailAction.DeleteList -> viewModelScope.launch { listRepository.setTrashed(ref, true) }
+            ListDetailAction.ArchiveList -> viewModelScope.launch { listRepository.setArchived(ref, true) }
+            is ListDetailAction.DuplicateList -> viewModelScope.launch {
+                listRepository.copyList(ref, ref.spaceId, action.keepTicks, action.name)
+                _events.send(ListDetailEvent.Duplicated)
+            }
+            is ListDetailAction.SetPinned -> launch { setPinned(ref, action.itemId, action.pinned) }
+            is ListDetailAction.SetProgress -> launch { setProgress(ref, action.itemId, action.progress) }
+            is ListDetailAction.Duplicate -> items.firstOrNull { it.id == action.itemId }?.let { item ->
+                val rows = if (item.isHeader) items.section(item.id) else listOf(item)
+                // A second section says so in its name, or two headings would read the same.
+                val copies = items.copiesAfter(rows).map { if (it.isHeader) it.copy(text = "${it.text} (2)".take(MAX_ITEM_LENGTH)) else it }
+                launch { addCopies(ref, copies) }
+            }
+            is ListDetailAction.MoveSection -> items.ordersAfterSectionMove(action.headerId, action.up).takeIf { it.isNotEmpty() }?.let { orders ->
+                launch { setOrders(ref, orders) }
+            }
+            is ListDetailAction.ArchiveSection -> {
+                val from = if (action.archived) items else (uiState.value as? ListDetailUiState.Ready)?.archivedItems.orEmpty()
+                val rows = from.section(action.headerId).map { it.id }
+                launch { setArchived(ref, rows, action.archived) }
+            }
             is ListDetailAction.ReadReceipt -> readReceipt(action.photoUri)
             is ListDetailAction.ApplyReceipt -> applyReceipt(action.picks)
             ListDetailAction.CloseReceipt -> receipt.value = null

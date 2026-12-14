@@ -369,6 +369,119 @@ class ModelTest {
         assertThat(item.copy(createdById = null).withNames(names).createdByName).isEqualTo("Panos")
     }
 
+    @Test
+    fun `a pinned item leads the open ones and is an item like the others once it is checked`() {
+        val items = listOf(item("a", false, 1), item("b", false, 2).copy(isPinned = true), item("c", true, 3).copy(isPinned = true), item("d", true, 4))
+
+        assertThat(items.sortedForDisplay().map { it.id }).containsExactly("b", "a", "c", "d").inOrder()
+    }
+
+    @Test
+    fun `newest first and by person order the items of a section`() {
+        val items = listOf(item("a", false, 1), item("b", false, 2).copy(createdByName = "Anna"), item("c", false, 3))
+
+        assertThat(items.sortedForDisplay(ListSort.NEWEST).map { it.id }).containsExactly("c", "b", "a").inOrder()
+        assertThat(items.sortedForDisplay(ListSort.PERSON).map { it.id }).containsExactly("b", "a", "c").inOrder()
+    }
+
+    private val sections = listOf(
+        item("x", false, 1),
+        item("H1", false, 2, isHeader = true),
+        item("a", false, 3),
+        item("H2", false, 4, isHeader = true),
+        item("b", false, 5),
+        item("c", false, 6),
+    )
+
+    @Test
+    fun `a section is its heading with the items down to the next heading`() {
+        assertThat(sections.section("H1").map { it.id }).containsExactly("H1", "a").inOrder()
+        assertThat(sections.section(null).map { it.id }).containsExactly("x")
+        assertThat(sections.section("gone")).isEmpty()
+    }
+
+    @Test
+    fun `a section that moves up swaps places with the one above and nothing else moves`() {
+        val orders = sections.ordersAfterSectionMove("H2", up = true)
+
+        assertThat(orders).containsExactly("H2", 2.0, "b", 3.0, "c", 4.0, "H1", 5.0, "a", 6.0)
+        val moved = sections.map { it.copy(order = orders[it.id] ?: it.order) }.sortedBy { it.sortKey }
+        assertThat(moved.map { it.id }).containsExactly("x", "H2", "b", "c", "H1", "a").inOrder()
+        // The first section has none above it, the last none below.
+        assertThat(sections.ordersAfterSectionMove("H1", up = true)).isEmpty()
+        assertThat(sections.ordersAfterSectionMove("H2", up = false)).isEmpty()
+    }
+
+    @Test
+    fun `a folded section hides its items and keeps its heading`() {
+        assertThat(sections.withoutFolded(setOf("H1")).map { it.id }).containsExactly("x", "H1", "H2", "b", "c").inOrder()
+        assertThat(sections.withoutFolded(emptySet())).isEqualTo(sections)
+    }
+
+    @Test
+    fun `copies land open, in order, between the copied rows and the next row`() {
+        val all = listOf(item("a", false, 1), item("b", true, 2), item("c", false, 10))
+
+        val copies = all.copiesAfter(all.take(2))
+
+        assertThat(copies.map { it.id }).containsExactly("a", "b").inOrder()
+        assertThat(copies.none { it.isChecked }).isTrue()
+        assertThat(copies[0].sortKey).isGreaterThan(2.0)
+        assertThat(copies[1].sortKey).isGreaterThan(copies[0].sortKey)
+        assertThat(copies[1].sortKey).isLessThan(10.0)
+        // After the last row of the list there is room without end.
+        assertThat(all.copiesAfter(all.takeLast(1)).single().sortKey).isGreaterThan(10.0)
+    }
+
+    @Test
+    fun `a list that counts days shows the due day, and for a repeating item the coming round`() {
+        val once = item("a", false, 1).copy(dueDay = 100)
+        val yearly = once.copy(repeat = Repeat.YEARLY)
+
+        assertThat(once.countdownDay(today = 150)).isEqualTo(100)
+        assertThat(item("b", false, 1).countdownDay(today = 150)).isNull()
+        assertThat(yearly.countdownDay(today = 50)).isEqualTo(100)
+        assertThat(yearly.countdownDay(today = 150)).isEqualTo(Repeat.YEARLY.next(100, after = 149))
+        assertThat(yearly.countdownDay(today = 150)).isAtLeast(150)
+    }
+
+    @Test
+    fun `a list leaves the trash for good after thirty days`() {
+        val day = 86_400_000L
+        val lists = listOf(
+            SharedList("old", "s", "Old", "x", deletedAtMillis = 0),
+            SharedList("fresh", "s", "Fresh", "x", deletedAtMillis = day),
+            SharedList("kept", "s", "Kept", "x"),
+        )
+
+        assertThat(lists.expiredTrash(nowMillis = TRASH_DAYS * day).map { it.id }).containsExactly("old")
+    }
+
+    @Test
+    fun `a link to a list is read back, and anything else is not one`() {
+        assertThat(ListLink.parse(ListLink.of("space1", "list1"))).containsExactly("space1", "list1").inOrder()
+        assertThat(ListLink.parse(ListLink.of("space1", "list1", ListLink.ADD))).containsExactly("space1", "list1", "add").inOrder()
+        assertThat(ListLink.parse(InviteCode.link("ABCD2345"))).isNull()
+        assertThat(ListLink.parse(ListLink.of("space1", "list1") + "/a/b")).isNull()
+        assertThat(ListLink.parse(ListLink.of("space 1", "../x"))).isNull()
+    }
+
+    @Test
+    fun `the export holds every list and item, with quotes and new lines escaped`() {
+        val space = Space("s1", "Family", "u1", "ABCD2345", emptyList(), emptyList())
+        val list = SharedList("l1", "s1", "The \"big\" shop", "x")
+        val items = listOf(item("Milk", true, 2).copy(note = "two\nlines", isPinned = true), item("Dairy", false, 1, isHeader = true))
+
+        val text = exportJson(listOf(ExportedSpace(space, listOf(list to items))), exportedAtMillis = 7)
+
+        assertThat(text).startsWith("{\"app\":\"List Anything\",\"format\":1,\"exportedAt\":7,")
+        assertThat(text).contains("\"name\":\"The \\\"big\\\" shop\"")
+        assertThat(text).contains("\"note\":\"two\\nlines\"")
+        assertThat(text).contains("\"pinned\":true")
+        // In the order of the list: the heading first.
+        assertThat(text.indexOf("Dairy")).isLessThan(text.indexOf("Milk"))
+    }
+
     private fun item(id: String, isChecked: Boolean, createdAt: Long, isHeader: Boolean = false) =
         ListItem(id, id, isChecked, null, "Panos", null, null, createdAt, isHeader = isHeader)
 }

@@ -54,6 +54,12 @@ data class ListItem(
     val votesDown: Set<String> = emptySet(),
     /** The newest change to the item is saved on this phone but has not reached the cloud yet. */
     val isPending: Boolean = false,
+    /** Kept at the top of its section, above the other open items, for everyone. */
+    val isPinned: Boolean = false,
+    /** How far along the item is, from 0 to 100. Null on an item nobody gave a progress. */
+    val progress: Int? = null,
+    /** Put away with its section: off the list until someone brings the section back. */
+    val isArchived: Boolean = false,
 ) {
     val isDeleted: Boolean get() = deletedAtMillis != null
 
@@ -201,15 +207,80 @@ fun List<ListItem>.sortedForDisplay(
         ListSort.ALPHABETICAL -> compareBy { it.second.text.folded() }
         ListSort.DUE_DATE -> compareBy { it.second.dueDay ?: Long.MAX_VALUE }
         ListSort.VOTES -> compareByDescending { it.second.score }
+        ListSort.NEWEST -> compareByDescending { it.second.createdAtMillis }
+        // The items of one person stand together, the people in the order of their names.
+        ListSort.PERSON -> compareBy { it.second.createdByName.folded() }
     }
     // The sort is stable, so rows that compare equal keep the dragged order.
     return bySection
         .sortedWith(
             compareBy<Pair<Int, ListItem>>({ it.first }, { !it.second.isHeader })
                 .thenBy { checked == CheckedPlacement.BOTTOM && it.second.isChecked }
+                // A pinned item leads the open ones; checked, it is an item like the others.
+                .thenBy { !it.second.isPinned || it.second.isChecked }
                 .then(bySort),
         )
         .map { it.second }
+}
+
+/**
+ * The heading [headerId] with the items under it, down to the next heading, in the order of the
+ * list. With null: the items above the first heading. Deleted items count too: they belong where they were.
+ */
+fun List<ListItem>.section(headerId: String?): List<ListItem> {
+    val sorted = sortedBy { it.sortKey }
+    val start = if (headerId == null) 0 else sorted.indexOfFirst { it.isHeader && it.id == headerId }
+    if (start < 0) return emptyList()
+    val rest = sorted.drop(if (headerId == null) 0 else start + 1).takeWhile { !it.isHeader }
+    return if (headerId == null) rest else listOf(sorted[start]) + rest
+}
+
+/**
+ * The new [ListItem.order] of every row that changes place when the section under [headerId] swaps
+ * with the section above it ([up]) or below it. Empty when there is no such neighbour. The rows keep
+ * the positions the two sections had between them, so nothing else on the list moves.
+ */
+fun List<ListItem>.ordersAfterSectionMove(headerId: String, up: Boolean): Map<String, Double> {
+    val headers = filter { it.isHeader }.sortedBy { it.sortKey }
+    val index = headers.indexOfFirst { it.id == headerId }
+    val other = headers.getOrNull(if (up) index - 1 else index + 1)
+    if (index < 0 || other == null) return emptyMap()
+    val moved = section(headerId)
+    val neighbour = section(other.id)
+    val keys = (moved + neighbour).map { it.sortKey }.sorted()
+    val after = if (up) moved + neighbour else neighbour + moved
+    return after.mapIndexed { place, item -> item.id to keys[place] }.toMap()
+}
+
+/**
+ * Copies of [rows], open again, placed right under the last of them: each with the [ListItem.order]
+ * that puts it between that row and the next one on the list, in the order the rows have.
+ */
+fun List<ListItem>.copiesAfter(rows: List<ListItem>): List<ListItem> {
+    val last = rows.maxOfOrNull { it.sortKey } ?: return emptyList()
+    val next = map { it.sortKey }.filter { it > last }.minOrNull()
+    val step = if (next == null) ORDER_STEP else (next - last) / (rows.size + 1)
+    return rows.sortedBy { it.sortKey }.mapIndexed { place, row -> row.copy(order = last + step * (place + 1), isChecked = false) }
+}
+
+/** The rows of the list without those under a heading whose id is in [folded]. The headings themselves stay. */
+fun List<ListItem>.withoutFolded(folded: Set<String>): List<ListItem> {
+    if (folded.isEmpty()) return this
+    var hidden = false
+    return filter { item ->
+        if (item.isHeader) hidden = item.id in folded
+        item.isHeader || !hidden
+    }
+}
+
+/**
+ * The day a list that counts days shows for the item, counted like `dueDay`: its due day, or for an
+ * item that repeats the next round of it from [today] on, so a birthday is always the coming one.
+ */
+fun ListItem.countdownDay(today: Long): Long? {
+    val due = dueDay ?: return null
+    val rhythm = repeat ?: return due
+    return if (due >= today) due else rhythm.next(due, after = today - 1)
 }
 
 /** Room left around an item that is moved to the very start or end of a list. */

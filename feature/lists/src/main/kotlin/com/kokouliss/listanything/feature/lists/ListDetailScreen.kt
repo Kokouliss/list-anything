@@ -150,6 +150,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -177,6 +178,18 @@ import com.kokouliss.listanything.core.domain.model.ListSort
 import com.kokouliss.listanything.core.domain.model.ListItem
 import com.kokouliss.listanything.core.domain.model.waitingSinceMillis
 import com.kokouliss.listanything.core.domain.model.wear
+import com.kokouliss.listanything.core.domain.model.countdownDay
+import com.kokouliss.listanything.core.domain.model.withoutFolded
+import com.kokouliss.listanything.core.ui.RowDensity
+import com.kokouliss.listanything.core.ui.SwipeAction
+import com.kokouliss.listanything.core.ui.devicePrefs
+import com.kokouliss.listanything.core.ui.with
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.media.AudioManager
+import com.kokouliss.listanything.core.domain.model.ListLink
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Slider
 import com.kokouliss.listanything.core.domain.model.MAX_ITEM_LENGTH
 import com.kokouliss.listanything.core.domain.model.MAX_LINK_LENGTH
 import com.kokouliss.listanything.core.domain.model.MAX_NOTE_LENGTH
@@ -246,6 +259,9 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 internal const val MAX_PLACE_NAME_LENGTH = 80
 private const val MILLIS_PER_DAY = 86_400_000L
 
+/** The longest name a list can have. firebase/firestore.rules holds the same number. */
+private const val MAX_LIST_NAME = 60
+
 /** Where the red margin line of the page runs: right after the checkboxes. */
 internal val PageMargin = 52.dp
 
@@ -270,7 +286,7 @@ private fun ListKind.paper(): Paper = when (this) {
     ListKind.SHOPPING, ListKind.EVERYTHING -> Paper.Ruled
     ListKind.TODO -> Paper.Squared
     ListKind.PLACES -> Paper.Grid
-    ListKind.WISH_LIST -> Paper.Dotted
+    ListKind.WISH_LIST, ListKind.DATES -> Paper.Dotted
     ListKind.NOTES -> Paper.Plain
 }
 
@@ -289,7 +305,7 @@ private fun Repeat.label(): Int = when (this) {
     Repeat.YEARLY -> R.string.feature_lists_repeat_year
 }
 
-private enum class ListDialog { None, AddSection, ClearChecked, UncheckAll, Settings, CopyTo, DeleteList }
+private enum class ListDialog { None, AddSection, ClearChecked, UncheckAll, Settings, CopyTo, DeleteList, DuplicateList, ArchiveList }
 
 @Composable
 internal fun ListDetailRoute(
@@ -298,8 +314,16 @@ internal fun ListDetailRoute(
     onGone: (message: String) -> Unit,
     startAdding: Boolean = false,
     onPinToHome: (() -> Unit)? = null,
+    /** The item a link to it named: its sheet opens with the list. */
+    startItemId: String? = null,
+    /** The list is on screen under this name and emoji, for the shortcuts on the app icon. */
+    onShown: ((name: String, emoji: String) -> Unit)? = null,
+    /** Puts a shortcut to the list on the home screen. Null when the launcher cannot. */
+    onPinShortcut: ((name: String, emoji: String) -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val shown = (uiState as? ListDetailUiState.Ready)?.list
+    LaunchedEffect(shown?.name, shown?.emoji) { if (shown != null) onShown?.invoke(shown.name, shown.emoji) }
     val context = LocalContext.current
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -323,6 +347,7 @@ internal fun ListDetailRoute(
                 is ListDetailEvent.Copied -> scope.launch {
                     snackbarHostState.showSnackbar(resources.getString(R.string.feature_lists_copied, event.spaceName))
                 }
+                ListDetailEvent.Duplicated -> toast(R.string.feature_lists_duplicated)
                 is ListDetailEvent.Existing -> {
                     // Nothing was added: the phone says no, the row lights up and the words say why.
                     if (!event.broughtBack) haptics.performHapticFeedback(HapticFeedbackType.Reject)
@@ -445,6 +470,15 @@ internal fun ListDetailRoute(
         onAction = onAction,
         startAdding = startAdding,
         onPinToHome = onPinToHome,
+        startItemId = startItemId,
+        onPinShortcut = if (onPinShortcut != null && shown != null) ({ onPinShortcut(shown.name, shown.emoji) }) else null,
+        onCopyLink = {
+            if (shown != null) {
+                val link = ClipData.newPlainText(shown.name, ListLink.of(shown.spaceId, shown.id))
+                context.getSystemService(ClipboardManager::class.java).setPrimaryClip(link)
+                toast(R.string.feature_lists_link_copied)
+            }
+        },
         onTakePhoto = { itemId ->
             photoItemId = itemId
             try {
@@ -646,7 +680,11 @@ internal fun ListDetailScreen(
     flashItemId: String? = null,
     /** Opens the camera for a photo of the till receipt. */
     onCheckReceipt: () -> Unit = {},
+    startItemId: String? = null,
+    onPinShortcut: (() -> Unit)? = null,
+    onCopyLink: () -> Unit = {},
 ) {
+    val prefs = devicePrefs()
     var dialog by rememberSaveable { mutableStateOf(ListDialog.None) }
     // The lines of a text pasted into the add bar, waiting for "as items" or "as one".
     var pasted by rememberSaveable { mutableStateOf<List<String>?>(null) }
@@ -662,7 +700,7 @@ internal fun ListDetailScreen(
     var showMap by rememberSaveable { mutableStateOf(false) }
     // On a list that hides checked items, a tap on their count shows them until the screen is left.
     var revealChecked by rememberSaveable { mutableStateOf(false) }
-    var editingItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    var editingItemId by rememberSaveable { mutableStateOf(startItemId) }
     var placeItemId by rememberSaveable { mutableStateOf<String?>(null) }
     var addSectionId by rememberSaveable { mutableStateOf<String?>(null) }
     // Both outlive the map, which replaces the list and the add bar while it is open.
@@ -790,6 +828,7 @@ internal fun ListDetailScreen(
                                 onPrintStrip = onPrintStrip,
                                 onScanStrip = onScanStrip,
                                 onCopyTo = { dialog = ListDialog.CopyTo },
+                                onCopyLink = onCopyLink,
                             )
                             ListMenu(
                                 hasCheckedItems = items.any { it.isChecked },
@@ -803,6 +842,9 @@ internal fun ListDetailScreen(
                                 onPinToHome = onPinToHome,
                                 onCheckReceipt = if (canShop) onCheckReceipt else null,
                                 onSelect = { dialog = it },
+                                onPinShortcut = onPinShortcut,
+                                isBoard = ready.list.id in prefs.boardLists,
+                                onToggleBoard = { prefs.boardLists = prefs.boardLists.with(ready.list.id, ready.list.id !in prefs.boardLists) },
                             )
                         }
                     },
@@ -879,6 +921,19 @@ internal fun ListDetailScreen(
                                 title = stringResource(R.string.feature_lists_empty_title),
                                 body = stringResource(R.string.feature_lists_empty_body),
                                 doodle = kind.doodle(),
+                            )
+                            ready.list.id in prefs.boardLists && !shopping -> BoardView(
+                                items = items,
+                                bottomSpace = if (barOpen) DsSpace.space8 else DsSpace.space96,
+                                onCheck = { item, checked ->
+                                    haptics.performHapticFeedback(if (checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+                                    act(ListDetailAction.SetChecked(item.id, checked))
+                                },
+                                onEdit = { editingItemId = it },
+                                onAddTo = {
+                                    addSectionId = it
+                                    adding = true
+                                },
                             )
                             else -> ItemList(
                                 state = ready,
@@ -1023,6 +1078,44 @@ internal fun ListDetailScreen(
             },
             onDismiss = closeDialog,
         )
+        ListDialog.DuplicateList -> ready?.let { state ->
+            var keepTicks by rememberSaveable { mutableStateOf(false) }
+            AlertDialog(
+                onDismissRequest = closeDialog,
+                title = { Text(stringResource(R.string.feature_lists_duplicate_list)) },
+                text = {
+                    SwitchRow(R.string.feature_lists_keep_ticks, R.string.feature_lists_keep_ticks_hint, keepTicks) { keepTicks = it }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        closeDialog()
+                        act(ListDetailAction.DuplicateList("${state.list.name} (2)".take(MAX_LIST_NAME), keepTicks))
+                    }) { Text(stringResource(R.string.feature_lists_duplicate)) }
+                },
+                dismissButton = { TextButton(onClick = closeDialog) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
+            )
+        }
+        ListDialog.ArchiveList -> ready?.let { state ->
+            AlertDialog(
+                onDismissRequest = closeDialog,
+                title = { Text(stringResource(R.string.feature_lists_archive_list)) },
+                text = { Text(stringResource(R.string.feature_lists_archive_list_text)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        closeDialog()
+                        act(ListDetailAction.ArchiveList)
+                        onBack()
+                    }) { Text(stringResource(R.string.feature_lists_archive_everyone)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        closeDialog()
+                        prefs.archivedLists = prefs.archivedLists + state.list.id
+                        onBack()
+                    }) { Text(stringResource(R.string.feature_lists_archive_me)) }
+                },
+            )
+        }
         ListDialog.DeleteList -> ConfirmDialog(
             title = stringResource(R.string.feature_lists_delete_list),
             text = stringResource(R.string.feature_lists_delete_list_confirm_text),
@@ -1113,7 +1206,17 @@ private fun ItemList(
     /** The last open item of a list worth a cheer was just checked here. */
     onFinished: () -> Unit = {},
 ) {
-    val rows = if (showsChecked) state.items else state.items.filter { !it.isChecked }
+    val prefs = devicePrefs()
+    val view = LocalView.current
+    val folded = prefs.foldedSections
+    val rows = (if (showsChecked) state.items else state.items.filter { !it.isChecked }).withoutFolded(folded)
+    val countsDays = ListFeature.COUNTDOWN in state.list.features
+    // The room above and below a row. The box to tick keeps its size, so a compact row is no harder to hit.
+    val rowGap = when (prefs.density) {
+        RowDensity.COMPACT -> DsSpace.space0
+        RowDensity.NORMAL -> DsSpace.space4
+        RowDensity.ROOMY -> DsSpace.space12
+    }
     // Dragging only means something while the list is in the order people gave it, and not in the shop.
     val canDrag = state.list.sort == ListSort.MANUAL && !shopping
     val haptics = LocalHapticFeedback.current
@@ -1203,36 +1306,53 @@ private fun ItemList(
                         onAddHere = { onAddToSection(item.id) },
                         isDragging = isDragging,
                         modifier = rowModifier,
+                        folded = item.id in folded,
+                        onFold = { prefs.foldedSections = folded.with(item.id, item.id !in folded) },
                     )
                 } else {
                     val check = { checked: Boolean ->
                         haptics.performHapticFeedback(if (checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+                        // With a volume, the click also plays where the phone's touch sounds are off: the app has its own switch for it.
+                        if (checked && prefs.tickSound) {
+                            view.context.getSystemService(AudioManager::class.java)?.playSoundEffect(AudioManager.FX_KEY_CLICK, 1f)
+                        }
                         if (checked && finishesList(state.items, item.id)) onFinished()
                         onAction(ListDetailAction.SetChecked(item.id, checked))
                     }
-                    // A swipe to the left deletes. The box springs back while the row leaves, so a row brought
-                    // back by Undo starts from rest.
+                    // What each swipe does is the person's choice in Settings; to the left it deletes unless they say otherwise.
+                    val swipe = { action: SwipeAction ->
+                        when (action) {
+                            SwipeAction.DELETE -> onAction(ListDetailAction.DeleteItem(item.id))
+                            SwipeAction.CHECK -> check(!item.isChecked)
+                            SwipeAction.PIN -> onAction(ListDetailAction.SetPinned(item.id, !item.isPinned))
+                            SwipeAction.EDIT -> onEdit(item.id)
+                            SwipeAction.NONE -> Unit
+                        }
+                    }
+                    // The box springs back while the row leaves, so a row brought back by Undo starts from rest.
                     val dismiss = rememberSwipeToDismissBoxState(
                         confirmValueChange = { value ->
-                            if (value == SwipeToDismissBoxValue.EndToStart) onAction(ListDetailAction.DeleteItem(item.id))
+                            when (value) {
+                                SwipeToDismissBoxValue.EndToStart -> swipe(prefs.swipeLeft)
+                                SwipeToDismissBoxValue.StartToEnd -> swipe(prefs.swipeRight)
+                                SwipeToDismissBoxValue.Settled -> Unit
+                            }
                             false
                         },
                     )
-                    // A knock when the swipe has gone far enough to delete on release, so the finger knows.
-                    val armed = dismiss.targetValue == SwipeToDismissBoxValue.EndToStart
+                    // A knock when the swipe has gone far enough to act on release, so the finger knows.
+                    val armed = dismiss.targetValue != SwipeToDismissBoxValue.Settled
                     LaunchedEffect(armed) { if (armed) haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) }
                     SwipeToDismissBox(
                         state = dismiss,
-                        enableDismissFromStartToEnd = false,
+                        enableDismissFromStartToEnd = prefs.swipeRight != SwipeAction.NONE,
+                        enableDismissFromEndToStart = prefs.swipeLeft != SwipeAction.NONE,
                         gesturesEnabled = !isDragging,
                         backgroundContent = {
-                            if (dismiss.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
-                                Box(
-                                    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.error).padding(end = DsSpace.space20),
-                                    contentAlignment = Alignment.CenterEnd,
-                                ) {
-                                    AppIcon(AppIcons.Delete, null, tint = MaterialTheme.colorScheme.onError)
-                                }
+                            when (dismiss.dismissDirection) {
+                                SwipeToDismissBoxValue.EndToStart -> SwipeBackground(prefs.swipeLeft, Alignment.CenterEnd)
+                                SwipeToDismissBoxValue.StartToEnd -> SwipeBackground(prefs.swipeRight, Alignment.CenterStart)
+                                SwipeToDismissBoxValue.Settled -> Unit
                             }
                         },
                     ) {
@@ -1267,6 +1387,8 @@ private fun ItemList(
                             wear = if (showsAge) item.wear(now) else 0f,
                             dustMillis = dustMillis,
                             now = now,
+                            rowGap = rowGap,
+                            countsDays = countsDays,
                             modifier = rowModifier.background(
                                 if (seeThrough && dismiss.dismissDirection == SwipeToDismissBoxValue.Settled) Color.Transparent else rowPaper,
                             ),
@@ -1321,6 +1443,58 @@ private fun ItemList(
                 )
             }
         }
+        val archived = state.archivedItems.filter { it.isHeader }.sortedBy { it.sortKey }
+        if (archived.isNotEmpty()) {
+            item(key = "archived") {
+                Text(
+                    stringResource(R.string.feature_lists_archived_sections),
+                    modifier = Modifier
+                        .padding(start = PageMargin + MarginGap, top = DsSpace.space24, end = DsSpace.space12, bottom = DsSpace.space4)
+                        .semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            items(archived, key = { it.id }) { header ->
+                Row(
+                    Modifier.ruledLine(ruleColor).fillMaxWidth().padding(start = PageMargin + MarginGap, end = DsSpace.space4),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        header.text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(onClick = { onAction(ListDetailAction.ArchiveSection(header.id, archived = false)) }) {
+                        AppIcon(AppIcons.Unarchive, stringResource(R.string.feature_lists_unarchive_section, header.text))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** What shows behind a row while it is swiped: the sign of what letting go will do. */
+@Composable
+private fun SwipeBackground(action: SwipeAction, alignment: Alignment) {
+    val (icon, deletes) = when (action) {
+        SwipeAction.DELETE -> AppIcons.Delete to true
+        SwipeAction.CHECK -> AppIcons.Check to false
+        SwipeAction.PIN -> AppIcons.Pin to false
+        SwipeAction.EDIT -> AppIcons.Edit to false
+        SwipeAction.NONE -> return
+    }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(if (deletes) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primaryContainer)
+            .padding(horizontal = DsSpace.space20),
+        contentAlignment = alignment,
+    ) {
+        AppIcon(icon, null, tint = if (deletes) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimaryContainer)
     }
 }
 
@@ -1378,6 +1552,9 @@ private fun SectionRow(
     onAddHere: () -> Unit,
     isDragging: Boolean,
     modifier: Modifier = Modifier,
+    /** The items under the heading are hidden on this phone. */
+    folded: Boolean = false,
+    onFold: () -> Unit = {},
 ) {
     Row(
         modifier
@@ -1395,6 +1572,13 @@ private fun SectionRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        IconButton(onClick = onFold) {
+            AppIcon(
+                if (folded) AppIcons.ExpandMore else AppIcons.ExpandLess,
+                stringResource(if (folded) R.string.feature_lists_unfold_section else R.string.feature_lists_fold_section, item.text),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
         IconButton(onClick = onAddHere) {
             AppIcon(
                 AppIcons.Add,
@@ -1444,6 +1628,10 @@ private fun ItemRow(
     /** The clock the dust in the air over an old item moves by. Null on a phone with animations off. */
     dustMillis: (() -> Long)? = null,
     now: Long = 0L,
+    /** The room above and below the row: compact, normal or roomy. */
+    rowGap: Dp = DsSpace.space4,
+    /** The list counts days: a due day reads as days left or days since, and is never late. */
+    countsDays: Boolean = false,
 ) {
     // A found row lights up and fades back to the paper.
     val flash by animateColorAsState(
@@ -1463,7 +1651,7 @@ private fun ItemRow(
             // In the shop the row itself is the box to tick; the checkbox inside says what it is.
             .clickable(onClickLabel = if (shopping) null else stringResource(R.string.feature_lists_edit_item), onClick = onClick)
             .then(if (shopping) Modifier.heightIn(min = 64.dp) else Modifier)
-            .padding(start = DsSpace.space4, top = DsSpace.space4, bottom = DsSpace.space4, end = DsSpace.space12),
+            .padding(start = DsSpace.space4, top = rowGap, bottom = rowGap, end = DsSpace.space12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(
@@ -1487,13 +1675,24 @@ private fun ItemRow(
             if (!shopping) item.note?.let { Detail(it) }
             val locale = LocalConfiguration.current.locales[0]
             val dueDay = item.dueDay
-            val isOverdue = !item.isChecked && dueDay != null && dueDay < LocalDate.now().toEpochDay()
+            val today = LocalDate.now().toEpochDay()
+            val isOverdue = !countsDays && !item.isChecked && dueDay != null && dueDay < today
+            val progress = item.progress?.takeIf { !item.isChecked && !shopping }
             val facts = if (shopping) emptyList() else listOfNotNull(
                 item.priceCents?.let { formatPrice(it * item.quantity, locale, currency) },
-                dueDay?.let {
+                if (countsDays) item.countdownDay(today)?.let { day ->
+                    val days = (day - today).toInt()
+                    val count = when {
+                        days == 0 -> stringResource(R.string.feature_lists_count_today)
+                        days > 0 -> pluralStringResource(R.plurals.feature_lists_count_left, days, days)
+                        else -> pluralStringResource(R.plurals.feature_lists_count_since, -days, -days)
+                    }
+                    "$count · ${formatDay(day, locale)}"
+                } else dueDay?.let {
                     stringResource(if (isOverdue) R.string.feature_lists_overdue else R.string.feature_lists_due, formatDay(it, locale))
                 },
                 item.repeat?.let { stringResource(it.label()) },
+                progress?.let { stringResource(R.string.feature_lists_progress_value, it) },
             )
             if (facts.isNotEmpty()) {
                 Detail(
@@ -1501,6 +1700,10 @@ private fun ItemRow(
                     color = if (isOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall.tabular(),
                 )
+            }
+            progress?.let {
+                // Decoration: the words above say the same number.
+                LinearProgressIndicator(progress = { it / 100f }, modifier = Modifier.padding(top = DsSpace.space4).fillMaxWidth(0.5f).clearAndSetSemantics {})
             }
             if (!shopping) item.location?.let { location ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1525,6 +1728,9 @@ private fun ItemRow(
                     }
                 }
             }
+        }
+        if (item.isPinned && !item.isChecked && !shopping) {
+            AppIcon(AppIcons.Pin, stringResource(R.string.feature_lists_pinned), Modifier.size(DsSpace.sizeIconSm), MaterialTheme.colorScheme.primary)
         }
         if (!shopping && !item.isChecked && currentUserId in item.watchedBy) {
             AppIcon(
@@ -1834,6 +2040,7 @@ private fun ShareMenu(
     onPrintStrip: () -> Unit,
     onScanStrip: () -> Unit,
     onCopyTo: () -> Unit,
+    onCopyLink: () -> Unit = {},
 ) {
     Box {
         if (showButton) {
@@ -1846,6 +2053,7 @@ private fun ShareMenu(
                 Triple(R.string.feature_lists_share_text, AppIcons.Notes, onShareText),
                 Triple(R.string.feature_lists_share_pdf, AppIcons.PictureAsPdf, onSharePdf),
                 Triple(R.string.feature_lists_copy_to, AppIcons.ContentCopy, onCopyTo),
+                Triple(R.string.feature_lists_copy_link, AppIcons.Link, onCopyLink),
                 null,
                 Triple(R.string.feature_lists_print_strip, AppIcons.Print, onPrintStrip),
                 Triple(R.string.feature_lists_scan_strip, AppIcons.QrCodeScanner, onScanStrip),
@@ -1877,6 +2085,11 @@ private fun ListMenu(
     /** Null on a list that counts nothing: there is no till to check against. */
     onCheckReceipt: (() -> Unit)?,
     onSelect: (ListDialog) -> Unit,
+    /** Null when the launcher cannot take a shortcut on request. */
+    onPinShortcut: (() -> Unit)? = null,
+    /** The list shows as a board, a column per section. */
+    isBoard: Boolean = false,
+    onToggleBoard: () -> Unit = {},
 ) {
     var expanded by remember { mutableStateOf(false) }
     val select = { target: ListDialog ->
@@ -1892,6 +2105,14 @@ private fun ListMenu(
                 text = { Text(stringResource(R.string.feature_lists_add_section)) },
                 leadingIcon = { AppIcon(AppIcons.Add, null) },
                 onClick = { select(ListDialog.AddSection) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(if (isBoard) R.string.feature_lists_show_as_list else R.string.feature_lists_show_as_board)) },
+                leadingIcon = { AppIcon(if (isBoard) AppIcons.Checklist else AppIcons.Board, null) },
+                onClick = {
+                    expanded = false
+                    onToggleBoard()
+                },
             )
             // A line on each side of the middle group, but only while it has something in it.
             val hasMiddle = canGoShopping || hasCheckedItems || onCheckReceipt != null
@@ -1949,6 +2170,26 @@ private fun ListMenu(
                     },
                 )
             }
+            if (onPinShortcut != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_lists_add_shortcut)) },
+                    leadingIcon = { AppIcon(AppIcons.OpenInNew, null) },
+                    onClick = {
+                        expanded = false
+                        onPinShortcut()
+                    },
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_lists_duplicate_list)) },
+                leadingIcon = { AppIcon(AppIcons.ContentCopy, null) },
+                onClick = { select(ListDialog.DuplicateList) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_lists_archive_list)) },
+                leadingIcon = { AppIcon(AppIcons.Archive, null) },
+                onClick = { select(ListDialog.ArchiveList) },
+            )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.feature_lists_list_settings)) },
                 leadingIcon = { AppIcon(AppIcons.Settings, null) },
@@ -1992,6 +2233,8 @@ private val SortChoices = listOf(
     ListSort.ALPHABETICAL to R.string.feature_lists_sort_alpha,
     ListSort.DUE_DATE to R.string.feature_lists_sort_due,
     ListSort.VOTES to R.string.feature_lists_sort_votes,
+    ListSort.NEWEST to R.string.feature_lists_sort_newest,
+    ListSort.PERSON to R.string.feature_lists_sort_person,
 )
 
 // shortcut: the currencies people here pay in. Add a code when someone asks for another one.
@@ -2007,6 +2250,7 @@ private fun ListFeature.label(): Int = when (this) {
     ListFeature.VOICE -> R.string.feature_lists_feature_voice
     ListFeature.CLAIM -> R.string.feature_lists_feature_claim
     ListFeature.VOTE -> R.string.feature_lists_feature_vote
+    ListFeature.COUNTDOWN -> R.string.feature_lists_feature_countdown
 }
 
 /** Each choice is saved as soon as it is tapped, so the sheet needs no Save button. */
@@ -2252,6 +2496,24 @@ private fun SheetContent(
             ItemDetails(
                 item, state, snackbarHostState, onAction, sentences, onTakePhoto, onChoosePhoto, onPickPlace, onOpenInMaps, onOpenLink,
             )
+            ProgressRow(item, onAction)
+            SheetAction(AppIcons.Pin, if (item.isPinned) R.string.feature_lists_unpin else R.string.feature_lists_pin, onClick = {
+                onAction(ListDetailAction.SetPinned(item.id, !item.isPinned))
+            })
+            SheetAction(AppIcons.ContentCopy, R.string.feature_lists_duplicate_item, onClick = { onAction(ListDetailAction.Duplicate(item.id)) })
+            HorizontalDivider()
+        } else {
+            val headers = state.items.filter { it.isHeader }
+            SheetAction(AppIcons.ExpandLess, R.string.feature_lists_section_up, enabled = headers.firstOrNull()?.id != item.id, onClick = {
+                onAction(ListDetailAction.MoveSection(item.id, up = true))
+            })
+            SheetAction(AppIcons.ExpandMore, R.string.feature_lists_section_down, enabled = headers.lastOrNull()?.id != item.id, onClick = {
+                onAction(ListDetailAction.MoveSection(item.id, up = false))
+            })
+            SheetAction(AppIcons.ContentCopy, R.string.feature_lists_duplicate_section, onClick = { onAction(ListDetailAction.Duplicate(item.id)) })
+            SheetAction(AppIcons.Archive, R.string.feature_lists_archive_section, onClick = {
+                onAction(ListDetailAction.ArchiveSection(item.id, archived = true))
+            })
             HorizontalDivider()
         }
         SheetAction(
@@ -2259,6 +2521,24 @@ private fun SheetContent(
             if (item.isHeader) R.string.feature_lists_delete_section else R.string.feature_lists_delete_item,
             onClick = { onAction(ListDetailAction.DeleteItem(item.id)) },
             destructive = true,
+        )
+    }
+}
+
+/** How far along the item is: a slider in steps of ten. At nought the item has no progress at all. */
+@Composable
+private fun ProgressRow(item: ListItem, onAction: (ListDetailAction) -> Unit) {
+    var value by remember(item.id, item.progress) { mutableFloatStateOf((item.progress ?: 0).toFloat()) }
+    val label = stringResource(R.string.feature_lists_progress_label, value.toInt())
+    Column(Modifier.padding(horizontal = DsSpace.space24, vertical = DsSpace.space8)) {
+        Text(label, style = MaterialTheme.typography.bodyLarge.tabular())
+        Slider(
+            value = value,
+            onValueChange = { value = it },
+            onValueChangeFinished = { onAction(ListDetailAction.SetProgress(item.id, value.toInt().takeIf { it > 0 })) },
+            valueRange = 0f..100f,
+            steps = 9,
+            modifier = Modifier.semantics { contentDescription = label },
         )
     }
 }

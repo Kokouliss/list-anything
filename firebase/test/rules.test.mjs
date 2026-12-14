@@ -662,3 +662,23 @@ test('members write history lines in their own name only, read the newest, and n
   await assertFails(updateDoc(doc(member(), `${ACTIVITY}/a0`), { texts: ['Bread'] }));
   await assertFails(deleteDoc(doc(owner(), `${ACTIVITY}/a0`)));
 });
+
+test('members pin, archive and trash, and only with values of the right kind', async () => {
+  const item = (data) => updateDoc(doc(member(), ITEM), data);
+  await assertSucceeds(item({ pinned: true, progress: 40, archived: true }));
+  await assertSucceeds(item({ pinned: deleteField(), progress: deleteField(), archived: deleteField() }));
+  await assertFails(item({ pinned: 'yes' }));
+  await assertFails(item({ progress: 101 }));
+  await assertFails(item({ progress: 12.5 }));
+  await assertFails(item({ archived: 1 }));
+  await assertFails(updateDoc(doc(stranger(), ITEM), { pinned: true }));
+
+  const list = (data) => updateDoc(doc(member(), LIST), data);
+  await assertSucceeds(list({ archived: true, deletedAt: serverTimestamp() }));
+  await assertSucceeds(list({ archived: deleteField(), deletedAt: deleteField() }));
+  await assertFails(list({ archived: 'yes' }));
+  await assertFails(list({ deletedAt: 'yesterday' }));
+  await assertSucceeds(list({ features: ['due', 'countdown', 'photo'], sort: 'newest' }));
+  await assertSucceeds(list({ sort: 'person' }));
+  await assertFails(updateDoc(doc(stranger(), LIST), { archived: true }));
+});

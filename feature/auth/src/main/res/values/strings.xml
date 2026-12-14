@@ -101,4 +101,110 @@
     <string name="feature_auth_help_a_account">Go to Settings and tap “Delete account”. You leave every space. A space with no other member is deleted with its lists. A space you share carries on without you.</string>
     <string name="feature_auth_help_q_more">Need something else?</string>
     <string name="feature_auth_help_a_more">Write to info@anykind-apps.com and we will help.</string>
+    <!-- Use without an account. -->
+    <string name="feature_auth_guest">Continue without an account</string>
+    <string name="feature_auth_guest_failed">Could not start without an account. Check the connection and try again.</string>
+    <string name="feature_auth_keep_lists">Keep your lists</string>
+    <string name="feature_auth_keep_lists_text">You are using the app without an account. Add your Google account, so your lists come along to a new phone.</string>
+    <string name="feature_auth_keep_lists_failed">That did not work. This Google account may already have its own lists.</string>
+    <string name="feature_auth_sign_out_guest_text">You have no account, so signing out deletes your lists for good. To keep them, add your Google account first.</string>
+
+    <!-- How the app looks and behaves on this phone. -->
+    <string name="feature_auth_text_size">Text size</string>
+    <string name="feature_auth_text_size_small">Small</string>
+    <string name="feature_auth_text_size_normal">Normal</string>
+    <string name="feature_auth_text_size_large">Large</string>
+    <string name="feature_auth_text_size_larger">Larger</string>
+    <string name="feature_auth_text_size_largest">Largest</string>
+    <string name="feature_auth_look">Rows, paper and swipes</string>
+    <string name="feature_auth_row_height">Row height</string>
+    <string name="feature_auth_row_compact">Compact</string>
+    <string name="feature_auth_row_normal">Normal</string>
+    <string name="feature_auth_row_roomy">Roomy</string>
+    <string name="feature_auth_paper">Paper</string>
+    <string name="feature_auth_paper_hint">By day. At night the paper stays dark.</string>
+    <string name="feature_auth_wallpaper_colors">Colours from my wallpaper</string>
+    <string name="feature_auth_wallpaper_colors_hint">The app takes its colours from the phone\'s wallpaper, in place of the paper.</string>
+    <string name="feature_auth_swipe_left">Swipe an item left</string>
+    <string name="feature_auth_swipe_right">Swipe an item right</string>
+    <string name="feature_auth_swipe_none">Nothing</string>
+    <string name="feature_auth_swipe_delete">Delete</string>
+    <string name="feature_auth_swipe_check">Tick</string>
+    <string name="feature_auth_swipe_pin">Pin to the top</string>
+    <string name="feature_auth_swipe_edit">Open</string>
+    <string name="feature_auth_tick_sound">A sound when an item is ticked</string>
+    <string name="feature_auth_app_lock">Lock the app</string>
+    <string name="feature_auth_app_lock_hint">Asks for the phone\'s fingerprint, pattern or PIN when the app opens.</string>
+    <string name="feature_auth_app_lock_no_screen_lock">Set a screen lock on the phone first.</string>
+    <string name="feature_auth_hide_reminder_text">Hide item names in reminders</string>
+    <string name="feature_auth_hide_reminder_text_hint">Reminders made on this phone say only that something is due. Notifications about what others did still show names.</string>
+
+    <!-- Reminders not working? -->
+    <string name="feature_auth_reminders_help">Reminders not working?</string>
+    <string name="feature_auth_reminders_step_allow">1. Allow notifications</string>
+    <string name="feature_auth_reminders_allowed">Notifications are on for List Anything.</string>
+    <string name="feature_auth_reminders_blocked">Notifications are off for List Anything. Turn them on.</string>
+    <string name="feature_auth_reminders_open_notifications">Open notification settings</string>
+    <string name="feature_auth_reminders_step_battery">2. Let the app work in the background</string>
+    <string name="feature_auth_reminders_battery_body">Some phones stop apps to save battery, and reminders then come late or not at all. Find List Anything in the list and choose “Don\'t optimise” or “Unrestricted”.</string>
+    <string name="feature_auth_reminders_samsung">On a Samsung: Settings, Battery, Background usage limits, Never sleeping apps, then add List Anything.</string>
+    <string name="feature_auth_reminders_xiaomi">On a Xiaomi, Redmi or POCO: Settings, Apps, Manage apps, List Anything. Turn on Autostart and set Battery saver to No restrictions.</string>
+    <string name="feature_auth_reminders_huawei">On a Huawei or Honor: Settings, Battery, App launch. Switch List Anything to manual and leave all three switches on.</string>
+    <string name="feature_auth_reminders_oppo">On a OnePlus, Oppo or realme: Settings, Battery, Battery optimisation, List Anything, Don\'t optimise. Allow auto-launch as well.</string>
+    <string name="feature_auth_reminders_names_differ">The names differ a little between versions of the phone\'s software.</string>
+    <string name="feature_auth_reminders_open_battery">Open battery settings</string>
+    <string name="feature_auth_reminders_step_dnd">3. Check Do Not Disturb</string>
+    <string name="feature_auth_reminders_dnd_body">While Do Not Disturb or a sleep mode is on, the phone holds notifications back.</string>
+    <string name="feature_auth_reminders_step_test">4. Try it</string>
+    <string name="feature_auth_reminders_test_body">The test should show up at once. If it does not, go through the steps above again.</string>
+    <string name="feature_auth_reminders_test">Send a test notification</string>
+    <string name="feature_auth_badge">Number on the app icon</string>
+    <string name="feature_auth_badge_due">Items due today</string>
+    <string name="feature_auth_badge_notifications">Notifications waiting</string>
+    <string name="feature_auth_badge_hint">Only some home screens show a number, Samsung\'s for one.</string>
+
+    <!-- Sync and backup. %1$s in last_sync is a time such as "5 minutes ago". -->
+    <string name="feature_auth_data">Sync and backup</string>
+    <string name="feature_auth_sync_now">Sync now</string>
+    <string name="feature_auth_last_sync">Last sent to the cloud %1$s</string>
+    <string name="feature_auth_last_sync_never">Not checked yet on this phone</string>
+    <string name="feature_auth_sync_working">Sending…</string>
+    <string name="feature_auth_sync_sent">Everything on this phone is in the cloud.</string>
+    <string name="feature_auth_sync_failed">Could not reach the cloud. Your changes wait on this phone and go up when it is back.</string>
+    <string name="feature_auth_resync">Download everything again</string>
+    <string name="feature_auth_resync_hint">Clears this phone\'s copy and fetches all lists fresh.</string>
+    <string name="feature_auth_resync_confirm">First everything that waits on this phone is sent. Then the app restarts and loads your lists again.</string>
+    <string name="feature_auth_resync_action">Clear and restart</string>
+    <string name="feature_auth_export">Save a copy of all my lists</string>
+    <string name="feature_auth_export_hint">One file with every space, list and item. Photos, voice notes, drawings and the chat are not in it.</string>
+    <string name="feature_auth_export_saved">Saved.</string>
+    <string name="feature_auth_export_failed">Could not save the copy.</string>
+    <string name="feature_auth_backup">A copy every week, into a folder</string>
+    <string name="feature_auth_backup_off">Off. Tap to pick a folder.</string>
+    <string name="feature_auth_backup_on">On. A new file every week.</string>
+    <string name="feature_auth_backup_stop">Stop the weekly copy</string>
+
+    <!-- What's new, feedback and rating. -->
+    <string name="feature_auth_whats_new">What\'s new</string>
+    <string name="feature_auth_whats_new_unseen">What\'s new in this version</string>
+    <string-array name="feature_auth_whats_new_items">
+        <item>Pin an item to the top, and say how far along it is.</item>
+        <item>Fold, move, copy and archive sections. Copy single items and whole lists.</item>
+        <item>Archive a list, for everyone or only for you. Deleted lists wait 30 days in the trash.</item>
+        <item>See a list as a board, with a column for each section.</item>
+        <item>Lists that count the days to a date, and since.</item>
+        <item>Text size, row height, paper colours and your own swipes, in Settings.</item>
+        <item>Lock the app, and keep item names out of reminders.</item>
+        <item>Use the app without an account, and add one later.</item>
+        <item>Save a copy of all your lists, once or every week.</item>
+        <item>Hold the app icon for shortcuts, and copy a link to a list.</item>
+    </string-array>
+    <string name="feature_auth_feedback">Send feedback</string>
+    <string name="feature_auth_feedback_subject">List Anything feedback</string>
+    <string name="feature_auth_feedback_ask">Write here what happened, or what you miss.</string>
+    <string name="feature_auth_beta">Try new versions early</string>
+    <string name="feature_auth_rating_title">Enjoying List Anything?</string>
+    <string name="feature_auth_rating_text">A rating on Google Play helps other people find it.</string>
+    <string name="feature_auth_rating_yes">Rate it</string>
+    <string name="feature_auth_rating_later">Not now</string>
 </resources>

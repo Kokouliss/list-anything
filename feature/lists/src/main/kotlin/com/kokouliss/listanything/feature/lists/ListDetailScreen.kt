@@ -200,6 +200,7 @@ import com.kokouliss.listanything.core.domain.model.SharedList
 import com.kokouliss.listanything.core.domain.model.Space
 import com.kokouliss.listanything.core.domain.model.normalizeLink
 import com.kokouliss.listanything.core.domain.model.orderAfterMove
+import com.kokouliss.listanything.core.domain.model.orderInSection
 import com.kokouliss.listanything.core.domain.model.parsePriceCents
 import com.kokouliss.listanything.core.domain.model.pastedLines
 import com.kokouliss.listanything.core.domain.model.totalCents
@@ -933,6 +934,9 @@ internal fun ListDetailScreen(
                                 onAddTo = {
                                     addSectionId = it
                                     adding = true
+                                },
+                                onMove = { itemId, headerId ->
+                                    orderInSection(items, itemId, headerId)?.let { act(ListDetailAction.SetOrder(itemId, it)) }
                                 },
                             )
                             else -> ItemList(

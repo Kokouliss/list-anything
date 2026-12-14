@@ -176,12 +176,20 @@
     <string name="feature_auth_resync_confirm">First everything that waits on this phone is sent. Then the app restarts and loads your lists again.</string>
     <string name="feature_auth_resync_action">Clear and restart</string>
     <string name="feature_auth_export">Save a copy of all my lists</string>
-    <string name="feature_auth_export_hint">One file with every space, list and item. Photos, voice notes, drawings and the chat are not in it.</string>
+    <string name="feature_auth_export_hint">One file with every space, list and item, their photos and voice notes. Drawings and the chat are not in it.</string>
     <string name="feature_auth_export_saved">Saved.</string>
     <string name="feature_auth_export_failed">Could not save the copy.</string>
+    <string name="feature_auth_import">Bring lists back from a copy</string>
+    <string name="feature_auth_import_hint">Pick a file you saved here, or a weekly copy. Its lists come back in new spaces, next to what you have.</string>
+    <string name="feature_auth_import_working">Reading the file…</string>
+    <string name="feature_auth_import_none">No lists found in that file.</string>
+    <string name="feature_auth_import_done">The lists are back. Look for the new spaces.</string>
+    <string name="feature_auth_import_confirm_title">Bring these lists back?</string>
+    <string name="feature_auth_import_confirm">Lists in the file: %1$d. They come back in new spaces that only you are in. Nothing you have now is changed, so a list you still have will be there twice.</string>
+    <string name="feature_auth_import_action">Bring back</string>
     <string name="feature_auth_backup">A copy every week, into a folder</string>
     <string name="feature_auth_backup_off">Off. Tap to pick a folder.</string>
-    <string name="feature_auth_backup_on">On. A new file every week.</string>
+    <string name="feature_auth_backup_on">On. A new file every week, without the photos.</string>
     <string name="feature_auth_backup_stop">Stop the weekly copy</string>
 
     <!-- What's new, feedback and rating. -->

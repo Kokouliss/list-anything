@@ -322,6 +322,19 @@ fun orderAtEndOfSection(items: List<ListItem>, headerId: String?): Double? {
 }
 
 /**
+ * The [ListItem.order] that takes the item [movedId] to the end of the section under the heading
+ * [headerId], or with null to the items above the first heading. Null when there is nothing to
+ * change: the item is in that section already, or the heading is gone.
+ */
+fun orderInSection(items: List<ListItem>, movedId: String, headerId: String?): Double? {
+    if (headerId != null && items.none { it.isHeader && it.id == headerId }) return null
+    if (items.section(headerId).any { it.id == movedId }) return null
+    val others = items.filter { it.id != movedId }
+    // The last section has no heading after it to stay above, so the item goes below everything.
+    return orderAtEndOfSection(others, headerId) ?: orderBetween(others.maxOfOrNull { it.sortKey }, null)
+}
+
+/**
  * The deleted items whose time on the list is up under [SharedList.keepDeletedSeconds]. None when
  * the list keeps them until someone removes them.
  */

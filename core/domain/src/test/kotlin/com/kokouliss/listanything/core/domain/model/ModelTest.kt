@@ -474,12 +474,46 @@ class ModelTest {
 
         val text = exportJson(listOf(ExportedSpace(space, listOf(list to items))), exportedAtMillis = 7)
 
-        assertThat(text).startsWith("{\"app\":\"List Anything\",\"format\":1,\"exportedAt\":7,")
+        assertThat(text).startsWith("{\"app\":\"List Anything\",\"format\":2,\"exportedAt\":7,")
         assertThat(text).contains("\"name\":\"The \\\"big\\\" shop\"")
         assertThat(text).contains("\"note\":\"two\\nlines\"")
         assertThat(text).contains("\"pinned\":true")
         // In the order of the list: the heading first.
         assertThat(text.indexOf("Dairy")).isLessThan(text.indexOf("Milk"))
+    }
+
+    @Test
+    fun `an export names the photo and the voice note of an item only when it carries them`() {
+        val space = Space("s1", "Home", "u1", "CODE", emptyList(), emptyList())
+        val items = listOf(item("Milk", false, 1).copy(thumbnail = ImageData(byteArrayOf(1)), voiceSeconds = 4))
+        val spaces = listOf(ExportedSpace(space, listOf(SharedList("l1", "s1", "Shop", "x") to items)))
+
+        val withMedia = exportJson(spaces, exportedAtMillis = 7, withMedia = true)
+
+        assertThat(withMedia).contains("\"photo\":\"photos/Milk.jpg\"")
+        assertThat(withMedia).contains("\"voice\":\"voice/Milk.m4a\",\"voiceSeconds\":4")
+        assertThat(exportJson(spaces, exportedAtMillis = 7)).doesNotContain("photos/")
+    }
+
+    @Test
+    fun `a row carried to another column of the board joins the end of that section`() {
+        val rows = listOf(
+            item("Loose", false, 1),
+            item("Dairy", false, 2, isHeader = true),
+            item("Milk", false, 3),
+            item("Bakery", false, 4, isHeader = true),
+            item("Bread", false, 5),
+        )
+
+        // Below the milk and above the next heading.
+        assertThat(orderInSection(rows, "Loose", "Dairy")).isEqualTo(3.5)
+        // The last section has nothing after it.
+        assertThat(orderInSection(rows, "Loose", "Bakery")).isGreaterThan(5.0)
+        // Out of the sections: below the loose row and above the first heading.
+        assertThat(orderInSection(rows, "Milk", null)).isEqualTo(1.5)
+        // Let go over its own column, or over a heading that is gone.
+        assertThat(orderInSection(rows, "Milk", "Dairy")).isNull()
+        assertThat(orderInSection(rows, "Milk", "Gone")).isNull()
     }
 
     private fun item(id: String, isChecked: Boolean, createdAt: Long, isHeader: Boolean = false) =

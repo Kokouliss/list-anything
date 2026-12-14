@@ -49,7 +49,8 @@ fun SettingRow(
         icon?.let { AppIcon(it, null, Modifier.padding(end = DsSpace.space16), tint = quiet) }
         Column(Modifier.weight(1f).padding(end = DsSpace.space16)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            // A row that only does something has no value, and an empty line would part the title from its hint.
+            if (value.isNotEmpty()) Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
             hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet) }
         }
         AppIcon(trailingIcon, null, tint = quiet)

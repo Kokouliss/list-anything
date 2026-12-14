@@ -276,4 +276,6 @@
     <string name="feature_lists_sort_person">By who added it</string>
     <string name="feature_lists_feature_countdown">Count the days</string>
     <string name="feature_lists_board_no_section">No section</string>
+    <string name="feature_lists_board_move_to">Move to %1$s</string>
+    <string name="feature_lists_board_move_out">Move out of the sections</string>
 </resources>

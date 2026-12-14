@@ -170,12 +170,20 @@
     <string name="feature_auth_resync_confirm">Πρώτα στέλνεται ό,τι περιμένει σε αυτό το κινητό. Μετά η εφαρμογή ξεκινά ξανά και φορτώνει τις λίστες σου.</string>
     <string name="feature_auth_resync_action">Σβήσιμο και επανεκκίνηση</string>
     <string name="feature_auth_export">Αποθήκευση αντιγράφου όλων των λιστών μου</string>
-    <string name="feature_auth_export_hint">Ένα αρχείο με κάθε χώρο, λίστα και στοιχείο. Οι φωτογραφίες, τα φωνητικά, τα σχέδια και η συνομιλία δεν είναι μέσα.</string>
+    <string name="feature_auth_export_hint">Ένα αρχείο με κάθε χώρο, λίστα και στοιχείο, μαζί με τις φωτογραφίες και τα φωνητικά τους. Τα σχέδια και η συνομιλία δεν είναι μέσα.</string>
     <string name="feature_auth_export_saved">Αποθηκεύτηκε.</string>
     <string name="feature_auth_export_failed">Το αντίγραφο δεν αποθηκεύτηκε.</string>
+    <string name="feature_auth_import">Επαναφορά λιστών από αντίγραφο</string>
+    <string name="feature_auth_import_hint">Διάλεξε ένα αρχείο που αποθήκευσες εδώ ή ένα εβδομαδιαίο αντίγραφο. Οι λίστες του επιστρέφουν σε νέους χώρους, δίπλα σε όσα έχεις.</string>
+    <string name="feature_auth_import_working">Διαβάζω το αρχείο…</string>
+    <string name="feature_auth_import_none">Δεν βρέθηκαν λίστες σε αυτό το αρχείο.</string>
+    <string name="feature_auth_import_done">Οι λίστες επέστρεψαν. Ψάξε τους νέους χώρους.</string>
+    <string name="feature_auth_import_confirm_title">Να επιστρέψουν αυτές οι λίστες;</string>
+    <string name="feature_auth_import_confirm">Λίστες στο αρχείο: %1$d. Επιστρέφουν σε νέους χώρους όπου είσαι μόνο εσύ. Όσα έχεις τώρα δεν αλλάζουν, άρα μια λίστα που έχεις ακόμη θα υπάρχει δύο φορές.</string>
+    <string name="feature_auth_import_action">Επαναφορά</string>
     <string name="feature_auth_backup">Αντίγραφο κάθε εβδομάδα, σε φάκελο</string>
     <string name="feature_auth_backup_off">Κλειστό. Πάτα για να διαλέξεις φάκελο.</string>
-    <string name="feature_auth_backup_on">Ανοιχτό. Νέο αρχείο κάθε εβδομάδα.</string>
+    <string name="feature_auth_backup_on">Ανοιχτό. Νέο αρχείο κάθε εβδομάδα, χωρίς τις φωτογραφίες.</string>
     <string name="feature_auth_backup_stop">Διακοπή του εβδομαδιαίου αντιγράφου</string>
 
     <!-- Τι νέο υπάρχει, σχόλια και βαθμολογία. -->

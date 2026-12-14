@@ -1,7 +1,9 @@
 package com.kokouliss.listanything.core.data.firebase
 
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.Blob
+import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -21,6 +23,29 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
+
+/** A new space called [name] that [user] owns alone, with the code that invites others to it. */
+internal suspend fun FirebaseFirestore.newSpace(user: FirebaseUser, name: String): DocumentReference {
+    val space = collection(Collections.SPACES).document()
+    val code = InviteCode.generate()
+    batch()
+        .set(
+            space,
+            mapOf(
+                Fields.NAME to name,
+                Fields.OWNER_ID to user.uid,
+                Fields.MEMBER_IDS to listOf(user.uid),
+                Fields.MEMBERS to mapOf(user.uid to memberEntry(user)),
+                Fields.INVITE_CODE to code,
+                Fields.INVITED_EMAILS to emptyList<String>(),
+                Fields.CREATED_AT to FieldValue.serverTimestamp(),
+            ),
+        )
+        .set(collection(Collections.INVITES).document(code), mapOf(Fields.SPACE_ID to space.id))
+        .commit()
+        .logFailure("create space")
+    return space
+}
 
 internal class FirestoreSpaceRepository @Inject constructor(
     private val auth: FirebaseAuth,
@@ -58,25 +83,7 @@ internal class FirestoreSpaceRepository @Inject constructor(
             .catch { e -> if (e is FirebaseFirestoreException) emit(null) else throw e }
 
     override suspend fun createSpace(name: String) {
-        val user = auth.requireUser()
-        val space = spaces.document()
-        val code = InviteCode.generate()
-        db.batch()
-            .set(
-                space,
-                mapOf(
-                    Fields.NAME to name,
-                    Fields.OWNER_ID to user.uid,
-                    Fields.MEMBER_IDS to listOf(user.uid),
-                    Fields.MEMBERS to mapOf(user.uid to db.memberEntry(user)),
-                    Fields.INVITE_CODE to code,
-                    Fields.INVITED_EMAILS to emptyList<String>(),
-                    Fields.CREATED_AT to FieldValue.serverTimestamp(),
-                ),
-            )
-            .set(invites.document(code), mapOf(Fields.SPACE_ID to space.id))
-            .commit()
-            .logFailure("create space")
+        db.newSpace(auth.requireUser(), name)
     }
 
     override suspend fun renameSpace(spaceId: String, name: String) {

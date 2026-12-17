@@ -64,6 +64,16 @@ enum class Doodle(internal val ink: String, internal val accent: String) {
         "M14 44a22 22 0 1 0 44 0a22 22 0 1 0 -44 0M53 68a15 15 0 1 0 30 0a15 15 0 1 0 -30 0",
         "M59 24a9 9 0 1 0 18 0a9 9 0 1 0 -18 0",
     ),
+    /** Someone who has a space, and in the ink blue the one they invite. */
+    Together(
+        "M22 36a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M12 80C12 62 22 54 34 54C46 54 56 62 56 80",
+        "M56 44a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M62 62C76 58 86 68 86 80",
+    ),
+    /** The plus under a list, and the lines it has added. */
+    Plus(
+        "M18 20H66M18 36H54M44 66a18 18 0 1 0 36 0a18 18 0 1 0 -36 0",
+        "M62 56V76M52 66H72",
+    ),
     Clock(
         "M20 48a28 28 0 1 0 56 0a28 28 0 1 0 -56 0",
         "M48 30V48L60 56",

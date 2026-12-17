@@ -188,19 +188,32 @@
 
     <!-- Τι νέο υπάρχει, σχόλια και βαθμολογία. -->
     <string name="feature_auth_whats_new">Τι νέο υπάρχει</string>
-    <string name="feature_auth_whats_new_unseen">Τι νέο έχει αυτή η έκδοση</string>
     <string-array name="feature_auth_whats_new_items">
+        <item>Ένα σύντομο καλωσόρισμα για όσους είναι νέοι. Διάβασέ το ξανά από τη Βοήθεια.</item>
+        <item>Δες μια λίστα σαν πίνακα, με μια στήλη για κάθε ενότητα. Κράτα πατημένο ένα στοιχείο για να το σύρεις σε άλλη στήλη.</item>
+        <item>Αποθήκευσε αντίγραφο όλων των λιστών σου, μαζί με τις φωτογραφίες, και φέρε το πίσω αργότερα.</item>
         <item>Καρφίτσωσε ένα στοιχείο στην κορυφή και πες πόσο έχει προχωρήσει.</item>
         <item>Δίπλωσε, μετακίνησε, αντίγραψε και αρχειοθέτησε ενότητες. Αντίγραψε στοιχεία και ολόκληρες λίστες.</item>
         <item>Αρχειοθέτησε μια λίστα, για όλους ή μόνο για σένα. Οι διαγραμμένες λίστες μένουν 30 μέρες στον κάδο.</item>
-        <item>Δες μια λίστα σαν πίνακα, με μια στήλη για κάθε ενότητα.</item>
         <item>Λίστες που μετρούν τις μέρες ως μια ημερομηνία, και από τότε.</item>
         <item>Μέγεθος γραμμάτων, ύψος γραμμής, χρώματα χαρτιού και δικό σου σύρσιμο, στις Ρυθμίσεις.</item>
         <item>Κλείδωσε την εφαρμογή και κράτα τα ονόματα έξω από τις υπενθυμίσεις.</item>
         <item>Χρησιμοποίησε την εφαρμογή χωρίς λογαριασμό και πρόσθεσε έναν αργότερα.</item>
-        <item>Αποθήκευσε αντίγραφο όλων των λιστών σου, μία φορά ή κάθε εβδομάδα.</item>
         <item>Κράτα πατημένο το εικονίδιο για συντομεύσεις και αντίγραψε σύνδεσμο προς μια λίστα.</item>
     </string-array>
+    <string name="feature_auth_got_it">Κατάλαβα</string>
+
+    <string name="feature_auth_welcome">Καλώς ήρθες</string>
+    <string name="feature_auth_welcome_again">Δες ξανά το καλωσόρισμα</string>
+    <string name="feature_auth_welcome_skip">Παράλειψη</string>
+    <string name="feature_auth_welcome_next">Επόμενο</string>
+    <string name="feature_auth_welcome_page">Σελίδα %1$d από %2$d</string>
+    <string name="feature_auth_welcome_spaces_title">Οι λίστες ζουν σε χώρους</string>
+    <string name="feature_auth_welcome_spaces_text">Ένας χώρος είναι μια ομάδα ανθρώπων που μοιράζονται λίστες. Φτιάξε έναν για το σπίτι, έναν για ένα ταξίδι, έναν για τη δουλειά, ή κράτα έναν μόνο για σένα.</string>
+    <string name="feature_auth_welcome_share_title">Κάλεσε κόσμο σε έναν χώρο</string>
+    <string name="feature_auth_welcome_share_text">Άνοιξε έναν χώρο και πάτησε τα δύο ανθρωπάκια πάνω. Στείλε τον κωδικό πρόσκλησης, δείξε τον κωδικό QR ή προσκάλεσε κάποιον με το email του. Ό,τι τσεκάρει ο ένας, το βλέπουν όλοι αμέσως.</string>
+    <string name="feature_auth_welcome_add_title">Πρόσθεσε με το συν</string>
+    <string name="feature_auth_welcome_add_text">Άνοιξε μια λίστα και πάτησε το συν. Γράψε, πάτησε «Προσθήκη» και συνέχισε να γράφεις: η μπάρα μένει ανοιχτή μέχρι να τελειώσεις.</string>
     <string name="feature_auth_feedback">Στείλε σχόλια</string>
     <string name="feature_auth_feedback_subject">Σχόλια για το List Anything</string>
     <string name="feature_auth_feedback_ask">Γράψε εδώ τι έγινε ή τι σου λείπει.</string>

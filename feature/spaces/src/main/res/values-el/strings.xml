@@ -176,7 +176,7 @@
     <string name="feature_spaces_chat_emoji_own">Ή γράψε άλλο emoji</string>
 
     <!-- Οι ερωτήσεις στην πρώτη εκκίνηση. -->
-    <string name="feature_spaces_first_run_title">Καλώς ήρθες στο List Anything</string>
+    <string name="feature_spaces_first_run_title">Οι πρώτες σου λίστες</string>
     <string name="feature_spaces_first_run_lists">Τι λίστες θα κρατάς; Ό,τι διαλέξεις ξεκινά ως λίστα.</string>
     <string name="feature_spaces_first_run_paper">Διάλεξε χαρτί</string>
     <string name="feature_spaces_first_run_later">Όλα αυτά αλλάζουν αργότερα, στις Ρυθμίσεις.</string>

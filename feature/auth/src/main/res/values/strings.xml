@@ -194,19 +194,36 @@
 
     <!-- What's new, feedback and rating. -->
     <string name="feature_auth_whats_new">What\'s new</string>
-    <string name="feature_auth_whats_new_unseen">What\'s new in this version</string>
+    <!-- The app shows the list below once, the first time it opens after this number went up. Rewrite the
+         list (here and in values-el) for a version that changes what people see, and add one to the number. -->
+    <integer name="feature_auth_whats_new_edition">1</integer>
     <string-array name="feature_auth_whats_new_items">
+        <item>A short welcome for people who are new. Read it again from Help.</item>
+        <item>See a list as a board, with a column for each section. Hold an item to drag it to another column.</item>
+        <item>Save a copy of all your lists, photos included, and bring it back later.</item>
         <item>Pin an item to the top, and say how far along it is.</item>
         <item>Fold, move, copy and archive sections. Copy single items and whole lists.</item>
         <item>Archive a list, for everyone or only for you. Deleted lists wait 30 days in the trash.</item>
-        <item>See a list as a board, with a column for each section.</item>
         <item>Lists that count the days to a date, and since.</item>
         <item>Text size, row height, paper colours and your own swipes, in Settings.</item>
         <item>Lock the app, and keep item names out of reminders.</item>
         <item>Use the app without an account, and add one later.</item>
-        <item>Save a copy of all your lists, once or every week.</item>
         <item>Hold the app icon for shortcuts, and copy a link to a list.</item>
     </string-array>
+    <string name="feature_auth_got_it">Got it</string>
+
+    <!-- The welcome a new person gets once. Its texts name buttons of the app, like the help page. -->
+    <string name="feature_auth_welcome">Welcome</string>
+    <string name="feature_auth_welcome_again">See the welcome again</string>
+    <string name="feature_auth_welcome_skip">Skip</string>
+    <string name="feature_auth_welcome_next">Next</string>
+    <string name="feature_auth_welcome_page">Page %1$d of %2$d</string>
+    <string name="feature_auth_welcome_spaces_title">Lists live in spaces</string>
+    <string name="feature_auth_welcome_spaces_text">A space is a group of people who share lists. Make one for home, one for a trip, one for work, or keep one to yourself.</string>
+    <string name="feature_auth_welcome_share_title">Invite people into a space</string>
+    <string name="feature_auth_welcome_share_text">Open a space and tap the two people at the top. Send the invite code, show the QR code, or invite someone by email. What one person ticks, everyone sees at once.</string>
+    <string name="feature_auth_welcome_add_title">Add with the plus</string>
+    <string name="feature_auth_welcome_add_text">Open a list and tap the plus. Type, tap Add, and keep typing: the bar stays open until you are done.</string>
     <string name="feature_auth_feedback">Send feedback</string>
     <string name="feature_auth_feedback_subject">List Anything feedback</string>
     <string name="feature_auth_feedback_ask">Write here what happened, or what you miss.</string>

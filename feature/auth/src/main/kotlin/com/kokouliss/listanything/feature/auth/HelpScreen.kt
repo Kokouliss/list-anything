@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -36,7 +37,7 @@ private val Questions = listOf(
 
 /** All of it on one page, open: ten short answers read faster than ten rows to tap. */
 @Composable
-internal fun HelpScreen(onBack: () -> Unit) {
+internal fun HelpScreen(onBack: () -> Unit, onWelcome: () -> Unit) {
     val title = stringResource(R.string.feature_auth_help)
     Scaffold(
         modifier = Modifier.semantics { paneTitle = title },
@@ -62,6 +63,9 @@ internal fun HelpScreen(onBack: () -> Unit) {
                     modifier = Modifier.padding(top = DsSpace.space4),
                 )
             }
+            OutlinedButton(onClick = onWelcome, modifier = Modifier.padding(top = DsSpace.space24)) {
+                Text(stringResource(R.string.feature_auth_welcome_again))
+            }
         }
     }
 }
@@ -69,5 +73,5 @@ internal fun HelpScreen(onBack: () -> Unit) {
 @PreviewLightDark
 @Composable
 private fun HelpScreenPreview() {
-    ListAnythingTheme { HelpScreen(onBack = {}) }
+    ListAnythingTheme { HelpScreen(onBack = {}, onWelcome = {}) }
 }

@@ -38,8 +38,10 @@ import com.kokouliss.listanything.core.ui.theme.ListAnythingTheme
 import com.kokouliss.listanything.core.ui.theme.Motion
 import com.kokouliss.listanything.core.ui.theme.pageChange
 import com.kokouliss.listanything.core.ui.theme.rememberReducedMotion
+import com.kokouliss.listanything.feature.auth.AfterWelcome
 import com.kokouliss.listanything.feature.auth.FirstNamePrompt
 import com.kokouliss.listanything.feature.auth.RatingPrompt
+import com.kokouliss.listanything.feature.auth.WhatsNewPrompt
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -157,9 +159,10 @@ internal fun ListAnythingApp(launch: Launch, onLaunchHandled: () -> Unit, opened
             AuthState.Loading -> Surface { LoadingBox() }
             AuthState.SignedOut -> SignInRoute()
             // Until then [launch] waits, so an invite link also works for someone who signs in first.
-            AuthState.SignedIn -> {
+            AuthState.SignedIn -> AfterWelcome {
                 SignedInNavigation(launch, onLaunchHandled)
                 FirstNamePrompt()
+                WhatsNewPrompt()
                 RatingPrompt()
             }
         }

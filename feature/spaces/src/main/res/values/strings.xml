@@ -176,7 +176,7 @@
     <string name="feature_spaces_chat_emoji_own">Or type another emoji</string>
 
     <!-- The questions at the first start. -->
-    <string name="feature_spaces_first_run_title">Welcome to List Anything</string>
+    <string name="feature_spaces_first_run_title">Your first lists</string>
     <string name="feature_spaces_first_run_lists">What will you keep lists of? Each one you pick starts as a list.</string>
     <string name="feature_spaces_first_run_paper">Pick a paper</string>
     <string name="feature_spaces_first_run_later">All of this can be changed later, in Settings.</string>

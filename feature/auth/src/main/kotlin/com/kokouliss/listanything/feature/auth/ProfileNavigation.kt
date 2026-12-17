@@ -28,13 +28,20 @@ data object RemindersHelpKey : NavKey
 @Serializable
 data object WhatsNewKey : NavKey
 
+/** The welcome pages, to read again. */
+@Serializable
+data object WelcomeKey : NavKey
+
 /** [onOpen] opens one of the keys above. [onTestNotification] shows a notification the way a reminder would. */
 fun EntryProviderScope<NavKey>.profileEntries(onBack: () -> Unit, onOpen: (NavKey) -> Unit, onTestNotification: () -> Unit) {
     entry<ProfileKey> {
         ProfileRoute(onBack = onBack, onOpen = onOpen)
     }
     entry<HelpKey> {
-        HelpScreen(onBack = onBack)
+        HelpScreen(onBack = onBack, onWelcome = { onOpen(WelcomeKey) })
+    }
+    entry<WelcomeKey> {
+        Welcome(onDone = onBack)
     }
     entry<LookKey> {
         LookScreen(onBack = onBack)

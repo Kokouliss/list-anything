@@ -54,8 +54,11 @@ class DevicePrefs private constructor(private val store: SharedPreferences) {
     var ratingAsked by flag("rating_asked", false)
     var opens by pref({ getInt("opens", 0) }) { putInt("opens", it) }
 
-    /** The build whose "What's new" page was last seen. */
-    var seenVersion by pref({ getInt("seen_version", 0) }) { putInt("seen_version", it) }
+    /** The welcome pages were read or skipped, or this phone had the app before they existed. */
+    var welcomed by flag("welcomed", false)
+
+    /** The edition of "What's new" this phone last showed. The list of news carries the number. */
+    var seenNews by pref({ getInt("seen_news", 0) }) { putInt("seen_news", it) }
     var lastSyncMillis by pref({ getLong("last_sync", 0L) }) { putLong("last_sync", it) }
 
     /** The folder a weekly copy of all lists is written to, as the address the phone's file picker gave. Null: no backups. */
@@ -92,7 +95,18 @@ class DevicePrefs private constructor(private val store: SharedPreferences) {
         private var instance: DevicePrefs? = null
 
         fun of(context: Context): DevicePrefs = instance ?: synchronized(this) {
-            instance ?: DevicePrefs(context.applicationContext.getSharedPreferences("device", Context.MODE_PRIVATE)).also { instance = it }
+            instance ?: DevicePrefs(context.applicationContext.getSharedPreferences("device", Context.MODE_PRIVATE).also { settleWelcome(context, it) })
+                .also { instance = it }
+        }
+
+        /**
+         * Decided once, the first time a version with the welcome runs: a phone that got it as an
+         * update already knows the app, so only a fresh install is welcomed.
+         */
+        private fun settleWelcome(context: Context, store: SharedPreferences) {
+            if (store.contains("welcomed")) return
+            val app = context.packageManager.getPackageInfo(context.packageName, 0)
+            store.edit { putBoolean("welcomed", app.lastUpdateTime > app.firstInstallTime) }
         }
     }
 }

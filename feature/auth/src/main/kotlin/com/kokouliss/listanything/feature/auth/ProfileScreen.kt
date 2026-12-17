@@ -444,7 +444,6 @@ internal fun ProfileScreen(
 @Composable
 private fun AboutRows(snackbarHostState: SnackbarHostState, onOpen: (NavKey) -> Unit) {
     val context = LocalContext.current
-    val devicePrefs = devicePrefs()
     val scope = rememberCoroutineScope()
     val noApp = stringResource(R.string.feature_auth_no_app)
     val start = { intent: Intent ->
@@ -458,11 +457,10 @@ private fun AboutRows(snackbarHostState: SnackbarHostState, onOpen: (NavKey) -> 
     // On a phone with Google Play this link opens the Play app on the page where stars are given.
     val storePage = storePage(context)
     val feedback = feedbackMail(context, stringResource(R.string.feature_auth_feedback_subject), stringResource(R.string.feature_auth_feedback_ask))
-    val unseen = remember { devicePrefs.seenVersion < appVersion(context).first }
     val shareText = stringResource(R.string.feature_auth_share_app_text, storePage)
     val privacyUrl = stringResource(R.string.feature_auth_privacy_url)
     val termsUrl = stringResource(R.string.feature_auth_terms_url)
-    AboutRow(AppIcons.New, if (unseen) R.string.feature_auth_whats_new_unseen else R.string.feature_auth_whats_new) { onOpen(WhatsNewKey) }
+    AboutRow(AppIcons.New, R.string.feature_auth_whats_new) { onOpen(WhatsNewKey) }
     AboutRow(AppIcons.Help, R.string.feature_auth_help) { onOpen(HelpKey) }
     AboutRow(AppIcons.Star, R.string.feature_auth_rate, leavesApp = true) { open(storePage) }
     AboutRow(AppIcons.Share, R.string.feature_auth_share_app) {

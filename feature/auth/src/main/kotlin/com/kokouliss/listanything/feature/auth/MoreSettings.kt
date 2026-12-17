@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -296,19 +296,38 @@ internal fun RemindersHelpScreen(onBack: () -> Unit, onTestNotification: () -> U
     }
 }
 
-/** What came with the installed version. Opening the page marks it as seen. */
+/** What came with the newest edition of the news, to read again. */
 @Composable
 internal fun WhatsNewScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-    val prefs = devicePrefs()
-    LaunchedEffect(Unit) { prefs.seenVersion = appVersion(context).first }
     SettingsPage(R.string.feature_auth_whats_new, onBack) {
-        Column(Modifier.padding(horizontal = DsSpace.space16, vertical = DsSpace.space8)) {
-            stringArrayResource(R.array.feature_auth_whats_new_items).forEach { line ->
-                Text(line, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = DsSpace.space8))
-            }
-        }
+        Column(Modifier.padding(horizontal = DsSpace.space16, vertical = DsSpace.space8)) { WhatsNewLines() }
     }
+}
+
+@Composable
+private fun WhatsNewLines() {
+    stringArrayResource(R.array.feature_auth_whats_new_items).forEach { line ->
+        Text(line, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = DsSpace.space8))
+    }
+}
+
+/**
+ * The news of an update, shown once: the first time the app opens after the list of news got a new
+ * edition number. An update that changed nothing a person sees keeps the number and shows nothing.
+ */
+@Composable
+fun WhatsNewPrompt() {
+    val prefs = devicePrefs()
+    val edition = integerResource(R.integer.feature_auth_whats_new_edition)
+    if (prefs.seenNews >= edition) return
+    AlertDialog(
+        onDismissRequest = { prefs.seenNews = edition },
+        title = { Text(stringResource(R.string.feature_auth_whats_new)) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) { WhatsNewLines() } },
+        confirmButton = {
+            TextButton(onClick = { prefs.seenNews = edition }) { Text(stringResource(R.string.feature_auth_got_it)) }
+        },
+    )
 }
 
 /** Asked once, after the app has been opened a few times. Either answer ends it. */
@@ -316,7 +335,8 @@ internal fun WhatsNewScreen(onBack: () -> Unit) {
 fun RatingPrompt() {
     val prefs = devicePrefs()
     val context = LocalContext.current
-    if (prefs.ratingAsked || prefs.opens < RATING_AFTER_OPENS) return
+    // Not on top of the news of an update: one question at a time.
+    if (prefs.ratingAsked || prefs.opens < RATING_AFTER_OPENS || prefs.seenNews < integerResource(R.integer.feature_auth_whats_new_edition)) return
     // shortcut: opens the Play page instead of Google's in-app review sheet, which needs the Play review library. Add it if few people follow the link.
     AlertDialog(
         onDismissRequest = { prefs.ratingAsked = true },

@@ -14,6 +14,30 @@
       },
       "oauth_client": [
         {
+          "client_id": "695900714605-7nec8be9d93vbrtqeaema9s2hj4io136.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kokouliss.listanything",
+            "certificate_hash": "8dda55178279cea1f3a0f9ecf59366a8db4e8908"
+          }
+        },
+        {
+          "client_id": "695900714605-oq3aa7lniaftua8scut29495jkbfbssk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kokouliss.listanything",
+            "certificate_hash": "856d55ffdc964fcc83c3a5a8c2fc8c1ed6df0564"
+          }
+        },
+        {
+          "client_id": "695900714605-re0s3t5j8hss8roh8ieq610tl2to2psg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kokouliss.listanything",
+            "certificate_hash": "5ebf9c15bdefa2d288f0b239018ca55a485e2ae8"
+          }
+        },
+        {
           "client_id": "695900714605-8g7n8t45l3hitgs7g2vlj5hbr2ksm2ca.apps.googleusercontent.com",
           "client_type": 3
         }

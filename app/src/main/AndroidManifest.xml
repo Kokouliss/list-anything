@@ -15,6 +15,18 @@
         android:name="android.permission.ACCESS_FINE_LOCATION"
         tools:node="remove" />
 
+    <!-- Google Analytics declares these for ads. The app shows none and its privacy page says it uses no
+         advertising id, so Play's "Advertising ID: No" answer stays true. Give them back together with ads. -->
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_AD_ID"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
+        tools:node="remove" />
+
     <!-- Google's QR scanner locks its hidden helper screen to portrait, which would make Play hide the app from landscape-only devices. -->
     <uses-feature
         android:name="android.hardware.screen.portrait"
@@ -99,6 +111,14 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/core_ui_ic_checklist" />
+
+        <!-- Google Analytics counts visits and screens only: no advertising id, nothing for ad targeting. -->
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="google_analytics_default_allow_ad_personalization_signals"
+            android:value="false" />
 
         <!-- Fetches the QR scanner screen when the app is installed, so the first scan does not wait for it. -->
         <meta-data

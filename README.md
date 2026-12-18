@@ -28,7 +28,7 @@ A shared list app for Android. Create a space, invite people, and keep lists tog
 
 The app stores everything in a Firebase project that you own. The free Spark plan is enough and no payment card is needed.
 
-1. Open the [Firebase console](https://console.firebase.google.com) and create a project, for example "List Anything". Google Analytics can stay off.
+1. Open the [Firebase console](https://console.firebase.google.com) and create a project, for example "List Anything". Google Analytics is optional: with it on, the Firebase console shows how many people use the app, how often, and on which app version and country (never an advertising id).
 2. Go to **Build > Authentication > Sign-in method** and enable **Google**. Pick a support email when asked. Then press **Add new provider** and enable **Email/Password** (leave "Email link" off). The emails Firebase sends sign with the project's public-facing name, which you set under **Project settings > General**.
 3. Go to **Build > Firestore Database** and create a database in **production mode**. Choose a location close to you, for example `eur3 (Europe)`. The location cannot be changed later.
 4. In Firestore, open the **Rules** tab, replace the text with the contents of [`firebase/firestore.rules`](firebase/firestore.rules), and press **Publish**. Without this step the app cannot read or write anything. Repeat this step whenever `firebase/firestore.rules` changes, or the new feature does not save. The last change was for list settings, reminders and the notification summaries. The deploy command under "Notifications and invite links" publishes the rules too.
